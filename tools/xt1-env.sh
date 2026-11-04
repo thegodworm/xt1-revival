@@ -11,16 +11,34 @@
 # If `gphoto2` is ever installed properly (sudo apt install gphoto2), this script
 # detects it and uses the system binary instead.
 
-XT1_LOCAL_PREFIX="${XT1_LOCAL_PREFIX:-$HOME/.local/xt1-tools}"
+# Candidate locations for the staged prefix, in order. $HOME is checked but is not
+# relied on: an agent session may run with $HOME pointing at a sandbox directory
+# rather than the login home, so the real home is resolved from the username too.
+_xt1_candidates=(
+    "${XT1_LOCAL_PREFIX:-}"
+    "$HOME/.local/xt1-tools"
+    "$(getent passwd "$(id -un)" 2>/dev/null | cut -d: -f6)/.local/xt1-tools"
+)
 
+XT1_GPHOTO2=""
 if command -v gphoto2 >/dev/null 2>&1; then
     XT1_GPHOTO2="$(command -v gphoto2)"
     XT1_GPHOTO2_SOURCE="system package"
-elif [ -x "$XT1_LOCAL_PREFIX/usr/bin/gphoto2" ]; then
-    XT1_GPHOTO2="$XT1_LOCAL_PREFIX/usr/bin/gphoto2"
-    XT1_GPHOTO2_SOURCE="user-local prefix $XT1_LOCAL_PREFIX"
-    export LD_LIBRARY_PATH="$XT1_LOCAL_PREFIX/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 else
+    for _p in "${_xt1_candidates[@]}"; do
+        [ -n "$_p" ] || continue
+        if [ -x "$_p/usr/bin/gphoto2" ]; then
+            XT1_LOCAL_PREFIX="$_p"
+            XT1_GPHOTO2="$_p/usr/bin/gphoto2"
+            XT1_GPHOTO2_SOURCE="user-local prefix $_p"
+            export LD_LIBRARY_PATH="$_p/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+            break
+        fi
+    done
+fi
+unset _xt1_candidates _p
+
+if [ -z "$XT1_GPHOTO2" ]; then
     echo "xt1-env: no gphoto2 found." >&2
     echo "  Install it:  sudo apt install gphoto2 libgphoto2-dev" >&2
     echo "  Or stage it rootless:  see docs/findings/F001-host-environment.md" >&2
