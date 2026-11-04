@@ -65,6 +65,11 @@ control. Tether menu wording: `MTP(PTP)` / `PC SHOOT AUTO` / `PC SHOOT FIXED` �
 
 ## Experiment 0b — Are there any menu-side ISO levers left? 🖐 user
 
+**RESULT: both levers Disproved.** ISO *is* assignable to an Fn button and the `Q` menu
+*does* show an ISO tile — neither will change the value. Shutter-speed dial confirmed dead
+(display stays at `A`). See [F003 Experiment 0b](findings/F003-dial-positions.md) and
+[D010](../DECISIONS.md).
+
 **Question:** Experiment 0 killed the Auto-ISO route, but it was only ever one of the
 possible menu-side workarounds. Two remain unchecked, both on the undamaged rear controls,
 both a couple of minutes. If either works, objective #1 is solved with no hardware and no
@@ -158,6 +163,52 @@ vendor, appearing there does not even establish that the camera knows the proper
 
 **Decides:** what Experiments 3 and 4 can even attempt, and whether the matrix can cite
 `--list-config` at all.
+
+### Experiment 1+2 — RESULT, first run
+
+Run 2026-11-04 against the physical camera. **Firmware 5.52 verified from the camera**,
+serial `59333130303415111953B03021E39A`, detected as the capture-flagged
+`Fuji Fujifilm X-T1` entry. See
+[F004](findings/F004-usb-enumeration-mtp-mode.md).
+
+But the camera answered in its **`MTP(PTP)` storage profile** — 4 device properties, 24
+operations, `No Image Capture`, empty `Capture Formats`, none of `0x500F` / `0xD201` /
+`0xD207` / `0xD219` / `0x902B` advertised. The connection menu had never been changed from
+the X-T1's default, so this is the exact false negative
+[F002 §3](findings/F002-libgphoto2-xt1-support.md) was written to prevent.
+**No verdict on ISO writability follows from it** ([D009](../DECISIONS.md)).
+
+Confirmed as a side effect: libgphoto2 appends 60 fabricated Fuji property codes, and the
+camera rejects every one with `0x200A DeviceProp_NotSupported` from `0x1014`. D006 is now
+observation rather than inference.
+
+---
+
+## Experiment 2b — Re-enumerate, per USB mode 🤖 agent · 🖐 one menu change
+
+Experiment 2 must be re-run once per camera-side USB connection mode, because the mode
+determines the entire property set. Scripted:
+
+```bash
+tools/exp-02-mode-check.sh "PC SHOOT FIXED"
+```
+
+The mode label is a required argument and is recorded in the log name and output. The
+script refuses to run without it — per [D009](../DECISIONS.md) rule 1, enumeration output
+is inadmissible to the capability matrix unless the mode is recorded for that session.
+
+What it does: `lsusb` → `--auto-detect` → debug `--summary`, then isolates the camera's
+**pre-fixup** `DeviceInfo` (the first of the two dumps in the debug log) and checks it for
+`0x500F`, `0xD207`, `0xD201`, `0xD219`, `0x100E`, `0x902B`, `0x1016`. Read-only: no
+`SetDevicePropValue`, no vendor opcodes. It then prints one of three verdicts, and in the
+negative case explicitly declines to run Experiment 3 rather than manufacturing a result.
+
+**User action required first:** `MENU → SET UP → CONNECTION SETTING → PC CONNECTION MODE
+→ PC SHOOT FIXED`. Rear controls only, so reachable on the damaged body. The camera may
+need a cable re-seat or power cycle to re-enumerate afterwards.
+
+**Decides:** whether objective #1 has a USB route at all. If `PC SHOOT FIXED` yields the
+same four-property storage profile, USB is out and the Wi-Fi channel becomes primary.
 
 ---
 

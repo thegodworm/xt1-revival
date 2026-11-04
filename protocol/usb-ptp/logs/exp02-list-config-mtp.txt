@@ -1,0 +1,12 @@
+/main/actions/autofocusdrive
+/main/actions/opcode
+/main/status/serialnumber
+/main/status/manufacturer
+/main/status/cameramodel
+/main/status/deviceversion
+/main/status/vendorextension
+/main/status/batterylevel
+/main/other/5001
+/main/other/d303
+/main/other/d406
+/main/other/d407

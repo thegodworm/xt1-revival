@@ -178,3 +178,107 @@ take minutes, and both are now **Experiment 0b** in
 Then the USB channel, now that the tether menu wording is known: Experiments 1 and 2 with
 the camera in `PC SHOOT FIXED`, followed by Experiment 3 — which, after this finding, is
 the whole ballgame for objective #1.
+
+---
+
+# Experiment 0b — the last two zero-hardware ISO levers
+
+- **Date:** 2026-11-04
+- **Status:** **RUN AND ANSWERED** by the camera owner.
+- **Headline:** both levers are **Disproved**. ISO *is* offered in the Fn-assignment list
+  and the `Q` menu *does* show an ISO tile — and neither will change the value. Objective
+  #1 has no remaining menu-side route. More importantly, the *manner* of failure changes
+  the diagnosis: ISO is not merely UI-gated, it is pinned at the value store.
+
+## Results
+
+| # | Question | Answer | Confidence |
+|---|---|---|---|
+| 0b.1 | Does `ISO` appear in the Fn-button assignment list? | **Yes — and assigning it has no effect.** The function is assignable; pressing the button does not change ISO | Observed |
+| 0b.2 | Is the `Q` menu's ISO tile editable? | **No.** It displays the value; turning a command dial will not change it | Observed |
+| 0b.3 | Which ISO number is displayed? | Not determined. The owner had already disassembled the camera | Unknown |
+| 0b.4 | Does the shutter-speed dial do anything? | **No.** Display stays at `A` regardless of dial position | **Observed** — upgraded from Inferred |
+| 0b.5 | Camera availability for tethering | Connected to the host during this session | Observed |
+
+Additionally volunteered: the owner has **opened the camera** and reports ~99% confidence
+that the entire left-side control cluster is dead — the ISO dial and the drive-mode dial
+(positions BKT, CH, CL, S, panorama, Adv).
+
+## Interpretation
+
+### 1. Three independent UI paths to ISO, all blocked — and that is worse than it sounds
+
+The evidence now reads:
+
+| Path | Behaviour |
+|---|---|
+| `ISO AUTO SETTING` menu | Greyed out (Experiment 0) |
+| Fn button assigned to ISO | Assignable, press has no effect |
+| `Q` menu ISO tile | Displays value, will not change it |
+
+Experiment 0 concluded that the firmware "gates its UI on dial position". That reading was
+too generous to the project. A UI gate would explain *one* greyed-out menu. It does not
+explain an Fn handler that accepts the assignment and then declines to act, nor a `Q` tile
+that renders the current value and refuses to edit it.
+
+The better explanation is that **ISO is not a stored setting on this body at all** — it is
+a *derived read* of the dial contacts, re-evaluated continuously. Every UI path that
+displays ISO reads the dial; every path that would change it has nothing to write to,
+because the dial position *is* the value. That is consistent with all three observations
+and with the X-T1's design as a camera with absolute-position mechanical dials.
+
+**This lowers the prior on the PTP write succeeding**, and that should be said plainly
+rather than discovered at Experiment 3. If ISO is a continuous read of a hardware contact,
+a `SetDevicePropValue` on `0x500F` has the same problem the Fn handler has.
+
+The counter-argument is real but narrower than previously implied: Fujifilm's
+`0xD207 PriorityMode` exists specifically so the host can take authority during tethering,
+and the entire point of a tethering mode is that the camera stops honouring its own
+controls. So the question is no longer "can a write beat the dial" but "**does the
+tethering code path read the dial at all**". That is a genuinely different code path, and
+it remains **Unknown** — but it is now the single hinge of objective #1, not one test among
+several.
+
+### 2. The shutter-speed dial is confirmed dead, and the damage is not confined to the left plate
+
+Experiment 0 inferred this from the stuck aperture-priority mode. It is now directly
+observed: the display stays at `A` wherever the dial is put. The shutter-speed dial is on
+the top-**right** plate, so either the damage is wider than the directive's description, or
+the two plates share a flex circuit. **Observed**, cause **Unknown**.
+
+Net damage inventory: ISO dial, drive-mode dial (both top-left), shutter-speed dial (top
+-right). Working: aperture ring, exposure-compensation dial, all rear controls, shutter
+button (previously repaired).
+
+### 3. The camera being open reopens a route that D005 did not close
+
+[D005](../../DECISIONS.md) disproved the Auto-ISO route *in software* — the dial does not
+report `A`, so Auto-ISO cannot be reached from the menu. It did **not** disprove reaching
+`A` **at the contacts**.
+
+The X-T1's ISO dial is an absolute-position encoder: a small set of contacts producing one
+code per detent. If the failure is a torn trace or a worn conductive layer leaving an open
+circuit, then bridging the pads that correspond to the `A` detent would make the firmware
+read `A` — at which point Auto-ISO becomes live and its AUTO1/2/3 ranges are configurable
+from the undamaged rear buttons. Objective #1 would be solved with a solder joint and no
+ESP32, no protocol work, and no custom firmware.
+
+This is **Inferred and unverified**, and it carries real preconditions: the contact pattern
+for `A` has to be determined, the flex has to be repairable or jumperable, and safety rules
+4 and 5 apply in full — no probing of unidentified contacts without establishing what they
+carry. It is also irreversible in a way the software routes are not, since it would pin ISO
+to Auto permanently unless a switch is fitted.
+
+It is recorded here because the owner has the camera open *now*, which is the one moment
+when examining the flex is nearly free, and because it is the only route that would make
+objective #1 independent of whether the PTP write works. Logged as
+[D011](../../DECISIONS.md).
+
+## Limitations
+
+- 0b.3 is unanswered, so the ISO value the broken dial decodes to is still unknown. It
+  matters for a contact-level repair (it identifies which code the contacts are currently
+  producing) and is recoverable later from the EXIF of any recent frame.
+- "99% the whole left side is dead" is the owner's assessment from inspection, not a
+  continuity measurement. Treated as Observed for planning, not as a characterised fault.
+- Nothing in Experiment 0b touches the PTP layer.

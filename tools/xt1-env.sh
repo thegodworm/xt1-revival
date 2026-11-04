@@ -46,8 +46,27 @@ if [ -z "$XT1_GPHOTO2" ]; then
 fi
 
 export XT1_GPHOTO2
-xt1-gphoto2() { "$XT1_GPHOTO2" "$@"; }
-export -f xt1-gphoto2 2>/dev/null || true
+
+# Release the camera from GNOME's gvfs before talking to it.
+#
+# gvfs auto-mounts the X-T1 as a storage volume and its gvfsd-gphoto2 backend holds
+# USB interface 0, so gphoto2 fails with "Could not claim the USB device" (-53).
+# `gio mount -u` does not work against either URI form; killing the backend does, and
+# is harmless — gvfs respawns it on demand and no desktop setting is changed.
+#
+# Browsing the camera in a file manager re-takes the interface, so this runs before
+# EVERY invocation, not just the first. See DECISIONS.md D012.
+#
+# `-x` is load-bearing: `pkill -f gvfsd-gphoto2` matches this script's own command
+# line and kills the caller. That happened once, during Experiment 2.
+xt1-release-camera() {
+    pkill -x gvfsd-gphoto2 2>/dev/null && sleep 1
+    return 0
+}
+
+# Wrapper that always releases the camera first. Prefer this over bare gphoto2.
+xt1-gphoto2() { xt1-release-camera; "$XT1_GPHOTO2" "$@"; }
+export -f xt1-release-camera xt1-gphoto2 2>/dev/null || true
 
 # Known USB identity of the X-T1, from libgphoto2's device table.
 # camlibs/ptp2/library.c:2633 -> {"Fuji:Fujifilm X-T1", 0x04cb, 0x02bf, PTP_CAP|PTP_CAP_PREVIEW}

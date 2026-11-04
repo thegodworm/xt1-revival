@@ -4,23 +4,55 @@ The Milestone 01 deliverable. One row per property; a row is only allowed to cla
 writability once a write has been verified on the camera's own display **and** in the
 EXIF of a frame taken afterwards.
 
-**State: no camera has been connected yet.** Every row below is driver-side evidence
-from static source analysis ([F002](../../docs/findings/F002-libgphoto2-xt1-support.md)).
-The `Camera advertises?` and `Write verified?` columns are the whole point of the matrix
-and are entirely unfilled.
+**State: the camera has been connected and enumerated once — in `MTP(PTP)` storage mode.**
+Identity is now verified from the camera itself. The decisive-property rows are still
+driver-side evidence from static source analysis
+([F002](../../docs/findings/F002-libgphoto2-xt1-support.md)), because the one session so
+far exposed no shooting properties at all
+([F004](../../docs/findings/F004-usb-enumeration-mtp-mode.md), [D009](../../DECISIONS.md)).
 
-## Identity
+Per [D009](../../DECISIONS.md) rule 1, enumeration output is only admissible here with the
+camera-side USB mode recorded. Everything below labelled *MTP mode* is **not** the
+Milestone 01 deliverable.
+
+## Identity — verified from the camera
 
 | Item | Value | Confidence |
 |---|---|---|
-| Supports `0x902B` `FUJI_GetDeviceInfo`? | **Unknown** — decides whether `--list-config` is trustworthy at all (recording rule 1) | — |
+| Manufacturer / model | `FUJIFILM` / `X-T1` | **Confirmed — camera's own DeviceInfo** |
+| **Firmware version** | **`5.52`** — the directive's number is correct | **Confirmed — camera's own DeviceInfo** |
+| Serial | `59333130303415111953B03021E39A` | **Confirmed** |
+| USB VID:PID | `04cb:02bf` (in MTP mode) | **Confirmed — `lsusb`** |
+| libgphoto2 model match | `Fuji Fujifilm X-T1`, the capture-flagged entry | **Confirmed — `--auto-detect`** |
+| Driver flags | `PTP_CAP \| PTP_CAP_PREVIEW` | Confirmed (driver table) |
+| Vendor extension | `0x0000000e` `PTP_VENDOR_FUJI`, v100, `fujifilm.co.jp: 1.0;` | **Confirmed** |
+| PTP standard version | 100 | **Confirmed** |
+| Supports `0x902B` `FUJI_GetDeviceInfo`? | **No — absent in MTP mode.** Unknown in `PC SHOOT FIXED` | **Confirmed (MTP mode)** |
+| `0x1016 SetDevicePropValue` advertised? | **Yes**, even in storage mode | **Confirmed** |
+| `0x100E InitiateCapture` advertised? | **No** in MTP mode | **Confirmed (MTP mode)** |
 | PC connection mode to use | `PC SHOOT FIXED` (menu also offers `MTP(PTP)`, `PC SHOOT AUTO`) | Observed, [F003 §3](../../docs/findings/F003-dial-positions.md) |
-| libgphoto2 model string | `Fuji Fujifilm X-T1` | Confirmed |
-| USB VID:PID | `04cb:02bf` | Confirmed (driver table) |
-| Driver flags | `PTP_CAP \| PTP_CAP_PREVIEW` | Confirmed |
-| Vendor extension | `PTP_VENDOR_FUJI` (`0x0E`) | Confirmed |
-| Firmware version | directive says 5.52 — **unverified** | Unknown |
-| Serial | — | Unknown |
+| Mode of the one session so far | `MTP(PTP)` — **Inferred** from the MTP signature; not stated by the operator | Inferred |
+
+## What the camera advertised in MTP(PTP) mode
+
+Four device properties, in full. This is the camera's own pre-fixup list — compare the 64
+libgphoto2 claims after its Fuji fixup ([D006](../../DECISIONS.md), now **Confirmed**: the
+camera rejects all 60 appended codes with `0x200A DeviceProp_NotSupported` from `0x1014`).
+
+| PTP code | Name | Access | Value | Read verified? |
+|---|---|---|---|---|
+| `0x5001` | `BatteryLevel` | read only | 3 of 3 | **yes** |
+| `0xD303` | unidentified | read only | 1 | **yes** |
+| `0xD406` | `SessionInitiatorInfo` (MTP) | **readwrite** | `''` | **yes** |
+| `0xD407` | `PerceivedDeviceType` (MTP) | read only | 1 | **yes** |
+
+The only writable property on the device in this mode is the MTP host-identification
+string. `0xD406`/`0xD407` plus operations `0x9801`–`0x9805` are the MTP responder
+signature — this is the storage profile, not the camera's only face.
+
+Unidentified vendor operations advertised in this mode: **`0x900C`, `0x900D`, `0x901D`**.
+Identifying them needs `/main/actions/opcode`, which sends arbitrary PTP opcodes — a named
+experiment under safety rule 10, not an opportunistic probe.
 
 ## Decisive properties
 
@@ -28,13 +60,17 @@ Ordered by [D007](../../DECISIONS.md)'s revised objective ranking, not the direc
 `Injected?` flags codes libgphoto2 fabricates into the DeviceInfo for every Fuji body — for
 those, `--list-config` carries no information at all (recording rule 1).
 
-| gphoto2 key | PTP code | Type | Driver setter | Injected? | Camera advertises? | Read verified? | Write verified? | Honoured on camera? | Survives disconnect? |
-|---|---|---|---|---|---|---|---|---|---|
-| `iso` | `0x500F` `ExposureIndex` | INT32 | `_put_INT` | no | **Unknown** | — | — | — | — |
-| `shutterspeed` | `0xD219` `FUJI_ShutterSpeed` | INT16 | `_put_Fuji_ShutterSpeed` | no | **Unknown** | — | — | — | — |
-| `capturemode` | `0xD201` `FUJI_ReleaseMode` | UINT16 | `_put_Fuji_ReleaseMode` | no | **Unknown** | — | — | — | — |
-| `prioritymode` | `0xD207` `FUJI_PriorityMode` | UINT16 | `_put_Fuji_PriorityMode` | no | **Unknown** | — | — | — | — |
-| — | `0xD38C` *PC Mode* | UINT16 | none (raw PTP) | **yes** | **Unknown** | — | — | — | — |
+`Advertised in MTP?` is answered for all five and is uniformly **no**. The column that
+decides the project is `Advertised in PC SHOOT FIXED?`, and it is entirely unfilled —
+that session has not happened yet.
+
+| gphoto2 key | PTP code | Type | Driver setter | Injected? | Advertised in MTP? | Advertised in PC SHOOT FIXED? | Read verified? | Write verified? | Honoured on camera? | Survives disconnect? |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `iso` | `0x500F` `ExposureIndex` | INT32 | `_put_INT` | no | **no** | **Unknown** | — | — | — | — |
+| `shutterspeed` | `0xD219` `FUJI_ShutterSpeed` | INT16 | `_put_Fuji_ShutterSpeed` | no | **no** | **Unknown** | — | — | — | — |
+| `capturemode` | `0xD201` `FUJI_ReleaseMode` | UINT16 | `_put_Fuji_ReleaseMode` | no | **no** | **Unknown** | — | — | — | — |
+| `prioritymode` | `0xD207` `FUJI_PriorityMode` | UINT16 | `_put_Fuji_PriorityMode` | no | **no** | **Unknown** | — | — | — | — |
+| — | `0xD38C` *PC Mode* | UINT16 | none (raw PTP) | **yes** | **no** | **Unknown** | — | — | — | — |
 
 `shutterspeed` is on this list because of [F003 §4](../../docs/findings/F003-dial-positions.md):
 the camera is stuck in aperture-priority, so the shutter-speed dial is a third damaged

@@ -4,6 +4,119 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D012 — Every camera command releases the gvfs backend first
+
+**Date:** 2026-11-04 · **Status:** accepted, mechanical
+
+GNOME auto-mounts the X-T1 as a storage volume and its `gvfsd-gphoto2` backend holds USB
+interface 0, so `gphoto2` fails with `Could not claim the USB device` (`-53`).
+`gio mount -u` did not work against either URI form. Every camera command in this project
+is therefore prefixed with `pkill -x gvfsd-gphoto2`.
+
+`-x` matters: a bare `pkill -f gvfsd-gphoto2` matches the agent's own shell command line
+and kills the invoking process. That happened once during Experiment 2.
+
+The kill is reversible and non-invasive — `gvfs` respawns the backend on demand, and no
+desktop setting is changed. Browsing the camera in a file manager re-takes the interface,
+so the prefix is needed on *every* invocation, not just the first.
+
+**Reverses if:** a udev rule or `gvfs` ignore-list is configured for `04cb:02bf`, which
+would be cleaner but needs root.
+
+---
+
+## D011 — A contact-level jumper to the ISO dial's `A` position stays on the table
+
+**Date:** 2026-11-04 · **Status:** open candidate, not authorized work
+
+[D005](#d005) disproved the Auto-ISO route *in software*: the dial reports a fixed number,
+so `A` is unreachable from the menu. It did not disprove reaching `A` **at the contacts**.
+
+The X-T1's ISO dial is an absolute-position encoder — a few contacts producing one code per
+detent. If the fault is an open circuit from a torn trace, bridging the pads for the `A`
+detent makes the firmware read `A`, which makes Auto-ISO live and its AUTO1/2/3 ranges
+configurable from the undamaged rear buttons. That solves objective #1 with a solder joint:
+no ESP32, no protocol work, no custom firmware.
+
+Recorded now because the owner has the camera **open**, which is the one moment when
+examining the flex is nearly free, and because it is the only route to objective #1 that
+does not depend on the PTP write working — which [F003 §0b](docs/findings/F003-dial-positions.md)
+just made less likely.
+
+Preconditions before this becomes real work: the `A` contact pattern must be determined
+(firmware RE, or continuity mapping against a known-good dial), safety rules 4 and 5 apply
+in full, and the trade-off must be accepted that it pins ISO to Auto permanently unless a
+switch is fitted.
+
+**Reverses if:** the failure is not an open circuit but a damaged conductive layer that
+cannot produce a clean code, or the flex is not practically repairable.
+
+---
+
+## D010 — ISO is treated as a derived read of the dial, not a stored setting
+
+**Date:** 2026-11-04 · **Status:** accepted, working model
+
+Three independent firmware paths to ISO are now known to be blocked: the `ISO AUTO SETTING`
+menu is greyed out, an Fn button assigned to `ISO` accepts the assignment and then does
+nothing, and the `Q` menu's ISO tile displays the value but will not edit it.
+See [F003 Experiment 0b](docs/findings/F003-dial-positions.md).
+
+Experiment 0 called this a UI gate. That was too generous. A UI gate explains one greyed
+menu; it does not explain a handler that accepts an assignment and declines to act, nor a
+tile that renders a value and refuses to edit it. The model that fits all three is that
+**ISO is a continuous derived read of the dial contacts** — there is no stored value to
+write, because the dial position *is* the value.
+
+Consequence, stated before Experiment 3 rather than discovered during it: **this lowers
+the prior on the PTP write succeeding.** A `SetDevicePropValue` on `0x500F` faces the same
+obstacle the Fn handler does.
+
+The counter-argument survives but is narrower than previously claimed. `0xD207 PriorityMode`
+exists so the host can take authority during tethering, and a tethering mode's whole purpose
+is that the camera stops honouring its own controls. So the question is no longer "can a
+write beat the dial" but "**does the tethering path read the dial at all**" — a genuinely
+different code path, still **Unknown**, and now the single hinge of objective #1.
+
+**Reverses if:** the write in `PC SHOOT FIXED` with the handover set is honoured and
+survives, which would prove the tethering path bypasses the dial read.
+
+---
+
+## D009 — No writability verdict from a session whose USB mode was not controlled
+
+**Date:** 2026-11-04 · **Status:** accepted, binding on the Milestone 01 deliverable
+
+Experiments 1 and 2 ran successfully against the camera and returned a **storage profile**:
+24 operations, 4 device properties, `No Image Capture`, empty `Capture Formats`, and the MTP
+signature properties `0xD406 SessionInitiatorInfo` / `0xD407 PerceivedDeviceType`. None of
+`0x500F`, `0xD201`, `0xD207`, `0xD219` was advertised, and `0x902B` was absent.
+See [F004](docs/findings/F004-usb-enumeration-mtp-mode.md).
+
+Read naively this is "remote control is impossible". It is instead the precise
+false-negative that [F002 §3](docs/findings/F002-libgphoto2-xt1-support.md) was written to
+prevent: the camera was in `MTP(PTP)`, its default, because the connection menu was never
+changed. The operator reported it as "in usb mode connected to pc" — true, and
+underdetermined, since the menu offers three.
+
+Rules adopted:
+
+1. A session's enumeration output is only admissible to the capability matrix if the
+   camera-side USB mode is **recorded** for that session. Mode-unknown rows are labelled,
+   not merged.
+2. Experiment 3 is not attempted when `0x500F` and `0xD207` are absent from the camera's
+   own `DevicePropertiesSupported`. There is nothing to write to and no handover to set, so
+   the result would be *invocation failed* under [D008](#d008) rule 3 and would carry no
+   information — while looking exactly like a verdict.
+3. `0x1016 SetDevicePropValue` **is** advertised even in storage mode. The camera accepts
+   property writes in principle; it was exposing nothing worth writing.
+
+**Reverses if:** `PC SHOOT FIXED` yields the same four-property profile. That would be a
+real result — this body would expose no USB tethering interface at all, and the Wi-Fi
+channel becomes the primary route rather than the parallel one.
+
+---
+
 ## D008 — Every write experiment sets the handover in the same gphoto2 invocation
 
 **Date:** 2026-11-04 · **Status:** accepted
