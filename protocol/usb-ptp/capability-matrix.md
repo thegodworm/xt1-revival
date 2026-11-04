@@ -13,6 +13,8 @@ and are entirely unfilled.
 
 | Item | Value | Confidence |
 |---|---|---|
+| Supports `0x902B` `FUJI_GetDeviceInfo`? | **Unknown** — decides whether `--list-config` is trustworthy at all (recording rule 1) | — |
+| PC connection mode to use | `PC SHOOT FIXED` (menu also offers `MTP(PTP)`, `PC SHOOT AUTO`) | Observed, [F003 §3](../../docs/findings/F003-dial-positions.md) |
 | libgphoto2 model string | `Fuji Fujifilm X-T1` | Confirmed |
 | USB VID:PID | `04cb:02bf` | Confirmed (driver table) |
 | Driver flags | `PTP_CAP \| PTP_CAP_PREVIEW` | Confirmed |
@@ -22,11 +24,27 @@ and are entirely unfilled.
 
 ## Decisive properties
 
-| gphoto2 key | PTP code | Type | Driver setter | Camera advertises? | Read verified? | Write verified? | Honoured on camera? | Survives disconnect? |
-|---|---|---|---|---|---|---|---|---|
-| `iso` | `0x500F` `ExposureIndex` | INT32 | `_put_INT` | **Unknown** | — | — | — | — |
-| `capturemode` | `0xD201` `FUJI_ReleaseMode` | UINT16 | `_put_Fuji_ReleaseMode` | **Unknown** | — | — | — | — |
-| `prioritymode` | `0xD207` `FUJI_PriorityMode` | UINT16 | `_put_Fuji_PriorityMode` | **Unknown** | — | — | — | — |
+Ordered by [D007](../../DECISIONS.md)'s revised objective ranking, not the directive's.
+`Injected?` flags codes libgphoto2 fabricates into the DeviceInfo for every Fuji body — for
+those, `--list-config` carries no information at all (recording rule 1).
+
+| gphoto2 key | PTP code | Type | Driver setter | Injected? | Camera advertises? | Read verified? | Write verified? | Honoured on camera? | Survives disconnect? |
+|---|---|---|---|---|---|---|---|---|---|
+| `iso` | `0x500F` `ExposureIndex` | INT32 | `_put_INT` | no | **Unknown** | — | — | — | — |
+| `shutterspeed` | `0xD219` `FUJI_ShutterSpeed` | INT16 | `_put_Fuji_ShutterSpeed` | no | **Unknown** | — | — | — | — |
+| `capturemode` | `0xD201` `FUJI_ReleaseMode` | UINT16 | `_put_Fuji_ReleaseMode` | no | **Unknown** | — | — | — | — |
+| `prioritymode` | `0xD207` `FUJI_PriorityMode` | UINT16 | `_put_Fuji_PriorityMode` | no | **Unknown** | — | — | — | — |
+| — | `0xD38C` *PC Mode* | UINT16 | none (raw PTP) | **yes** | **Unknown** | — | — | — | — |
+
+`shutterspeed` is on this list because of [F003 §4](../../docs/findings/F003-dial-positions.md):
+the camera is stuck in aperture-priority, so the shutter-speed dial is a third damaged
+control. It was not in the directive's objectives.
+
+`0xD38C` is the first half of Fujifilm's handover sequence (`0xD38C` ← 1, then `0xD207` ←
+2) and has no gphoto2 config key, so it needs raw PTP. Note `ptp.h` names `0xD38C`
+`FUJI_LensZoomPosCaps` — a naming collision in the header; the capture path treats it as
+*PC Mode*. See [F002 §4b](../../docs/findings/F002-libgphoto2-xt1-support.md) and
+[D008](../../DECISIONS.md).
 
 `prioritymode` accepts `Camera` (1) or `USB` (2) and is Fujifilm's own host-handover
 switch. It is listed among the decisive properties because if the dials turn out to be
@@ -67,22 +85,38 @@ Reaching them needs raw PTP calls rather than the gphoto2 config layer.
 
 | PTP code | Name | Why it matters |
 |---|---|---|
-| `0xD115`–`0xD117` | `FUJI_ISOAutoSetting1/2/3` | the AUTO1/2/3 ranges — the zero-hardware ISO route |
-| `0xD332`/`0xD333` | `FUJI_ISODialHn1/2` | the ISO dial `H` position's assigned value |
+| `0xD02A` | `FUJI_ExposureIndex` | **Fuji's own ISO property.** The named fallback if `0x500F` is advertised-but-read-only. gphoto2 exposes no key for it |
+| `0xD222`/`0xD223` | `FUJI_SensitivityFineTune1/2` | ISO fine tune; both *injected* by the driver fixup |
+| `0xD212` | `FUJI_CurrentState` | bulk state read — the obvious implementation for objective #3 |
+| `0xD115`–`0xD117` | `FUJI_ISOAutoSetting1/2/3` | the AUTO1/2/3 ranges. Was the zero-hardware ISO route; **Disproved** by [F003](../../docs/findings/F003-dial-positions.md), since the dial does not report `A` |
+| `0xD332`/`0xD333` | `FUJI_ISODialHn1/2` | the ISO dial `H` position's assigned value — likewise moot while the dial reports a fixed number |
+| `0xD361` | `FUJI_SetFunctionButton` | Fn-button assignment. If the *menu* will not assign ISO to an Fn button, this is the remote route to the same thing |
 | `0xD101` | `FUJI_SerialMode` | second DRIVE candidate alongside `0xD201` |
 | `0xD14B` | `FUJI_ButtonsAndDials` | button/dial configuration — unexplored, potentially central |
 | `0xD136` | `FUJI_FunctionLock` | — |
 | `0xD230` | `FUJI_ForceMode` | undocumented; name suggests an override. Do not poke speculatively (see SAFETY rule) |
 | `0xD2xx`/`0xD3xx` | ~200 further Fuji properties | enumerated in `ptp.h`, mostly unmapped |
 
-The existence of `ISODialHn*` is the structural finding worth remembering: Fujifilm's
+The existence of `ISODialHn*` remains the structural finding worth remembering: Fujifilm's
 firmware treats some dial positions as **pointers to menu-stored values**, not as values.
-That is what makes a zero-hardware partial fix possible at all.
+That is what *would* have made a zero-hardware fix possible — but Experiment 0 found this
+camera's ISO dial reporting a fixed number rather than `A` or `H`, so none of those
+pointers are in play. The architecture is real; this body is not sitting on it.
 
 ## Recording rules
 
-1. A property is `Camera advertises? = yes` only when it appears in this camera's
-   `--list-config` output, with the log path cited.
+1. A property is `Camera advertises? = yes` only on the strength of a successful
+   **`GetDevicePropDesc`** for its code, cited to a `--debug` log path.
+   **Appearing in `--list-config` is not sufficient and never will be, for this vendor:**
+   libgphoto2 injects 60 property codes into every Fuji body's DeviceInfo, 44 of them
+   observed on an X-T3 rather than this camera — see
+   [F002 §5](../../docs/findings/F002-libgphoto2-xt1-support.md) and
+   [D006](../../DECISIONS.md). `GetDevicePropDesc` additionally carries the camera's own
+   `GetSet` flag, which is the only authoritative statement of read-only vs read-write, and
+   it fails outright on a fabricated code — which is exactly the discrimination needed.
+   If the camera supports opcode `0x902B` (`PTP_OC_FUJI_GetDeviceInfo`) the driver throws
+   its fabricated list away and `--list-config` becomes trustworthy; record whether it does
+   as the first row of the Identity table.
 2. A property is `Write verified? = yes` only with the camera's display confirming it
    **and** matching EXIF from a frame taken afterwards.
 3. `Honoured on camera?` and `Survives disconnect?` are separate columns on purpose. A

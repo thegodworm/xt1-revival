@@ -52,17 +52,62 @@ ceiling is for objective #2.
 
 ---
 
+## Experiment 0 — RESULT
+
+**Run 2026-11-04.** The ISO dial reports a fixed number and `ISO AUTO SETTING` is greyed
+out, so the zero-hardware Auto-ISO route is **Disproved**. DRIVE is stuck at single frame
+(benign). The camera is additionally stuck in **Av mode**, implying a third damaged
+control. Tether menu wording: `MTP(PTP)` / `PC SHOOT AUTO` / `PC SHOOT FIXED` — use
+**`PC SHOOT FIXED`** for all USB experiments. Full result:
+[F003](findings/F003-dial-positions.md).
+
+---
+
+## Experiment 0b — Are there any menu-side ISO levers left? 🖐 user
+
+**Question:** Experiment 0 killed the Auto-ISO route, but it was only ever one of the
+possible menu-side workarounds. Two remain unchecked, both on the undamaged rear controls,
+both a couple of minutes. If either works, objective #1 is solved with no hardware and no
+protocol work at all, and the rest of Phase 1 becomes about shutter speed instead.
+
+**Method** (camera only):
+
+1. `MENU → SET UP → FUNCTION (Fn) SETTING` (wording may vary on 5.52). Open the
+   assignable-function list for any Fn button and **look for `ISO`**. If it is there,
+   assign it, press the button, and check whether you can actually change ISO — then
+   confirm it took effect by shooting a frame and reading its EXIF.
+2. Press `Q`. Find the ISO tile. Try to change it with the command dial. Record whether it
+   is editable, display-only, or greyed out.
+
+**Honest expectation:** **Unknown**, in both directions. Fujifilm had no reason to expose
+ISO on an Fn button of a body that has a dedicated ISO dial — but they also ship one
+firmware across a product line, and `PTP_DPC_FUJI_SetFunctionButton` (`0xD361`) exists as a
+settable property, which means the assignment table is data rather than hard-wiring. Two
+minutes of looking beats either guess.
+
+**If the menu refuses but the property exists:** `0xD361` is writable over PTP in
+principle, so "the menu will not let me assign ISO to an Fn button" is not necessarily the
+end of that route. That is a Milestone 05 thread, not a Phase 1 one.
+
+**Record:** append to [F003](findings/F003-dial-positions.md).
+
+**Decides:** whether objective #1 is genuinely hardware-only.
+
+---
+
 ## Experiment 1 — Does the camera appear over USB? 🖐 user plugs in · 🤖 agent runs
 
 **Question:** does libgphoto2 see and claim this body?
 
 **Method:**
 
-1. 🖐 On the camera: `MENU → SET UP → CONNECTION SETTING → PC CONNECTION MODE` (wording
-   may vary) and select **USB TETHER SHOOTING AUTO** — *not* USB CARD READER. In card
-   reader mode the camera presents a storage-only PTP profile with a minimal property
-   set, which looks exactly like "remote control is impossible" but isn't. Record the
-   exact menu options you see; this menu is on the undamaged rear controls.
+1. 🖐 On the camera, set the PC connection mode to **`PC SHOOT FIXED`** — *not*
+   `MTP(PTP)`. The menu's exact options on this body are now known
+   ([F003 §3](findings/F003-dial-positions.md)): `MTP(PTP)` / `PC SHOOT AUTO` /
+   `PC SHOOT FIXED`. `MTP(PTP)` presents a storage-oriented profile with a minimal
+   property set, which looks exactly like "remote control is impossible" but isn't.
+   `FIXED` is preferred over `AUTO` because it removes any question of whether the camera
+   switched profiles at the right moment. This menu is on the undamaged rear controls.
 2. 🖐 Connect the camera to the host with a **data** USB cable (the X-T1 uses micro-USB;
    many micro-USB cables are charge-only). Power on.
 3. 🤖 `tools/exp-01-02-discover.sh`
@@ -75,23 +120,44 @@ file manager window that popped up.
 
 ---
 
-## Experiment 2 — Which properties does the camera advertise? 🤖 agent
+## Experiment 2 — Which properties does the camera *actually* advertise? 🤖 agent
 
-**Question:** `--list-config` is gated on the camera's own `DeviceInfo`, so it is the
-camera's answer to "what can be addressed", not the driver's.
+> **This protocol was rewritten on 2026-11-04.** Its first version said `--list-config` is
+> "the camera's answer, not the driver's". That is false for Fuji. libgphoto2 injects 60
+> property codes into every Fuji body's DeviceInfo, 44 of them observed on an **X-T3**.
+> Following the old protocol would have produced a capability matrix full of properties
+> this camera never claimed to support — the directive's §4 warning, reached by a route the
+> directive did not anticipate. See
+> [F002 §5](findings/F002-libgphoto2-xt1-support.md) and [D006](../DECISIONS.md).
 
-Run by the same script as Experiment 1. The three entries that decide the project:
+**Question, in strict order:**
+
+1. **Does the camera support opcode `0x902B` (`PTP_OC_FUJI_GetDeviceInfo`)?** If yes, the
+   driver discards its fabricated list and replaces it with the camera's real one — and
+   everything downstream is trustworthy. If no, every property needs individual
+   confirmation. This is now the first thing the script reports.
+2. What does the **raw** `GetDeviceInfo` response contain, read from the `--debug` log
+   before the driver's fixup is applied?
+3. For each candidate property, what does **`GetDevicePropDesc`** return? This is the
+   authority: it carries the camera's own `GetSet` flag (read-only vs read-write) and the
+   real allowed values, and it fails outright on a fabricated code.
+
+Run by the same script as Experiment 1, which captures a full `--debug` log for exactly
+this reason. The entries that decide the project, in [D007](../DECISIONS.md)'s revised
+order:
 
 | Config key | Objective | What its absence would mean |
 |---|---|---|
-| `iso` | #1 ISO control | ISO is not remotely addressable at all; fall back to Experiment 0's Auto-ISO route |
-| `capturemode` | #2 DRIVE control | drive mode is not remotely addressable |
+| `iso` | #1 ISO control | ISO not addressable via gphoto2; next step is raw PTP to `0xD02A` (`FUJI_ExposureIndex`), not surrender |
+| `shutterspeed` | the stuck Av mode | shutter speed not addressable; the camera stays in Av |
+| `capturemode` | #2 DRIVE control | drive mode not addressable — least costly of the three, since it is stuck at single frame |
 | `prioritymode` | dial authority | no vendor-sanctioned host handover; writes likely lose to the dials |
 
-**Do not** mark anything controllable because it appears here. Appearing in
-`--list-config` means addressable, not writable, and certainly not honoured.
+**Do not** mark anything controllable because it appears in `--list-config`. For this
+vendor, appearing there does not even establish that the camera knows the property exists.
 
-**Decides:** what Experiments 3 and 4 can even attempt.
+**Decides:** what Experiments 3 and 4 can even attempt, and whether the matrix can cite
+`--list-config` at all.
 
 ---
 
@@ -102,12 +168,33 @@ agent sends commands, so it has to be a live session.
 
 **Method:**
 
+> **Sequencing, and why it decides the verdict.** libgphoto2 performs the
+> `prioritymode = USB` handover only inside `camera_prepare_capture()`, and *reverses* it
+> afterwards. A bare `gphoto2 --set-config iso=1600` therefore writes while the camera is
+> still in `Camera` priority — exactly the condition under which the dials are expected to
+> win. And a PTP session does not outlive the process, so the handover and the write must
+> be **one command line**. Getting this wrong produces a convincing false "Disproved".
+> See [F002 §4b](findings/F002-libgphoto2-xt1-support.md) and [D008](../DECISIONS.md).
+>
+> ```bash
+> # right: one session, handover then write
+> gphoto2 --set-config prioritymode=USB --set-config iso=1600 --get-config iso
+> # wrong: two sessions — the handover is gone before the write lands
+> gphoto2 --set-config prioritymode=USB
+> gphoto2 --set-config iso=1600
+> ```
+
 1. 🤖 Read and record the starting value: `--get-config /main/imgsettings/iso`
-   (exact path from Experiment 2).
-2. 🤖 If `prioritymode` is advertised, set it to `USB` first. This is Fujifilm's own
-   "host is in charge" switch — see [F002 §2](findings/F002-libgphoto2-xt1-support.md).
-   Record whether the set succeeds.
-3. 🤖 Write a clearly different value: `--set-config iso=1600`.
+   (exact path from Experiment 2). Note whether it is flagged `READONLY` — for Fuji,
+   gphoto2 drives ISO through the *generic* `_put_INT` setter on a plain integer field, so
+   it will happily accept a value the camera will reject.
+2. 🤖 Attempt the handover and the write **in a single invocation**, in this order:
+   `prioritymode=USB`, then `iso=<new value>`. Record the handover's own success or
+   failure as a result in its own right — if `prioritymode` cannot be set, nothing after
+   it is interpretable. Where raw PTP is available, precede it with `0xD38C` ← 1.
+3. 🤖 Choose the value deliberately: a legal ISO on the X-T1's native scale (200, 400,
+   800, 1600, 3200, 6400) and at least two stops from whatever the dial is reporting, so
+   that "did it change?" is unmistakable on the camera's display.
 4. 🖐 **Look at the camera.** Does the displayed ISO change? This is the question. A
    `--set-config` that returns success proves only that the camera accepted the packet.
 5. 🤖 Re-read the property. Does it report the new value?

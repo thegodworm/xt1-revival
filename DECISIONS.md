@@ -4,6 +4,117 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D008 — Every write experiment sets the handover in the same gphoto2 invocation
+
+**Date:** 2026-11-04 · **Status:** accepted
+
+libgphoto2 performs the `prioritymode = USB` handover (D003) **only** inside
+`camera_prepare_capture()`, and reverses it in `camera_unprepare_capture()`. A plain
+`--set-config iso=1600` therefore writes while the camera is still in `Camera` priority —
+exactly the condition under which the dials are expected to win. See
+[F002 §4b](docs/findings/F002-libgphoto2-xt1-support.md).
+
+Rules adopted for every write experiment:
+
+1. Set `prioritymode` and the target property **in one gphoto2 command line**. PTP sessions
+   do not survive the process, so two invocations means the handover is gone before the
+   write lands.
+2. Treat the full Fujifilm sequence as two writes: `0xD38C` ← 1 (*PC Mode*) then `0xD207`
+   ← 2 (*USB control*). `0xD38C` has no gphoto2 config key.
+3. A write that fails **without** a confirmed preceding handover is recorded as
+   *invocation failed*, never as *Disproved*. The distinction decides whether the project
+   continues.
+
+**Reverses if:** the camera does not advertise `0xD207` at all, in which case there is no
+handover to sequence and the finding is about the body, not the invocation.
+
+---
+
+## D007 — Objective order revised: ISO first, shutter speed second, DRIVE last
+
+**Date:** 2026-11-04 · **Status:** accepted · **supersedes the directive's §2 ordering for
+Phase 1 execution only**
+
+Experiment 0 ([F003](docs/findings/F003-dial-positions.md)) changed the relative cost of
+each broken control:
+
+| Control | Stuck at | Practical cost | Revised rank |
+|---|---|---|---|
+| ISO | a fixed number, no menu workaround | **high** — cannot follow changing light | 1 |
+| shutter speed | `A` (stuck in Av), newly discovered | moderate — Av is shootable, but no manual or long exposures | 2 |
+| DRIVE | single frame | low — the position stills shooting uses anyway | 3 |
+
+The directive ranks DRIVE second because it was assumed to be stuck somewhere harmful. It
+is stuck at single frame, which is benign, so it drops below the shutter-speed dial — a
+control the directive does not mention because its failure was not yet known.
+
+This reorders *effort within Phase 1*. It does not drop anything: objective #2 keeps its
+experiment (Experiment 4) and its row in the capability matrix.
+
+**Reverses if:** the owner tells us burst/bracketing matters more to their shooting than
+manual shutter control, which is a preference call, not a technical one.
+
+---
+
+## D006 — For Fuji, `--list-config` is a candidate list, not evidence
+
+**Date:** 2026-11-04 · **Status:** accepted · **corrects our own earlier methodology**
+
+The first revision of the capability matrix, `docs/EXPERIMENTS.md` and
+[F002](docs/findings/F002-libgphoto2-xt1-support.md) all stated that libgphoto2 gates each
+property on the camera's own DeviceInfo, making `--list-config` the camera's answer. **That
+is false for Fuji.** `library.c:399–461` appends 60 property codes to the DeviceInfo on
+every Fuji body unconditionally; 44 carry the comment `/* seen on xt3 */` — an X-T3, two
+generations newer than this camera. See [F002 §5](docs/findings/F002-libgphoto2-xt1-support.md).
+
+Had this gone unnoticed, the Milestone 01 deliverable would have been a matrix of
+properties this body never claimed to support — the exact failure mode the directive's
+§4 warns about ("do not claim a setting is controllable merely because it appears in the
+configuration listing"), reached by a route the directive did not anticipate.
+
+Adopted instead:
+
+1. Experiment 2's **first** question is whether the camera supports opcode `0x902B`
+   (`PTP_OC_FUJI_GetDeviceInfo`). If it does, libgphoto2 discards its fabricated list and
+   `--list-config` is trustworthy. If not, every row carries a qualifier.
+2. Authority for the matrix is `GetDevicePropDesc` per property from the `--debug` log —
+   it carries the camera's own `GetSet` (read-only / read-write) flag and the real allowed
+   values, and it fails outright on a fabricated code.
+3. Recording rule 1 of the capability matrix is rewritten to match.
+
+**Reverses if:** nothing. This is a source-confirmed fact about the driver.
+
+---
+
+## D005 — The zero-hardware Auto-ISO route is Disproved
+
+**Date:** 2026-11-04 · **Status:** accepted · **closes D002**
+
+Experiment 0 ran. The dead ISO dial reports **a fixed number**, and
+`MENU → SHOOTING MENU → ISO AUTO SETTING` is **greyed out** — the firmware's own
+confirmation that the dial is not at `A`. See
+[F003](docs/findings/F003-dial-positions.md).
+
+So the hoped-for cheap fix does not exist: there is no menu lever for ISO on this body, the
+rear buttons cannot reach it, and the firmware is confidently honouring a valid non-auto
+dial code rather than sitting in a fallback state a remote write might win by default.
+
+The resequencing in D002 was still correct — it cost 15 minutes of the owner's
+time and removed the possibility that the whole ESP32 build was unnecessary. A disproved
+hypothesis that cheap is a good trade.
+
+**Consequence:** Experiment 3 (can ISO be written over PTP?) is now the single experiment
+objective #1 depends on. Two cheap menu-side levers remain unchecked first — Fn-button
+assignment and the `Q` menu's ISO tile, now Experiment 0b — and objective #1 is not
+declared hardware-only until both are ruled out.
+
+**Reverses if:** Experiment 0b finds `ISO` in the Fn-button assignment list, or the dial is
+later made to decode as `A` (a physical repair of the ISO contacts alone, rather than the
+whole upper assembly — out of current scope, but it would restore Auto-ISO plus
+rear-button range control with no software at all).
+
+---
+
 ## D004 — The DRIVE dial cannot be fully replaced over PTP; say so up front
 
 **Date:** 2026-11-04 · **Status:** accepted
