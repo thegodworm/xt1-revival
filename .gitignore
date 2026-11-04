@@ -1,0 +1,28 @@
+# Experiment logs are kept (reproducibility), but large captures are not committed.
+protocol/captures/*.pcap
+protocol/captures/*.pcapng
+protocol/usb-ptp/logs/**/*.pcapng
+
+# Firmware images — keep hashes in git, not the blobs (SAFETY rule 8).
+reverse-engineering/firmware/*.dat
+reverse-engineering/firmware/*.bin
+reverse-engineering/firmware/*.FIR
+reverse-engineering/ghidra/*.gpr
+reverse-engineering/ghidra/*.rep/
+
+# Vendored reference sources, fetched not authored.
+protocol/usb-ptp/reference/
+
+# Build and tooling
+__pycache__/
+*.pyc
+.venv/
+build/
+esp32/**/build/
+sdkconfig.old
+
+# Camera files pulled during experiments
+*.RAF
+*.JPG
+*.jpg
+!docs/findings/media/*.jpg
