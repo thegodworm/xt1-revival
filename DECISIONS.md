@@ -4,6 +4,89 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D021 — `shuttercounter` is the independent witness that a physical press happened
+
+**Date:** 2026-11-05 · **Status:** accepted, binding on every experiment involving the
+physical shutter
+
+**Context.** Experiment 7's original design had a hole it could only paper over with the
+label `INCONCLUSIVE`: if no frame was downloaded, the script could not distinguish
+
+- the operator never pressed the shutter, from
+- the operator pressed it and the release refused to fire, from
+- the release fired and the frame never reached the host.
+
+Three very different findings, collapsed into one non-answer. The script was careful to
+refuse to call it a negative — correct, but it meant a failed run produced no information
+at all.
+
+`/main/status/shuttercounter` is readable in `PC SHOOT FIXED` and resolves all three. In
+this session it read `48815`, and `48816` ninety seconds later — which is how it became
+known that the operator's press *had* registered even though no frame arrived and the
+session had already died. Without that counter the run would have been a total loss.
+
+**Decision.** Any experiment that depends on a physical shutter press reads
+`shuttercounter` before and after, and reports the delta as a first-class outcome:
+
+| Frame | Counter | Conclusion |
+|---|---|---|
+| arrives | — | compare EXIF against the request (the real verdict) |
+| absent | unchanged | not pressed, or the release refused to fire |
+| absent | incremented | **pressed, and the frame did not reach the host** — the release works, tethered delivery does not |
+
+The third row is the one worth the trouble: it is a genuine finding about the delivery
+path, and it was previously indistinguishable from operator error.
+
+**Corollary.** A press that lands outside an open session still leaves its frame on the
+card. That frame is recoverable evidence, not a lost run — but its EXIF answers a
+*different* question, because a host-written value is not known to survive a reconnect.
+Label such frames by which session they belong to, or they will be read as answering the
+question under test when they do not.
+
+**What would reverse it.** Nothing likely. Reading the counter is free and read-only.
+
+---
+
+## D020 — Camera-touching experiments must be reconnect-tolerant, not long-window
+
+**Date:** 2026-11-05 · **Status:** accepted, binding on Milestone 02 onward
+
+**Context.** During Experiment 7 the X-T1 left and rejoined the USB bus repeatedly —
+observed at device `006`, then `007`, then `010` inside about five minutes, with a
+`PTP I/O Error (-7)` on one `prioritymode=USB` handover in the same period. Each
+disconnect kills the open tethered session. The experiment had been built around a single
+600-second window on the assumption that the connection is stable for as long as the
+camera is plugged in; it is not, and the operator's press landed in a gap.
+
+Cause not yet established. Candidates: the camera's own auto-power-off, battery state
+(**not** readable over PTP in `PC SHOOT FIXED` — there is no battery property in the
+119-entry config tree, unlike `MTP(PTP)` where F004 saw `BatteryLevel`), cable or port, or
+host-side interference. Recorded as **Observed**, cause **Unknown**.
+
+**Decision.**
+
+1. Experiments do not assume a stable connection. They **re-arm**: poll for the camera,
+   retake authority, rewrite the target value, open a short window, and repeat until the
+   result arrives or an overall deadline passes. `tools/exp-07-rearm.sh` is the reference
+   implementation.
+2. Per-attempt windows are short (~180 s) so a disconnect costs one attempt, not the run.
+3. Every attempt's log is kept separately and scanned for PTP errors, because an attempt
+   that errored and an attempt that simply saw no press must not be averaged together.
+
+**Why it matters well beyond this experiment.** Milestone 02's acceptance criteria already
+require that "camera reconnection is handled safely" — this is the evidence that the
+requirement is load-bearing rather than defensive boilerplate. Any ESP32 accessory that
+holds a host-written ISO must re-apply it after a reconnect, because a reconnect is a
+session boundary and a host-written value is not known to survive one. An accessory that
+writes once at startup and trusts the camera to remember would show the user a setting the
+camera is no longer using — which §3.3 forbids outright.
+
+**What would reverse it.** Establishing a mundane cause (a flat battery, a bad cable) and
+then observing a genuinely stable session across a long window. Even then the re-arming
+structure stays, because robustness here is cheap and the failure is silent.
+
+---
+
 ## D019 — A write is "honoured" only when the read-back *value* is checked, not just its presence
 
 **Date:** 2026-11-05 · **Status:** accepted, binding on all future experiments
