@@ -270,6 +270,15 @@ Note what this does to the FujiMod brick report in §2: `Shutter + Up` is **the 
 combination**, not a guess. Their camera did not respond to it because it was too dead,
 which strengthens rather than weakens the case for testing it on a working body (D030).
 
+> ✅ **Verified on our camera, 2026-11-05 19:59:44.** Experiment 13 confirmed this
+> sequence on our X-T1 at firmware 5.52: `04cb:ff80` enumerated on the first attempt,
+> with a vendor-specific interface class (`255/33/255`) rather than PTP's still-image
+> class. See [F009](F009-jig-mode-confirmed.md). This was a prediction read out of
+> someone else's source code and then confirmed on hardware, so the reading of `fffw`
+> throughout §7 gains weight — including the claim that the X-T1 is a supported model
+> for the boot-ROM command. It does **not** yet establish that the transport responds;
+> nothing has spoken to the interface.
+
 #### The command surface, split by what it does to the camera
 
 From `ff80/ff80.py`. The split is the important part — this interface contains both the

@@ -1,0 +1,32 @@
+# Fujifilm service ("jig") mode — raw USB access for the fffw `ff80` tool.
+#
+# Scope: this rule matches ONE product id — 04cb:ff80, the service personality.
+# It does NOT match 04cb:02bf, the camera's normal PTP/MTP personality, so it
+# cannot change how the camera behaves in ordinary use or during tethering.
+#
+# What it grants: TAG+="uaccess" hands the device to whoever is logged in at the
+# seat, via systemd-logind. That is the same mechanism udev already uses for
+# webcams and scanners. It is narrower than MODE="0666", which would expose the
+# device to every account and every service on the machine.
+#
+# What it does NOT do: nothing here writes to the camera, loads a driver, or runs
+# a tool. It only decides which local user may open the USB device node when a
+# camera in service mode is plugged in. Removing the file and reloading udev
+# undoes it completely.
+#
+# Install (one sudo, exactly as written):
+#   sudo install -m 644 tools/60-fujifilm-jig.rules /etc/udev/rules.d/60-fujifilm-jig.rules \
+#     && sudo udevadm control --reload-rules
+#
+# The rule takes effect on the NEXT enumeration, so after installing it the camera
+# must be power-cycled back into jig mode before the access is actually granted.
+#
+# Uninstall:
+#   sudo rm /etc/udev/rules.d/60-fujifilm-jig.rules && sudo udevadm control --reload-rules
+#
+# Reference: F008 §7, DECISIONS.md D030 (staged gate). Installing this rule is
+# step 2 of that gate and is NOT approval to run any `ff80` command. The write-side
+# commands (cfgdata write/save, ram write, rtc write, xe2 firmware) are barred
+# outright by D029.
+
+SUBSYSTEM=="usb", ATTR{idVendor}=="04cb", ATTR{idProduct}=="ff80", TAG+="uaccess"

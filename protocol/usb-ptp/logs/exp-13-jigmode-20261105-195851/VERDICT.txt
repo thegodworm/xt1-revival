@@ -1,0 +1,16 @@
+EXPERIMENT 13 — jig-mode probe
+Ran: 2026-11-05T19:59:44+01:00, watched 1500s, sampled every 2s
+Entry sequence under test: power on holding Shutter + Up (F008 §7)
+Looking for: 04cb:ff80
+
+VERDICT: CONFIRMED — the X-T1 enters jig mode.
+
+  The camera enumerated as 04cb:ff80.
+  This means a vendor service interface is reachable on STOCK firmware,
+  and per F008 §7 fffw's cmd_bootrom() names X-T1 as supported.
+
+  NEXT (needs separate board approval, D030 step 2):
+    - udev rule: ff80/60-fujig.rules -> /etc/udev/rules.d (one sudo)
+    - READ-ONLY commands only: info, ping, cfgdata dump, bootrom -o, syslog -o
+    - Take the calibration backup FIRST (D031).
+    - BARRED (D029): cfgdata write/save, ram write, rtc write, xe2 firmware

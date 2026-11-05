@@ -166,14 +166,23 @@ Static, desk-only work. Nothing here touches the camera. See
 
 ### Needs the board, and needs the camera
 
-- [ ] 🖐 **Experiment 13 — jig-mode probe.** `tools/exp-13-jigmode-probe.sh`, written and
-      smoke-tested. Power on holding **Shutter + Up**, watch for `04cb:ff80`. Runs
-      `lsusb` and nothing else. D030 step 1.
+- [x] 🖐 **Experiment 13 — jig-mode probe. CONFIRMED** 2026-11-05 19:59:44, first
+      attempt, 53s in. `04cb:ff80`, vendor-specific interface `255/33/255`. D030 step 1
+      done. Nothing written; the script stopped itself on detection.
+      [F009](docs/findings/F009-jig-mode-confirmed.md), D032
+- [x] Write the udev rule — `tools/60-fujifilm-jig.rules`, `TAG+="uaccess"` scoped to
+      `04cb:ff80` only. One `sudo install` for the operator; writes nothing to the camera
+- [ ] Capture this body's **normal-mode** USB descriptor (`lsusb -v -d 04cb:02bf`) so the
+      PTP-vs-service interface-class contrast is measured, not cited (F009 limitation)
+- [ ] 🔒 `ff80 info` / `ping` — cheapest proof the transport answers at all. **First**
+      command if step 2 is approved, before anything tries to read megabytes (D032)
 - [ ] 🔒 **Calibration-data backup** (`ff80 cfgdata dump`) — the actually irreplaceable
       asset (D031). Read-only, but a **separate** approval: vendor service protocol,
-      and needs a udev rule (one `sudo`) or root. Gated on Experiment 13 succeeding
+      and needs the udev rule installed. X-T1 is **not** in this command's tested-model
+      list, so treat failure as likely-enough to test cheaply first
 - [ ] 🔒 Boot-ROM dump (`ff80 bootrom -o`) — X-T1 explicitly supported (F008 §7). Same gate
 - [ ] 🔒 Native debug logging (`ff80 syslog -o`) — request (c), no flashing needed. Same gate
+- [ ] Confirm how to **leave** jig mode (presumably a power cycle — untested, F009)
 - [ ] ⛔ **Barred by D029:** `cfgdata write`/`save`, `ram write`, `rtc write`,
       `xe2 firmware`. Not on the table, in the same tool as the items above
 

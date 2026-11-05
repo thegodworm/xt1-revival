@@ -4,6 +4,41 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D032 — Jig mode is confirmed; the gate's second step is requested, not assumed
+
+**Date:** 2026-11-05 · **Status:** accepted · **Advances D030**
+
+Experiment 13 **confirmed** that this body enters Fujifilm's service mode: holding
+Shutter + Up at power-on makes it enumerate as `04cb:ff80` with a vendor-specific
+interface (class `255/33/255`), 53 seconds after the probe started, first attempt. See
+[F009](docs/findings/F009-jig-mode-confirmed.md).
+
+The script **broke out of its watch loop on detection** rather than continuing, and no
+`ff80` command was run, because the board's answer to the gate was explicit: *"None yet —
+report what jig mode says and stop."* D030 staged this on purpose; a confirmation is not
+a licence to proceed, and the same tool holds `cfgdata dump` (read-only) and
+`xe2 firmware` (uploads firmware).
+
+Two things recorded as decided rather than left implicit:
+
+1. **Enumeration is not capability.** That the device appears does not establish that
+   `fffw` can talk to it, nor that `cfgdata dump` works on the X-T1 — which is *not* in
+   that command's tested-model list, unlike the boot-ROM command. The next approval buys
+   `info`/`ping` first for that reason: the cheapest possible test of the transport,
+   before anything tries to read megabytes.
+2. **The permission mechanism is `TAG+="uaccess"` scoped to `04cb:ff80` alone**
+   (`tools/60-fujifilm-jig.rules`), not `MODE="0666"` and not running the tool as root.
+   The rule cannot match the camera's normal PTP personality, so it cannot alter tethering
+   behaviour, and it grants access to the logged-in seat rather than to every account and
+   service on the host. It also writes nothing to the camera — a udev rule only decides
+   who may open a device node.
+
+**Reverses if:** the transport fails to respond once permitted, in which case jig mode is
+confirmed but unusable with current tooling, and the recovery-path dependency under D029
+stays unresolved.
+
+---
+
 ## D031 — The asset worth backing up is the calibration data, not the firmware
 
 **Date:** 2026-11-05 · **Status:** accepted (reframe) · **Amends D028**

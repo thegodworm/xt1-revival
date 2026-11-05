@@ -1,0 +1,42 @@
+[19:58:51] Experiment 13 — jig-mode probe. Watching for 1500s.
+[19:58:51] Read-only: this script runs lsusb and nothing else.
+[19:58:51] 
+[19:58:51] OPERATOR — do this, and take your time:
+[19:58:51]   1. Power the camera OFF.
+[19:58:51]   2. Leave the USB cable connected to the PC.
+[19:58:51]   3. Power ON while holding the SHUTTER button and the UP button together.
+[19:58:51]      (Up = the up arrow on the rear four-way pad.)
+[19:58:51]   4. Hold them for a couple of seconds after the camera powers on.
+[19:58:51] 
+[19:58:51]   The screen may stay blank — that is expected in service mode, not a fault.
+[19:58:51]   Nothing is being written to the camera. Repeat as often as you like;
+[19:58:51]   a power cycle holding buttons cannot damage it.
+[19:58:51] 
+[19:58:51]   If nothing is detected, try again with a FRESH BATTERY. This body has been
+[19:58:51]   dropping off the USB bus all day (F006/F007), so one null proves little.
+[19:58:51] 
+[19:58:52] camera on the bus in NORMAL ptp mode (04cb:02bf) — not jig mode
+[19:59:36] no Fujifilm device on the bus (camera off, or in a non-enumerating state)
+[19:59:44] >>> JIG MODE DETECTED — 04cb:ff80 is on the bus.
+Bus 003 Device 014: ID 04cb:ff80 Fuji Photo Film Co., Ltd 
+[19:59:44] >>> Stopping here. Running ff80 commands is a SEPARATE approval (D030).
+[19:59:44] 
+[19:59:44] ================ VERDICT ================
+EXPERIMENT 13 — jig-mode probe
+Ran: 2026-11-05T19:59:44+01:00, watched 1500s, sampled every 2s
+Entry sequence under test: power on holding Shutter + Up (F008 §7)
+Looking for: 04cb:ff80
+
+VERDICT: CONFIRMED — the X-T1 enters jig mode.
+
+  The camera enumerated as 04cb:ff80.
+  This means a vendor service interface is reachable on STOCK firmware,
+  and per F008 §7 fffw's cmd_bootrom() names X-T1 as supported.
+
+  NEXT (needs separate board approval, D030 step 2):
+    - udev rule: ff80/60-fujig.rules -> /etc/udev/rules.d (one sudo)
+    - READ-ONLY commands only: info, ping, cfgdata dump, bootrom -o, syslog -o
+    - Take the calibration backup FIRST (D031).
+    - BARRED (D029): cfgdata write/save, ram write, rtc write, xe2 firmware
+[19:59:44] 
+[19:59:44] logs: /home/thegodworm/.paperclip/instances/default/projects/bd41c0f3-418f-4f03-b39f-0f371ab8d57c/e64affa3-6bac-456f-8b09-f7f195f1304d/_default/xt1-revival/protocol/usb-ptp/logs/exp-13-jigmode-20261105-195851
