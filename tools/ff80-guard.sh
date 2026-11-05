@@ -1,0 +1,161 @@
+#!/usr/bin/env bash
+#
+# ff80-guard.sh — the ONLY sanctioned way this project invokes fffw's `ff80` tool.
+#
+# Why a wrapper exists at all: `ff80` is one binary containing both
+#   `cfgdata dump`   — reads config data, writes nothing
+# and
+#   `xe2 firmware`   — uploads firmware to the camera
+#   `cfgdata save`   — commits the config RAM copy to EEPROM
+#   `ram write`, `rtc write`, `xe2 hack load/exec` — write to a live camera
+#
+# D029 bars the second group outright. D030 stages approval so that a yes to one
+# command is not a yes to the tool. A typo must not be able to cross that line, so
+# the allowlist lives here and is checked before the tool is ever started.
+#
+# Usage:  tools/ff80-guard.sh info
+#         tools/ff80-guard.sh cfgdata dump -o out.bin
+#
+# Every invocation is logged to protocol/jig/logs/ with its full argv, exit code
+# and output, so what was run against the camera is auditable afterwards.
+
+set -uo pipefail
+
+VID=04cb
+PID=ff80
+
+FFFW="${FFFW_DIR:-$HOME/.local/xt1-tools/fffw}"
+PYTHON="${XT1_PYTHON:-$HOME/.local/xt1-tools/venv/bin/python}"
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+LOG_DIR="$REPO/protocol/jig/logs"
+
+# ---------------------------------------------------------------------------
+# The allowlist. Matched against the joined command words, longest first.
+#
+# "reads_only"   — verified by source reading to issue no write of any kind
+# "ram_cfg_byte" — writes ONE byte to the config RAM copy (tag 0xf7, the USB
+#                  debug-enable flag) and restores the previous value afterwards.
+#                  write_config_data()'s own comment is "write data to RAM";
+#                  persisting needs `cfgdata save`, which is barred. Not read-only,
+#                  and therefore requires its own explicit board approval.
+# ---------------------------------------------------------------------------
+declare -A ALLOW=(
+    ["info"]="reads_only"
+    ["ping"]="reads_only"
+    ["cfgdata read"]="reads_only"
+    ["cfgdata dump"]="reads_only"
+    ["dummy"]="reads_only"
+    ["bootrom"]="ram_cfg_byte"
+    ["syslog"]="ram_cfg_byte"
+    ["diagdata"]="ram_cfg_byte"
+)
+
+# Commands that must never run, with the reason printed back. Belt and braces:
+# anything not in ALLOW is refused anyway, but naming these makes the refusal
+# message useful instead of generic.
+declare -A BARRED=(
+    ["cfgdata write"]="writes the config RAM copy at an arbitrary offset (D029)"
+    ["cfgdata save"]="commits config RAM to EEPROM — irreversible (D029)"
+    ["cfgdata load"]="overwrites the config RAM copy from NVRAM (D029)"
+    ["ram write"]="writes live camera RAM (D029, safety rule 3)"
+    ["rtc write"]="writes the real-time clock (D029)"
+    ["rtc reset"]="resets the real-time clock (D029)"
+    ["xe2 firmware"]="UPLOADS FIRMWARE. The one action that bricked an X-T1 on 5.52 (D029)"
+    ["xe2 save"]="saves config data to EEP (D029)"
+    ["xe2 load"]="loads factory config data from EEP (D029)"
+    ["xe2 hack"]="loads and executes code on the camera (D029)"
+    ["xe2 key"]="injects key events (D029 — a write, however harmless it looks)"
+    ["echo"]="sends data to the camera as a pre-firmware-update check (D029)"
+)
+
+die() { echo "ff80-guard: $*" >&2; exit 2; }
+
+[ $# -ge 1 ] || die "no command given. Try: info | ping | cfgdata dump -o FILE"
+
+# Build the longest leading run of non-option words as the command key.
+words=()
+for a in "$@"; do
+    case "$a" in -*) break ;; esac
+    words+=("$a")
+done
+[ ${#words[@]} -ge 1 ] || die "first argument looks like an option, not a command"
+
+key=""
+mode=""
+# Longest match first: "cfgdata dump" must win over "cfgdata".
+for ((n=${#words[@]}; n>=1; n--)); do
+    cand="$(IFS=' '; echo "${words[*]:0:n}")"
+    if [ -n "${BARRED[$cand]+x}" ]; then
+        echo "ff80-guard: REFUSED — '$cand'" >&2
+        echo "  ${BARRED[$cand]}" >&2
+        echo "  This is barred by decision D029 and is not unlocked by any current approval." >&2
+        exit 3
+    fi
+    if [ -n "${ALLOW[$cand]+x}" ] && [ -z "$key" ]; then
+        key="$cand"; mode="${ALLOW[$cand]}"
+    fi
+done
+
+[ -n "$key" ] || die "'${words[0]}' is not on the allowlist. Allowed: ${!ALLOW[*]}"
+
+if [ "$mode" = "ram_cfg_byte" ] && [ "${XT1_ALLOW_CFG_RAM_BYTE:-0}" != "1" ]; then
+    cat >&2 <<EOF
+ff80-guard: REFUSED — '$key' is not read-only.
+
+  It calls set_config_usb_debug(1), which writes one byte (tag 0xf7, the USB
+  debug-enable flag) to the camera's config RAM copy, and restores the previous
+  value when it finishes. write_config_data()'s own comment is "write data to
+  RAM"; persisting it would need 'cfgdata save', which is barred by D029.
+
+  So the exposure is a non-persistent one-byte flag, not a read. That is a
+  smaller risk than flashing and a larger one than zero, which is exactly the
+  kind of difference the board should get to decide rather than have assumed.
+
+  The board approved "all read-only commands" on the understanding that every
+  one of them only reads. That was my description and it was wrong for this
+  command. It needs its own yes.
+
+  If that yes has been given:  XT1_ALLOW_CFG_RAM_BYTE=1 $0 $*
+EOF
+    exit 4
+fi
+
+[ -d "$FFFW" ]   || die "fffw not found at $FFFW (set FFFW_DIR)"
+[ -x "$PYTHON" ] || die "python not found at $PYTHON (set XT1_PYTHON)"
+
+if ! lsusb | grep -qi "$VID:$PID"; then
+    echo "ff80-guard: camera is not in jig mode — $VID:$PID is not on the bus." >&2
+    if lsusb | grep -qi "$VID:02bf"; then
+        echo "  It IS on the bus in normal PTP mode. Power it off, then on holding" >&2
+        echo "  Shutter + Up to enter service mode." >&2
+    else
+        echo "  No Fujifilm device on the bus at all." >&2
+    fi
+    exit 5
+fi
+
+mkdir -p "$LOG_DIR"
+stamp="$(date +%Y%m%d-%H%M%S)"
+slug="$(printf '%s' "$key" | tr ' ' '-')"
+LOG="$LOG_DIR/$stamp-$slug.log"
+
+{
+    echo "=== ff80-guard ==="
+    echo "when   : $(date -Iseconds)"
+    echo "command: $*"
+    echo "key    : $key"
+    echo "mode   : $mode"
+    echo "device : $(lsusb | grep -i "$VID:$PID")"
+    echo "fffw   : $(git -C "$FFFW" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+    echo "==="
+} | tee "$LOG"
+
+# fffw's ff80 is run as a package directory, and its modules import each other by
+# bare name, so the package dir must be on sys.path.
+PYTHONPATH="$FFFW/ff80:${PYTHONPATH:-}" "$PYTHON" "$FFFW/ff80" "$@" 2>&1 | tee -a "$LOG"
+rc=${PIPESTATUS[1]}
+
+echo "=== exit $rc ===" | tee -a "$LOG"
+echo "log: $LOG"
+exit "$rc"
