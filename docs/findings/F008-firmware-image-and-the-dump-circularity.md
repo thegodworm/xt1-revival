@@ -164,7 +164,7 @@ large padded regions; the maintainer's note that roughly half of Fujifilm firmwa
 compressed and inflated at boot is consistent with what is here, and **not yet verified
 by us**.
 
-### 5. The firmware corroborates our PTP work — and `ISODIAL` is a named setting
+### 5. The firmware corroborates our PTP work (the `ISODIAL` claim below is RETRACTED — see F010)
 
 This is what the board asked for in request (2): a copy to check observations against.
 It is already paying.
@@ -199,6 +199,28 @@ raised the possibility that ISO is a continuous derived read of the dial contact
 nothing for a writer to write to. A named table entry is weak evidence against that. It is
 a lead, not a result: we have a symbol, not the code that uses it, and no disassembly has
 been done.
+
+> ❌ **RETRACTED 2026-11-05 20:0x — the "settings table" is a UI state enum.** This
+> paragraph, and the "settings table" characterisation above it, are **wrong**. I
+> identified the table from its *neighbours* without establishing its *extent*. Extracting
+> it properly — fixed 30-byte stride, 232 slots, `0x82ee06`–`0x830936`, terminated by the
+> sentinel `MAX` — shows it is the camera's **display-state / screen enum**: `RECMENU`,
+> `PLAYMENU`, `SETUP`, `FORMAT`, `FORMATOK`, `LCDOFF`, `OSDOFF`, `UPDATEPROCESSING`,
+> `DPSPRINTING`, `IRDACONNECT`, and 30 `AUSG_REC_*_EVF_H/V` viewfinder-guidance states.
+>
+> So `ISODIAL` is the name of **a screen the camera can display**, not of a stored
+> setting. It is evidence that the firmware has a UI state for dial operation — which is
+> unsurprising and says **nothing** about whether ISO is stored or derived. The lead
+> evaporates; D010's worry is neither strengthened nor weakened by it.
+>
+> The two corroborations I offered for the table being a settings table were themselves
+> misread the same way: `SHUTTERCOUNTER` is a *shutter-count display screen* (a known
+> hidden X-T1 screen) and `MOUNTADAPTER_*` are the four fields of the X-T1's real
+> **MOUNT ADAPTOR SETTING** menu — i.e. menu *screens*, and the fact that we can read a
+> shutter count over PTP was never evidence about this table at all.
+>
+> Full extraction: `reverse-engineering/reports/ui-state-enum.tsv`. Write-up and what the
+> enum *is* good for: [F010](F010-ui-state-enum.md).
 
 ### 6. The debug surface is in the *stock* firmware
 
@@ -403,7 +425,8 @@ is the kind of thoroughness that looks complete and is not.
 | Checksum algorithm | **Unknown** — 6 variants tried, none match |
 | Film-sim / DRIVE / debug strings present in stock firmware | **Observed** |
 | Model field is an allowlist of X-T1 hardware revisions | **Inferred** |
-| `ISODIAL` being a table entry means dial input is addressable | **Inferred**, weak — a lead |
+| `ISODIAL` being a table entry means dial input is addressable | **RETRACTED** — the table is a UI state enum, not settings (F010) |
+| The firmware has a complete 232-slot UI display-state enum, `MAX`-terminated | **Confirmed** (F010) |
 | Debug OSD / `C:\DEBUG` reachable without custom firmware | **Unknown** |
 
 ## Limitations

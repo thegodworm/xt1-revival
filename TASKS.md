@@ -155,8 +155,15 @@ Static, desk-only work. Nothing here touches the camera. See
 - [x] Establish the risk picture for flashing — **D029: barred.** An X-T1 on 5.52 is
       bricked and unrecovered in `fujimod#12`
 - [ ] Cross-reference firmware symbols against the 168 advertised PTP properties
-- [ ] Chase `ISODIAL` — the one firmware-side lead on objective #1
-- [ ] Chase the stock debug surface — `OSD DEBUG MODE SCREEN SELECT`, `C:\DEBUG`
+- [x] Chase `ISODIAL` — **done, and it retracts the lead.** The table is the UI
+      display-state enum (232 slots, stride 30, `MAX`-terminated), so `ISODIAL` names a
+      *screen*, not a setting. [F010](docs/findings/F010-ui-state-enum.md), D033.
+      Objective #1 gains nothing; D010 stays **Unknown** from the firmware side
+- [ ] Bound the `ISOMENU` table at `0x82dab0` — F008 §5 characterised it from neighbours
+      only, which is exactly the method that failed above. **Unverified** until done (D033)
+- [ ] Chase the stock debug surface — `OSD DEBUG MODE SCREEN SELECT`, `C:\DEBUG`, and the
+      enum's no-menu-path screens: `SHUTTERCOUNTER`, `FUNCLOCK`, `OSDOFF*`,
+      `LAST_MODEDIAL_ANIME`. F009 confirms a service interface exists to reach them from
 - [ ] Work out the DAT checksum algorithm — **Unknown**, 6 variants tried (F008 §4).
       Only needed for repacking, which is barred anyway
 - [ ] Evaluate `ffun dat2elf` for a Ghidra-ready ELF — needs a per-model manifest and

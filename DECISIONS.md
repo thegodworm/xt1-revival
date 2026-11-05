@@ -4,6 +4,36 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D033 — A firmware table is never characterised from its neighbours; bound it first
+
+**Date:** 2026-11-05 · **Status:** accepted (recording rule) · **Retracts part of F008 §5**
+
+[F008 §5](docs/findings/F008-firmware-image-and-the-dump-circularity.md) claimed `ISODIAL`
+sat in a **settings table**, and offered that as a lead on objective #1. It is the
+camera's **UI display-state enum** — 232 slots, 30-byte stride, `MAX`-terminated. The
+lead is retracted; see [F010](docs/findings/F010-ui-state-enum.md).
+
+The claim was made from six adjacent names that looked configuration-ish. The table's
+extent was never established. Measuring the stride and walking to the sentinel took about
+ten minutes and showed `ISODIAL` sitting between two Wi-Fi password screens.
+
+**Rule.** Before any claim about what a firmware table *is*: establish its **stride** and
+its **bounds** (sentinel, or the first slot that fails the slot predicate), and record
+both with the claim. A table characterised from neighbours alone is labelled **Unknown**,
+not Inferred. This applies retroactively — F008's description of the `ISOMENU` table at
+`0x82dab0` rests on the same method and is now **unverified** until it gets the same
+treatment.
+
+Noted as a **new error class**, distinct from the three retracted verdicts. D019, D023
+and D027 all guard against *a downstream observation read as evidence about an upstream
+action*. This one is *generalising from a local sample to a structure whose boundaries
+were never checked*, and none of those three guards would have caught it.
+
+**Reverses if:** never — it is cheap, mechanical, and it is what distinguishes a measured
+structure from a guessed one.
+
+---
+
 ## D032 — Jig mode is confirmed; the gate's second step is requested, not assumed
 
 **Date:** 2026-11-05 · **Status:** accepted · **Advances D030**
