@@ -4,6 +4,102 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D030 — Probe boot-ROM service mode on the *working* camera, before it is ever at risk
+
+**Date:** 2026-11-05 · **Status:** proposed, awaiting board approval · **Risk:** none
+
+FujiHack reports that most Fujifilm bodies have a button shortcut exposing a low-power USB
+interface from the SoC boot ROM, and that such an interface "could allow a bricked camera
+to be recovered". Whether the X-T1 has one, and what it is, is **Unknown**.
+
+The one public attempt to use it ([FujiMod issue #12](https://github.com/justjake/fujimod/issues/12))
+tried `Shutter + Up` at power-on and several other combinations on a camera that was
+**already bricked**, and saw nothing. That result is uninformative by construction: a null
+cannot distinguish *wrong combination* from *camera too dead to answer*.
+
+**Decision.** Test the candidate combinations on the working body and watch USB
+enumeration. Holding buttons while powering on a camera cannot damage it — no firmware is
+written, no memory is touched, and if nothing enumerates the outcome is simply a null with
+a known-good control.
+
+The payoff is asymmetric. If *any* combination enumerates something that is not the normal
+PTP interface, a recovery path plausibly exists and the entire Milestone 07 risk calculus
+changes. If none does, we have established *before* risking anything that there is no
+safety net — which is itself the answer to "can we flash safely?".
+
+Per D027 this must sample over a window and must report `INCONCLUSIVE`, not "no service
+mode exists", if the combinations are merely unconfirmed.
+
+**Reverses if:** the board would rather not power-cycle the body repeatedly, or a
+documented X-T1 service-mode combination turns up in research first.
+
+---
+
+## D029 — No firmware flashing on this body. The recovery strategy the directive requires does not exist for the X-T1
+
+**Date:** 2026-11-05 · **Status:** accepted, binding · **Supersedes nothing; hardens safety rules 1, 2 and 8**
+
+Directive Milestone 07: *"Do not proceed to firmware flashing without a proven recovery
+strategy."* [F008](docs/findings/F008-firmware-image-and-the-dump-circularity.md)
+establishes there is no proven recovery strategy for this model:
+
+- The safe mechanism exists — FujiMod's **dual-boot from SD card**, which leaves internal
+  firmware untouched; its own headline is "DO NOT FLASH CUSTOM FIRMWARE TO YOUR CAMERA
+  WITHOUT DUAL BOOTING FIRST". But per its model table the **X-T1 is at static-analysis
+  only**, with camera integration minimally progressed. So dual-boot is not available for
+  this body today.
+- The unsafe path has exactly one public datapoint, and it is **an X-T1 on firmware 5.52 —
+  our body, our version — bricked and never recovered.** USB service mode, SD-card boot
+  and several button combinations all failed.
+
+**Decision.** Milestone 07 proceeds as **static analysis only**, on the desk, against the
+vendor's public update image. No flashing, no repacking, no writes to camera memory. This
+holds even if a patch looks safe, because the failure mode is an unrecoverable camera and
+the board's chosen product shape is a camera they carry.
+
+`tools/fw-unpack.py` is deliberately one-directional: it cannot write a `.DAT`. The
+checksum algorithm is also unknown (F008 §4), which independently blocks repacking — but
+the gate is the decision, not the missing algorithm.
+
+**Reverses if:** FujiMod dual-boot reaches working support for the X-T1; **or** a boot-ROM
+recovery path is confirmed on this body (D030); **or** the board knowingly accepts the
+risk of an unrecoverable brick and says so explicitly. The third is the board's call to
+make, not mine, but it should be made with F008 §2 in front of them.
+
+---
+
+## D028 — A "safety dump" cannot precede the risk it insures against, so the request is split
+
+**Date:** 2026-11-05 · **Status:** accepted · **Origin:** board request, 2026-11-05 10:58
+
+The board asked for a firmware dump "for safety", plus a manipulable copy, plus
+customization for custom commands and debug features. Research
+([F008](docs/findings/F008-firmware-image-and-the-dump-circularity.md)) shows these have
+three different feasibilities, so they are tracked as three items rather than one.
+
+The blocking fact: **on Fujifilm bodies a ROM dump is delivered *by* a firmware patch.**
+FujiHack's dump capability is its PTP debugger patch, and "the only way to run Fujihack is
+with a patched firmware". So obtaining the backup requires performing the operation the
+backup was meant to insure against. The ordering the request assumes is unavailable.
+
+**Decision.** Split as:
+
+| Request | Status |
+|---|---|
+| (a) dump of *this camera's* ROM, as a restore image | **Blocked** — circular; needs boot-ROM or JTAG. Not attempted. |
+| (b) official image + manipulable copy, checked against observations | **Done** — acquired, verified 5.52, de-obfuscated, already corroborating F005 |
+| (c) custom commands / debug features | **Gated** behind D029; but the debug surface appears to exist in *stock* firmware, which may make part of it reachable with no flashing at all |
+
+And a naming rule, because the distinction is load-bearing and easy to lose: what we hold
+is the **vendor update image**, never called a "dump" in this repo. It is not a restore
+image. A future reader finding `FWUP0005.DAT` in `reverse-engineering/firmware/` must not
+mistake it for a backup of this body — `fw-unpack.py` prints that caveat on every run.
+
+**Reverses if:** (a) becomes reachable via D030, or the board obtains a hardware flash
+reader, which would make a true pre-risk backup possible and unblock the original plan.
+
+---
+
 ## D027 — A perturbation test must prove its observation postdates the perturbation
 
 **Date:** 2026-11-05 · **Status:** accepted, binding on every experiment script

@@ -4,9 +4,22 @@ protocol/captures/*.pcapng
 protocol/usb-ptp/logs/**/*.pcapng
 
 # Firmware images — keep hashes in git, not the blobs (SAFETY rule 8).
+#
+# Patterns are recursive (`**`) and case-doubled on purpose. The original
+# `reverse-engineering/firmware/*.dat` matched neither the real file nor its
+# location: Fujifilm ships `FWUP0005.DAT` in uppercase, git patterns are
+# case-sensitive here, and a single `*` does not descend into
+# `firmware/official/`. Both 40 MiB blobs were staged for commit before this was
+# caught. Hashes live in each directory's MANIFEST.sha256.
+reverse-engineering/firmware/**/*.dat
+reverse-engineering/firmware/**/*.DAT
+reverse-engineering/firmware/**/*.bin
+reverse-engineering/firmware/**/*.FIR
 reverse-engineering/firmware/*.dat
+reverse-engineering/firmware/*.DAT
 reverse-engineering/firmware/*.bin
 reverse-engineering/firmware/*.FIR
+!reverse-engineering/firmware/**/MANIFEST.sha256
 reverse-engineering/ghidra/*.gpr
 reverse-engineering/ghidra/*.rep/
 

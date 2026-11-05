@@ -1,0 +1,45 @@
+EXPERIMENT 12 — VERDICT: INCONCLUSIVE
+=====================================
+Question: does the X-T1 meter ISO on its own (is Auto-ISO latched and live)?
+Ran: 2026-11-05 11:59:23 -> 12:03:42 CET. Assessed 2026-11-05 19:2x by a later run.
+
+WHAT HAPPENED
+  - ISO read every 2 s for 4 min 19 s: held flat at 1250 for all 161 samples.
+  - Write probe every 15 s: BUSY on all 17 attempts. The blockade (D022) never lifted.
+  - Camera left the USB bus at 12:03:42, ending the run 20 min early.
+  - No operator confirmation that the lens-cover / bright-light perturbation was performed.
+
+WHY THIS IS NOT "AUTO-ISO DISPROVED"
+  Per D027, a null result may only be recorded as DISPROVED if the measurement
+  excludes the rival explanations. It does not. A flat ISO line here is equally
+  consistent with:
+    (a) the camera does not meter ISO              <- the hypothesis under test
+    (b) the scene in front of the lens never changed, because the perturbation
+        was never performed (unverifiable from the host)
+    (c) the camera was asleep / not metering while idle, then dropped off the bus
+
+  Explanation (b) is not a remote possibility: the operator was asked twice and the
+  run ended with the camera leaving the bus, which is consistent with an idle body
+  nobody was handling.
+
+  This project has already retracted a DISPROVED verdict on this exact question
+  (exp-10, 11:44:34 -> see ../exp-10-unblock-20261105-113932/VERDICT-RETRACTED.txt
+  and F007 section 6). Recording a second one from weaker evidence would repeat the
+  mistake the guard was written to prevent.
+
+CONTRADICTING EVIDENCE ALREADY ON RECORD
+  Under read-only polling earlier the same morning ISO travelled 6400 -> 1600 -> 1250
+  with every write refused and nothing written to the camera (F007). A stored, inert
+  value cannot travel. That is positive evidence FOR metering, and it outweighs this
+  flat window.
+
+STATUS OF THE QUESTION
+  OPEN. Auto-ISO being live remains the one zero-hardware route to objective #1
+  (D005 disproved reaching it through the camera's MENU, not the feature itself).
+
+NEXT ACTION
+  Re-run only with: (1) writes unblocked, (2) a fresh battery so the body stays on the
+  bus for the full window, and (3) explicit operator confirmation that the lens was
+  covered, timestamped against the series so the perturbation can be located in it.
+  Without (3) the experiment cannot produce a negative result and should not be run
+  for one.
