@@ -4,6 +4,36 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D034 — Every command handed to the operator is absolute-path and copy-pasteable
+
+**Date:** 2026-11-05 · **Status:** accepted (recording rule)
+
+The udev install line was given twice as `sudo install -m 644 tools/60-fujifilm-jig.rules
+…`, qualified in prose with "run from inside `xt1-revival/`". The operator's shell was at
+`~`, so it failed with `Aucun fichier ou dossier de ce nom` — which reads exactly like
+*the file was never created*, when in fact it was committed and present.
+
+The repo lives at a path nobody would be sitting in by chance:
+
+```
+/home/thegodworm/.paperclip/instances/default/projects/bd41c0f3-418f-4f03-b39f-0f371ab8d57c/e64affa3-6bac-456f-8b09-f7f195f1304d/_default/xt1-revival
+```
+
+A relative path is therefore never a reasonable default for an operator command. Worse,
+the failure is **indistinguishable from a real defect** in our own work, which costs a
+round trip and spends trust on nothing.
+
+**Rule.** Any command written for the operator to paste uses **absolute paths** for every
+file argument, and assumes **no working directory and no prior command**. Where the
+content is short enough to inline (a one-line config file), prefer a self-contained
+heredoc/`tee` form that depends on no path at all. A `cd` precondition stated in prose is
+not a substitute. This is distinct from commands *I* run, where relative paths inside the
+repo are fine.
+
+**Reverses if:** never.
+
+---
+
 ## D033 — A firmware table is never characterised from its neighbours; bound it first
 
 **Date:** 2026-11-05 · **Status:** accepted (recording rule) · **Retracts part of F008 §5**

@@ -1,0 +1,10 @@
+=== ff80-guard ===
+when   : 2026-11-05T20:14:48+01:00
+command: info
+key    : info
+mode   : reads_only
+device : Bus 003 Device 014: ID 04cb:ff80 Fuji Photo Film Co., Ltd 
+fffw   : ccee949
+===
+USB Insufficient user access rights: LIBUSB_ERROR_ACCESS [-3]
+=== exit 0 ===

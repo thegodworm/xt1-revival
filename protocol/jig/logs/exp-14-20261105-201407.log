@@ -4,3 +4,4 @@
 [20:14:07]   (power off, USB connected, power on holding Shutter + Up).
 [20:14:07] jig mode present, but no USB access yet — udev rule not applied to THIS
 [20:14:07]   enumeration. Install the rule, then power-cycle into jig mode again.
+[20:15:18] device vanished between lsusb and open — retrying

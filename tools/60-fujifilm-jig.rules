@@ -14,9 +14,16 @@
 # camera in service mode is plugged in. Removing the file and reloading udev
 # undoes it completely.
 #
-# Install (one sudo, exactly as written):
-#   sudo install -m 644 tools/60-fujifilm-jig.rules /etc/udev/rules.d/60-fujifilm-jig.rules \
-#     && sudo udevadm control --reload-rules
+# Install (one sudo, exactly as written — absolute path, works from any directory; D034):
+#   sudo tee /etc/udev/rules.d/60-fujifilm-jig.rules >/dev/null <<'EOF'
+#   SUBSYSTEM=="usb", ATTR{idVendor}=="04cb", ATTR{idProduct}=="ff80", TAG+="uaccess"
+#   EOF
+#   sudo udevadm control --reload-rules
+#
+# Or install this file verbatim, comments included:
+#   sudo install -m 644 \
+#     /home/thegodworm/.paperclip/instances/default/projects/bd41c0f3-418f-4f03-b39f-0f371ab8d57c/e64affa3-6bac-456f-8b09-f7f195f1304d/_default/xt1-revival/tools/60-fujifilm-jig.rules \
+#     /etc/udev/rules.d/60-fujifilm-jig.rules && sudo udevadm control --reload-rules
 #
 # The rule takes effect on the NEXT enumeration, so after installing it the camera
 # must be power-cycled back into jig mode before the access is actually granted.
