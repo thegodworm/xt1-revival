@@ -1,0 +1,95 @@
+RETRACTION — written 2026-11-05, beside the original VERDICT.txt, not over it (D023).
+
+THE RETRACTED CLAIM
+-------------------
+VERDICT.txt says:
+
+  "ISO HELD at 6400 across a 3-stop shutter change. So ISO is a stored value, NOT a
+   live metered one -- latched Auto-ISO is DISPROVED as the explanation, and what is
+   moving ISO remains Unknown."
+
+That verdict is INVALID. Not negative — invalid. The measurement cannot support it, and
+it is contradicted by what the camera did three minutes later.
+
+
+WHAT THE RUN DID ESTABLISH, AND IT IS WORTH A LOT
+-------------------------------------------------
+These stand, and they are the valuable half of this run:
+
+  1. THE WRITE BLOCKADE CLEARED at 11:44:34, 304 s into the watch. `prioritymode=USB`
+     was accepted and read back as `USB` (00-unblocked.txt). Writes had been refused
+     continuously since 11:28.
+
+  2. A `shutterspeed` WRITE LANDED AND WAS VERIFIED — requested `1/15`, read back
+     `1/15` (02-slow.txt). Write capability is intact after the blockade, on this
+     battery and this cable.
+
+  3. THE RESTORE WAS VERIFIED BY READ-BACK — `1/125` requested, `1/125` read back
+     (03-restored.txt). Per D019. The camera was left as it was found, and no cleanup
+     is owed from this run.
+
+  4. The clearing coincided with the body re-enumerating on the USB bus (device `010`
+     -> `011`). That is substantial support for D025's inference that an abnormally
+     terminated tether session wedges the property layer until the body is restarted.
+
+
+WHY THE AUTO-ISO VERDICT IS INVALID
+-----------------------------------
+Two independent reasons. Either one is sufficient.
+
+  (a) THE MEASUREMENT HAD NO TIME TO MEASURE ANYTHING.
+      The whole test ran inside one second: 11:44:34 -> 11:44:35. The `iso` read is in
+      the SAME gphoto2 invocation as the `shutterspeed` write, and libgphoto2 enumerates
+      properties when it opens the session — i.e. potentially BEFORE the write it is
+      supposed to be measuring the effect of. So `ISO = 6400` after is consistent with
+      all three of:
+         - the camera does not meter ISO                       (the claimed conclusion)
+         - the camera meters ISO but had not yet re-metered    (not the conclusion)
+         - the read predates the write entirely                (not the conclusion)
+      A measurement that cannot separate its conclusion from two others is not evidence
+      for it.
+
+      Note what this is NOT: it is not the cache-echo objection. F007 §1 disposes of
+      that one — an in-session read after a write DOES reflect the write, proven by the
+      11:28 case reading back `2000` rather than the requested `320`. The flaw here is
+      about TIME and ORDER within the invocation, not about the cache echoing requests.
+
+  (b) THE CAMERA CONTRADICTED IT THREE MINUTES LATER.
+      Under read-only polling, with every write refused and nothing written:
+
+         11:44:35   ISO 6400     (this run, immediately post-power-cycle)
+         11:47:05   ISO 1600
+         11:47:21   ISO 1250
+         11:48-11:51 ISO 1250    (steady while the scene was steady)
+
+      A stored value does not travel 6400 -> 1600 -> 1250 on its own. Whatever ISO is on
+      this body, "stored and inert" is ruled out by direct observation. See
+      exp-10-unblock-20261105-114705/iso-series.csv.
+
+
+THE ERROR CLASS
+---------------
+This is the THIRD invalid verdict this project has produced, and the same mistake each
+time: an observation was treated as evidence about something the measurement path could
+not actually see.
+
+  D019  a restore reported as "verified by read-back" whose log was zero bytes
+  D023  a NOT HONOURED verdict on a run whose write had failed
+  here  a DISPROVED verdict from a one-second perturbation test whose read may
+        have preceded the perturbation
+
+D019 required comparing requested against observed. D023 required proving the write
+landed. Both were satisfied here — the write DID land and WAS compared. The gap they
+left is that a perturbation test must also show the observation POSTDATES the thing it
+is observing, and must sample long enough for a response to be possible. See D027.
+
+
+WHAT REPLACES THIS TEST
+-----------------------
+tools/exp-11-metering-probe.sh. It changes the SCENE instead of the exposure parameter,
+samples every 2 s across 70 s in three brightness phases, sends no writes at all, and so
+is immune to all of: the blockade (D022), the write-landing problem (D023), and the
+timing problem above. Per D026, that is the better experiment regardless of the blockade.
+
+The question "is this camera's reported ISO live-metered?" is therefore OPEN, not
+answered in the negative.

@@ -4,6 +4,48 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D027 — A perturbation test must prove its observation postdates the perturbation
+
+**Date:** 2026-11-05 · **Status:** accepted, binding on every experiment script
+
+**Context.** `exp-10-unblock-watch.sh` ran the 3-stop shutter-speed test at 11:44:34 and
+emitted `ISO HELD at 6400 … latched Auto-ISO is DISPROVED`. **Retracted the same day** —
+see `logs/exp-10-unblock-20261105-113932/VERDICT-RETRACTED.txt` and
+[F007 §6](docs/findings/F007-the-320-write-did-land.md).
+
+It satisfied both existing guards and was still wrong. D019 was satisfied: requested
+(`1/15`) was compared against observed (`1/15`). D023 was satisfied: the write genuinely
+landed. What neither guard required is that the **measurement happen after the thing it
+measures, with time for a response**. The `iso` read sat in the *same* gphoto2
+invocation as the `shutterspeed` write, the whole test took **one second**, and
+libgphoto2 enumerates properties at session open — possibly *before* the write. So
+"ISO did not move" was equally consistent with three different worlds, only one of
+which was the conclusion drawn.
+
+It was then contradicted outright: under read-only polling ISO travelled
+`6400 → 1600 → 1250` over the next three minutes with every write refused. A stored,
+inert value cannot do that.
+
+**Decision.** An experiment that perturbs the camera and then measures must:
+
+1. take the measurement in a **separate invocation** from the perturbation, so session-open
+   enumeration cannot serve a pre-perturbation value as a post-perturbation reading;
+2. **sample repeatedly over a window** long enough for the camera to respond, not once;
+   a single sample can only ever show "not yet", never "not at all";
+3. state in its verdict **which rival explanations the measurement actually excludes**. If
+   a null result is consistent with "the camera does not do X" *and* with "the camera had
+   not done X yet", the permitted outcome is `INCONCLUSIVE`, never `DISPROVED`.
+
+This is the third invalid verdict of the project and the third variation of one mistake:
+**treating an observation as evidence about something the measurement path could not
+see.** D019 covered the result, D023 covered the action, D027 covers the ordering and
+duration. Logged together deliberately, because the next one will be a fourth variation
+and the pattern is the thing to recognise.
+
+**Reverses if:** never.
+
+---
+
 ## D026 — Prefer experiments that need no writes over experiments that wait for writes
 
 **Date:** 2026-11-05 · **Status:** accepted

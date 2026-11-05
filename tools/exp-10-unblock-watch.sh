@@ -1,16 +1,15 @@
 #!/usr/bin/env bash
-# Experiment 10 — wait out the write blockade (D022), then run the two tests that
-# are stuck behind it, in the right order.
+# Experiment 10 — watch for the write blockade (D022) to lift, and report when it does.
 #
-#   1. poll until a property write actually succeeds
-#   2. the Auto-ISO metering test (F006 §4): slow the shutter 3 stops, re-read ISO.
-#      Host-side only, no operator involvement. Restores the shutter speed after,
-#      with read-back (D019).
-#   3. hand off to exp-07-rearm.sh for the shutter-honour question, which does need
-#      the operator's finger
+#   1. poll until a property write actually succeeds, recording the ISO the camera
+#      reports and its USB device number on every poll
+#   2. report, and stop
 #
-# Every step records requested-vs-observed and treats a failed write as INVALID
-# rather than as a negative result (D019, D023).
+# It deliberately runs NO perturbation test of its own. An earlier version continued
+# into a 3-stop shutter-speed write to decide whether ISO is live-metered; that test ran
+# on 2026-11-05 and its verdict was retracted as invalid the same day (see the note at
+# the bottom of this file, and D027). The metering question belongs to
+# tools/exp-11-metering-probe.sh, which answers it with reads only.
 #
 # Usage: tools/exp-10-unblock-watch.sh [deadline_seconds]
 
@@ -97,66 +96,46 @@ if [ "$unblocked" != yes ]; then
     exit 0
 fi
 
-# ------------------------------------------------- the Auto-ISO metering test
-
-log "Auto-ISO test: ISO before, then shutter 3 stops slower, then ISO again"
-
-iso_before="$(cfg --get-config iso | cur)"
-ss_before="$(cfg --get-config shutterspeed | cur)"
-log "  before: ISO=$iso_before  shutterspeed=$ss_before"
-printf 'iso=%s\nshutterspeed=%s\n' "$iso_before" "$ss_before" > "$OUT/01-before.txt"
-
-# 3 stops slower than 1/125 is 1/15. If the camera is somewhere else, derive nothing --
-# record it and skip rather than guess at the step table.
-SS_SLOW=1/15
-if [ "$ss_before" != "1/125" ]; then
-    log "  shutter speed is $ss_before, not the 1/125 this test was designed around."
-    log "  using $SS_SLOW anyway and recording the actual stop delta in the verdict."
-fi
-
-cfg --set-config prioritymode=USB --set-config "shutterspeed=$SS_SLOW" \
-    --get-config shutterspeed --get-config iso > "$OUT/02-slow.txt" 2>&1
-ss_slow="$(awk '/Label: Shutter Speed/{f=1} f&&/^Current:/{print $2; exit}' "$OUT/02-slow.txt")"
-iso_slow="$(awk '/Label: ISO Speed/{f=1} f&&/^Current:/{print $2; exit}' "$OUT/02-slow.txt")"
-log "  after : ISO=$iso_slow  shutterspeed=$ss_slow"
-
-# D023: did the write we are testing actually land?
-if grep -qiE "Failed to set new configuration value .* shutterspeed" "$OUT/02-slow.txt" \
-        || [ "$ss_slow" != "$SS_SLOW" ]; then
-    AUTOISO_VERDICT="INVALID -- the shutterspeed write did not land (requested $SS_SLOW, observed ${ss_slow:-<none>}). No conclusion about Auto-ISO."
-elif [ -z "$iso_slow" ] || [ -z "$iso_before" ]; then
-    AUTOISO_VERDICT="UNREADABLE -- could not read ISO on both sides of the change."
-elif [ "$iso_slow" = "$iso_before" ]; then
-    AUTOISO_VERDICT="ISO HELD at $iso_before across a 3-stop shutter change. So ISO is a stored value, NOT a live metered one -- latched Auto-ISO is DISPROVED as the explanation, and what is moving ISO remains Unknown."
-else
-    AUTOISO_VERDICT="ISO MOVED $iso_before -> $iso_slow when the shutter went $ss_before -> $ss_slow. ISO is being metered: Auto-ISO is latched and live (F006 §4 inference CONFIRMED). D005's menu-route disproof does not extend to the feature."
-fi
-log "  verdict: $AUTOISO_VERDICT"
-
-# Restore, with read-back. D019: a restore that is not read back is not a restore.
-cfg --set-config prioritymode=USB --set-config "shutterspeed=$ss_before" \
-    --get-config shutterspeed --get-config iso > "$OUT/03-restored.txt" 2>&1
-ss_restored="$(awk '/Label: Shutter Speed/{f=1} f&&/^Current:/{print $2; exit}' "$OUT/03-restored.txt")"
-if [ "$ss_restored" = "$ss_before" ]; then
-    log "  restored shutterspeed to $ss_restored (verified by read-back)"
-    RESTORE="verified: $ss_restored"
-else
-    log "  RESTORE NOT VERIFIED: wanted $ss_before, read back ${ss_restored:-<none>}"
-    RESTORE="NOT VERIFIED -- wanted $ss_before, read back ${ss_restored:-<none>}"
-fi
+# --------------------------------------------- writes are back. Stop here, deliberately.
+#
+# This script used to continue into a 3-stop shutter-speed write and re-read ISO, as the
+# test of whether ISO is live-metered. That test ran at 11:44:34 on 2026-11-05, produced
+# "ISO HELD at 6400 -> stored, not metered, Auto-ISO DISPROVED", and the verdict was
+# RETRACTED as invalid the same day. It has been removed rather than fixed.
+#
+# Why it was unfixable in this shape: the read of `iso` sat in the same gphoto2
+# invocation as the `shutterspeed` write, so the whole perturbation-and-measurement
+# happened inside one second, and libgphoto2 enumerates properties at session open —
+# possibly BEFORE the write whose effect was being measured. "ISO did not move" was
+# therefore consistent with the camera not metering, with the camera not having
+# re-metered yet, AND with the read preceding the write. See
+# logs/exp-10-unblock-20261105-113932/VERDICT-RETRACTED.txt and D027.
+#
+# The metering question now belongs to tools/exp-11-metering-probe.sh, which changes the
+# SCENE rather than an exposure parameter, samples every 2 s over 70 s, and sends no
+# writes — so it is immune to the blockade, to the write-landing problem (D023) and to
+# the timing problem above. D026: prefer the read-only version of a question.
+#
+# So this script's whole job is now to report the moment the blockade lifts, with the ISO
+# series it gathered while waiting. It perturbs nothing.
 
 {
-    printf 'EXPERIMENT 10 -- write blockade watch, then the Auto-ISO metering test\n\n'
+    printf 'EXPERIMENT 10 -- write blockade watch\n\n'
     printf 'blockade cleared after : %ss\n' "$((SECONDS - started))"
-    printf 'ISO before             : %s\n' "$iso_before"
-    printf 'shutterspeed before    : %s\n' "$ss_before"
-    printf 'shutterspeed requested : %s\n' "$SS_SLOW"
-    printf 'shutterspeed observed  : %s\n' "${ss_slow:-<none>}"
-    printf 'ISO after              : %s\n' "${iso_slow:-<none>}"
-    printf 'shutterspeed restore   : %s\n\n' "$RESTORE"
-    printf 'OUTCOME: %s\n' "$AUTOISO_VERDICT"
+    printf 'USB device at clearing : %s\n' "$dev"
+    printf 'ISO read at clearing   : %s\n' "${iso_now:-unreadable}"
+    printf 'cleared by             : a successful prioritymode=USB write (00-unblocked.txt)\n\n'
+    printf 'ISO values seen while blocked : %s\n' \
+        "$(awk -F, 'NR>1 && $3!="absent" && $3!="" {print $3}' "$SERIES" | sort -u | paste -sd' ')"
+    printf 'USB device numbers seen       : %s\n' \
+        "$(awk -F, 'NR>1 && $2!="" {print $2}' "$SERIES" | sort -u | paste -sd' ')"
+    printf '\nOUTCOME: WRITES RESTORED. No perturbation performed and no verdict claimed\n'
+    printf 'about ISO metering -- that is Experiment 11, which needs no writes at all.\n'
+    printf '\nIf a device-number change accompanies the clearing, that supports D025:\n'
+    printf 'an abnormally terminated tether wedges the property layer until restart.\n'
 } > "$OUT/VERDICT.txt"
 cat "$OUT/VERDICT.txt" | tee -a "$OUT/run.log"
 
-log "handing off to Experiment 7 (needs the operator's finger)"
+log "next: tools/exp-11-metering-probe.sh (operator's hand, no writes)"
+log "      then tools/exp-07-rearm.sh (operator's finger, verdict-gated)"
 log "evidence: $OUT"

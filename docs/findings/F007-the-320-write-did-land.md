@@ -10,7 +10,10 @@
   failed and the operator was told "no, that wasn't me" — **both are wrong**, and the
   correction matters: the capability is intact on today's battery and today's cable.
   Separately, ISO is changing **while nothing writes to it**, observed live under
-  read-only polling (`1600` → `1250`).
+  read-only polling (`1600` → `1250`). And the blockade **cleared itself at 11:44:34 and
+  returned by 11:47:05** — it is recurrent, which makes it the main technical risk to the
+  walkaround product shape. The one test that ran in that window emitted a `DISPROVED`
+  verdict on ISO metering; it is **retracted as invalid** (§6, D027).
 
 ## Task
 
@@ -150,8 +153,62 @@ it — the identical trap D012 already records for `pkill -f gvfsd-gphoto2`. Bot
 `-x` (exact process name) and the comment in `xt1-env.sh` says why, because the pattern
 has now cost two self-inflicted kills.
 
+### 6. The blockade lifted on its own at 11:44:34 — and the test that ran is retracted
+
+Found after the sections above were drafted, in the logs of the watcher armed at 11:39.
+
+**The good half, and it is substantial:**
+
+| | |
+|---|---|
+| blockade cleared | **11:44:34**, 304 s into the watch |
+| cleared by | `prioritymode=USB` accepted, read back `USB` |
+| accompanied by | the body re-enumerating, device `010` → `011` |
+| `shutterspeed` write | requested `1/15`, **read back `1/15`** |
+| restore | requested `1/125`, **read back `1/125`** — verified, per D019 |
+| ISO at clearing | **6400** |
+
+So write capability is intact after the blockade, and **the clearing coincided with the
+body re-enumerating** — which is substantial support for §3's wedge inference in D025. No
+cleanup is owed from that run: the restore verified itself.
+
+**The retracted half.** The same run performed the 3-stop shutter-speed test and emitted
+`ISO HELD at 6400 … latched Auto-ISO is DISPROVED`. **That verdict is invalid and
+retracted** (`VERDICT-RETRACTED.txt`, D027). Two independent reasons:
+
+- **The measurement could not measure.** The `iso` read was in the *same* gphoto2
+  invocation as the `shutterspeed` write; the whole test took **one second**; and
+  libgphoto2 enumerates properties at session open, possibly *before* the write. "ISO did
+  not move" was therefore equally consistent with *the camera does not meter ISO*, *the
+  camera had not re-metered yet*, and *the read preceded the write*. Only the first was
+  reported. Note this is **not** the cache-echo objection — §1 disposes of that one.
+- **The camera contradicted it three minutes later.** `6400` (11:44:35) → `1600`
+  (11:47:05) → `1250` (11:47:21), steady thereafter, with every write refused and nothing
+  written. A stored, inert value cannot travel.
+
+The test has been **removed** from `exp-10-unblock-watch.sh` rather than fixed; it is
+unfixable in that shape. The metering question is **open**, and belongs to Experiment 11.
+
+### 7. The blockade returned
+
+Writes succeeded at 11:44:34 and were refused again by **11:47:05**, with nothing of ours
+holding the camera in between and the device number unchanged at `011`. Refused still at
+11:55.
+
+So the wedge is **recurrent, not a one-off**, and it re-arms without a tether session of
+ours dying — which §3's inference does not by itself explain. D022's "writes are
+state-dependent" is the safer framing, with D025's wedge as a mechanism for at least the
+11:24 → 11:44 episode. **A recurrent wedge is a far more serious constraint on a
+walkaround accessory than a one-off**, and it is now the main technical risk to the
+product shape the board chose. See D025.
+
 ## Evidence
 
+- `exp-10-unblock-20261105-113932/00-unblocked.txt` — the write that cleared the blockade
+- `exp-10-unblock-20261105-113932/02-slow.txt` / `03-restored.txt` — the verified
+  `shutterspeed` write and its verified restore
+- `exp-10-unblock-20261105-113932/VERDICT-RETRACTED.txt` — the retraction and what the
+  run did establish
 - `exp-07-20261105-112019/01-iso-before.value` — `6400`
 - `exp-07-20261105-112019/03-tethered.txt` — `Current: 320` after the write, then
   gphoto2's fatal-error trailer
@@ -170,7 +227,10 @@ has now cost two self-inflicted kills.
 | The read-back reflects device state, not a cached echo of the request | **Confirmed** |
 | The tether session terminated abnormally ~90 s into its window | **Confirmed** |
 | Writes have been refused continuously since that teardown | **Observed** |
-| An abnormally terminated tether session wedges the property layer | **Inferred** |
+| An abnormally terminated tether session wedges the property layer | **Inferred** — supported: the blockade cleared as the body re-enumerated |
+| Write capability is intact after the blockade (`shutterspeed` written and restored, both verified) | **Confirmed** |
+| The blockade recurs — cleared 11:44:34, refused again by 11:47:05 | **Observed** |
+| ISO is a stored, non-metered value | **retracted as INVALID**, not disproved — D027 |
 | ISO changes with no host write, in 1/3-stop steps | **Observed** |
 | Those changes are a live meter (latched Auto-ISO) | **Inferred** — Experiment 11 settles it |
 | Two scripts overlapped at the USB layer at 11:28 | **Unknown** — not established |
@@ -204,17 +264,24 @@ has now cost two self-inflicted kills.
 
 ## Next action
 
-1. **Operator — unchanged and now better motivated:** power the camera fully off and on.
-   This is no longer just "try turning it off"; it is the test of the wedge hypothesis
-   (§3), and the single thing that would restore writes.
-2. **Operator — 70 seconds, works *despite* the blockade:** `exp-11-metering-probe.sh`.
-   Cover the lens, then aim at something bright. Settles whether Auto-ISO is live, needs
-   no writes, and could hand objective #1 a partial zero-hardware answer.
-3. **Operator — 5 seconds, still outstanding:** the ISO number on the camera's display.
+1. **Operator — 70 seconds, works *despite* the blockade, now the top ask:**
+   `exp-11-metering-probe.sh`. Cover the lens, then aim at something bright. Settles
+   whether ISO is live-metered, needs no writes, and a `LIVE` verdict would hand
+   objective #1 a partial zero-hardware answer. This is now ahead of the power cycle
+   because it does not depend on the blockade lifting.
+2. **Operator — 5 seconds, still outstanding:** the ISO number on the camera's display.
    The host reads `1250`. Agreement or disagreement decides whether the ESP32 needs its
    own OLED (Milestone 03).
-4. **Lhan, once writes work:** re-run `exp-07-rearm.sh` (verdict-gated now), then the
-   owed image-settings reset with read-back.
-5. **Lhan:** every experiment script to call `xt1-reap-orphans` at startup and go through
+3. **Operator — still worth doing, but demoted:** a full power cycle. §6 shows the
+   blockade can clear without one, and §7 shows it returns, so a power cycle is a
+   workaround rather than the diagnosis it looked like in §3.
+4. **Lhan — characterise the recurrence.** §7 is the real risk to the product shape: how
+   long does a writable window last, what ends it, does it correlate with
+   re-enumeration or with LCD state? The watcher's ISO/device series is the start of
+   this. Read-only, so it is never blocked.
+5. **Lhan, inside the next writable window:** re-run `exp-07-rearm.sh` (verdict-gated
+   now), then the owed image-settings reset with read-back. §6 shows these windows are
+   short, so both must be ready to fire the moment one opens.
+6. **Lhan:** every experiment script to call `xt1-reap-orphans` at startup and go through
    the locked `xt1-gphoto2`. Done for `exp-10` and `exp-11`; the older scripts need it
    before they are run again.

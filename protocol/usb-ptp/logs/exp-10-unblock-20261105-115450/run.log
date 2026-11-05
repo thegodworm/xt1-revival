@@ -1,0 +1,11 @@
+[11:54:50] waiting for property writes to succeed. deadline 2400s
+[11:54:50] blockade as of start: see F006 §3 / D022
+[11:54:50] camera on the bus as device 011
+[11:54:51]   device 011  ISO=1250  write=BUSY
+[11:55:06]   device 011  ISO=1250  write=BUSY
+[11:55:22]   device 011  ISO=1250  write=BUSY
+[11:55:37]   device 011  ISO=1250  write=BUSY
+[11:55:52]   device 011  ISO=1250  write=BUSY
+[11:56:08]   device 011  ISO=1250  write=BUSY
+[11:56:23]   device 011  ISO=1250  write=BUSY
+[11:56:39]   device 011  ISO=1250  write=BUSY

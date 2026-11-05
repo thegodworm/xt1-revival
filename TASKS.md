@@ -83,6 +83,18 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started · `[🖐]` needs t
       wedged since — serving reads, refusing writes. Our tooling caused it, not the
       operator. Operator action: **full power cycle** — which is now the *test* of the
       wedge hypothesis, not a guess → `F007 §2–3`, `D025`, `D022`
+- [x] **The blockade cleared itself at 11:44:34** as the body re-enumerated
+      (`010` → `011`), and a `shutterspeed` write landed and its restore verified inside
+      that window. Write capability is intact → `F007 §6`, **Confirmed**
+- [ ] 🚧 **…and returned by 11:47:05.** The wedge is **recurrent**, with no tether of
+      ours dying in between. Characterising the writable window — how long it lasts,
+      what ends it — is now the main technical risk to the walkaround product shape.
+      Read-only, so never blocked → `F007 §7`, `D025`
+- [x] **Auto-ISO "DISPROVED" verdict RETRACTED** — the 3-stop test perturbed and measured
+      inside one second, in a single gphoto2 invocation, so its null result was equally
+      consistent with "not metered", "not yet re-metered" and "read preceded write". Then
+      contradicted: ISO travelled `6400 → 1600 → 1250` with writes refused. Test removed,
+      not fixed → `F007 §6`, `D027`, third invalid verdict of the project
 - [x] **Serialise camera access.** `xt1-gphoto2` now takes an exclusive bounded `flock`
       and `xt1-reap-orphans` clears scripts orphaned by dead agent runs. Two experiment
       scripts were in flight against one body inside the same ten minutes on
