@@ -1,0 +1,11 @@
+EXPERIMENT 12 -- free-running ISO monitor + write probe
+
+READ-ONLY for the ISO question. The only writes are prioritymode probes.
+
+duration / read interval : 14s / 2s
+ISO samples              : 6
+distinct ISO values      : 1250
+USB device numbers       : 011
+writes returned at       : never during this run (blockade held throughout)
+
+OUTCOME: INCONCLUSIVE -- ISO moved only 0 third-stop(s) over the run. This does NOT disprove metering: a free run cannot confirm the operator changed the light, so no-swing is equally consistent with 'ISO is not metered' and with 'nobody covered the lens'. D027.
