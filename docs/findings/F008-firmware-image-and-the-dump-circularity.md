@@ -180,6 +180,16 @@ It is already paying.
 one legal value. The capability exists in firmware and is withheld at the property layer —
 which is consistent with the board's choice to route objective #2 through firmware RE.
 
+> ❌ **FULLY RETRACTED 2026-11-06 — there is only one table, and both symbols are in it.**
+> [F011](F011-isomenu-same-table-407-slots.md) bounded it: `ISOMENU` is index **10** and
+> `ISODIAL` index **319** of a single 407-slot, 30-byte-stride, `MAX`-terminated array at
+> `0x82d984`–`0x830918`. The "two tables" below are one table described twice, and the
+> apparent thematic split is just the enum's internal ordering (rec states early, setup
+> and Wi-Fi states later). F010 retracted the `ISODIAL` half; F011 retracts this
+> `ISOMENU` half, which D033 had flagged unverified. Nothing in §5's lead survives.
+>
+> Text kept verbatim below so the error is auditable.
+
 **Observed, and the most interesting result here:** `ISODIAL` and `ISOMENU` are
 **separate symbols in two different tables**.
 

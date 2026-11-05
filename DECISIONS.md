@@ -4,6 +4,72 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D038 — Membership in a firmware name table is not evidence the feature exists on this body
+
+**Date:** 2026-11-06 · **Status:** accepted (recording rule)
+
+The 407-slot UI state enum in the X-T1's own 5.52 image contains `IRDASELECT`,
+`IRDACONNECT`, `IRDASENDRECV`, `IRDAOK`, `IRDAERR` — an **infrared transfer** feature.
+The X-T1 has no infrared port. It also contains `PETSEARCH`, `SELFTIMERLOVEMODE`,
+`3D2RECSEQUENCE` (3D shooting), `MANNERMODE`, thirteen `DPS*` PictBridge direct-print
+states, and four `COPY*` card-to-card copy states on a single-slot body.
+
+So this enum is a **shared namespace** carried across Fujifilm's compact and X lines, not
+an inventory of this camera. A name being present establishes that the string is in the
+binary. It establishes nothing about whether the screen is reachable, the feature is
+compiled in, or the code path exists on this hardware.
+
+This **weakens F010's point 2** ("a map of hidden screens"). `SHUTTERCOUNTER`, `FUNCLOCK`
+and `OSDOFF*` are still worth chasing, but their presence in the enum is much weaker
+evidence than F010 implied, because `IRDACONNECT` is present on exactly the same footing
+and there is no infrared hardware to reach.
+
+Rule: any claim that a firmware string indicates a usable feature must name a second,
+independent line of evidence — a reachable menu path, a responding property, a
+disassembled caller, or observed behaviour. `IRDACONNECT` is the standing counter-example
+to cite when tempted.
+
+**Reverses if:** disassembly shows this enum is indexed only by code paths compiled for
+this body, which would make membership meaningful after all.
+
+---
+
+## D037 — A stride-and-sentinel walk is bounded by its own predicate until a sentinel says otherwise
+
+**Date:** 2026-11-06 · **Status:** accepted (recording rule, strengthens D033)
+
+D033 required stride and bounds to be recorded with any claim about a firmware table.
+Both F010 and the first run of `tools/fw-table-walk.py` complied with D033 and were
+**still wrong about the bounds**, in the same way and for the same reason.
+
+A walk stops where its *predicate* fails. That is only the table's edge if the data says
+so — a sentinel, or padding/non-slot bytes. Otherwise the stop is an artifact of the
+predicate, and reporting it as an extent is the D033 error wearing a tape measure.
+
+Concretely, three truncations of one table:
+
+| Walk | Slots | Stopped by |
+|---|---|---|
+| F010 | 232 | `0x20` trailer on `PHOTOBOOKRESETOK`, rejected by its predicate |
+| `fw-table-walk.py` v1 | 131 | `0x09` trailer, looked for after the NUL instead of before it |
+| `fw-table-walk.py` v2 | 391 | leading digit of `3D2RECSEQUENCE`, which its own comment anticipated |
+| **v3** | **407** | `MAX` sentinel, then NUL fill — **the data** |
+
+Rules now in force:
+
+1. Report **what stopped the walk** at each end, not just where it stopped. The tool
+   prints `sentinels : none — extent is bounded by the predicate, not by the data` when
+   it cannot tell, and that line must be quoted in any finding that relies on it.
+2. An extent without a sentinel or a padding boundary at both ends is **Observed at best,
+   never Confirmed**.
+3. Converge from **several independent anchors** inside the table. Three anchors agreeing
+   on 407 is what gave this result its confidence; a single anchor cannot distinguish a
+   boundary from its own blind spot.
+
+**Reverses if:** never. This is strictly additive to D033.
+
+---
+
 ## D036 — The `ff80` guard read tee's exit status, not the tool's
 
 **Date:** 2026-11-06 · **Status:** accepted (bug fix)

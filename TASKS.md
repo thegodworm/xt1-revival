@@ -151,19 +151,32 @@ Static, desk-only work. Nothing here touches the camera. See
       what the body reports over PTP (F004)
 - [x] Parse the container; de-obfuscate the payload (`tools/fw-unpack.py`)
 - [x] Cross-check firmware symbols against our PTP findings — film sims corroborate F005;
-      DRIVE modes present; `ISODIAL` / `ISOMENU` are **separate** table entries
+      DRIVE modes present. ~~`ISODIAL` / `ISOMENU` are **separate** table entries~~
+      **retracted (F011): one table, indices 10 and 319**
 - [x] Establish the risk picture for flashing — **D029: barred.** An X-T1 on 5.52 is
       bricked and unrecovered in `fujimod#12`
 - [ ] Cross-reference firmware symbols against the 168 advertised PTP properties
 - [x] Chase `ISODIAL` — **done, and it retracts the lead.** The table is the UI
-      display-state enum (232 slots, stride 30, `MAX`-terminated), so `ISODIAL` names a
-      *screen*, not a setting. [F010](docs/findings/F010-ui-state-enum.md), D033.
+      display-state enum (~~232~~ **407** slots, stride 30, `MAX`-terminated), so
+      `ISODIAL` names a *screen*, not a setting.
+      [F010](docs/findings/F010-ui-state-enum.md), D033.
       Objective #1 gains nothing; D010 stays **Unknown** from the firmware side
-- [ ] Bound the `ISOMENU` table at `0x82dab0` — F008 §5 characterised it from neighbours
-      only, which is exactly the method that failed above. **Unverified** until done (D033)
+- [x] Bound the `ISOMENU` table at `0x82dab0` — **done, and there is no such table.**
+      It is index 10 of the same 407-slot enum that holds `ISODIAL` at 319, so F008 §5 is
+      now fully retracted. The same walk corrects F010's own extent: 232 → **407**, 175
+      slots short. [F011](docs/findings/F011-isomenu-same-table-407-slots.md), D037, D038.
+      Tool: `tools/fw-table-walk.py`
+- [ ] Settle the 407-run's backward boundary — `RECSTART` `0x82d984` is bounded by
+      structured non-name bytes at `0x82d950`, not by a sentinel, so it is **Observed**
+      and not Confirmed (D037). Decode those bytes
+- [ ] Bound the separate 116-slot run at `0x830adc` (`CLOCKMARKON` … `MAX`) before
+      characterising it (D033/D037)
+- [ ] Re-audit F008's remaining neighbour-read claims — two of two examined have failed
 - [ ] Chase the stock debug surface — `OSD DEBUG MODE SCREEN SELECT`, `C:\DEBUG`, and the
       enum's no-menu-path screens: `SHUTTERCOUNTER`, `FUNCLOCK`, `OSDOFF*`,
-      `LAST_MODEDIAL_ANIME`. F009 confirms a service interface exists to reach them from
+      `LAST_MODEDIAL_ANIME`. F009 confirms a service interface exists to reach them from.
+      **Weaker than it looked:** per D038 the same enum lists `IRDACONNECT` and the X-T1
+      has no infrared port, so membership alone proves nothing about reachability
 - [ ] Work out the DAT checksum algorithm — **Unknown**, 6 variants tried (F008 §4).
       Only needed for repacking, which is barred anyway
 - [ ] Evaluate `ffun dat2elf` for a Ghidra-ready ELF — needs a per-model manifest and

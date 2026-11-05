@@ -1,5 +1,21 @@
 # F010 — The table `ISODIAL` lives in is the UI state enum, not a settings table
 
+> ⚠️ **CORRECTED 2026-11-06 by [F011](F011-isomenu-same-table-407-slots.md) — the
+> extent below is wrong.** The table is **407 slots** at `0x82d984`–`0x830918`, not 232
+> at `0x82ee06`. This walk stopped at index 174 (`PHOTOBOOKRESETOK`, which carries a
+> `0x20` trailer its predicate rejected), missing the first **175** slots. Every number
+> here is internally consistent with that shifted start — 407 − 175 = 232, and
+> `ISODIAL`'s relative index 144 is absolute **319** — so self-consistency did not catch
+> it. The `0x09` trailers called unexplained below are 3 of **21** (15 × `0x20`,
+> 6 × `0x09`); they were the subset inside the truncated range.
+>
+> **What survives:** the identification of this array as the UI display-state enum
+> (membership-based, and strengthened by the 175 recovered slots), the stride of 30, the
+> `MAX` terminator, and the retraction of F008 §5's `ISODIAL` lead.
+> **What does not:** the Confirmed extent, the `WLANSEARCHING` start, index 144, and —
+> weakened per **D038** — point 2's "map of hidden screens". The enum also contains
+> `IRDACONNECT` on identical footing, and the X-T1 has no infrared port.
+
 - **Date:** 2026-11-05
 - **Milestone:** 07 (static analysis — no camera involved)
 - **Status:** **RUN** — static analysis of the publicly distributed vendor update image.
@@ -111,6 +127,12 @@ More than the claim it replaces, in three ways:
    `ISOMENU` table at `0x82dab0`, which F008 also characterised from neighbours only and
    which should therefore be treated as unverified until it gets the same treatment.
 
+> ⚠️ **F011: point 3 is wrong twice over.** The method did not pass — this walk was
+> truncated at index 174, see the header. And there is no separate `ISOMENU` table to
+> apply it to: `0x82dab0` is index 10 of *this* array. The method does work, but only
+> with D037's additional requirement that the *stopping cause* be reported at each end,
+> which is what distinguishes a measured boundary from a blind spot.
+
 ### An unexplained detail, recorded rather than explained
 
 Exactly three of 232 slots carry a `0x09` byte immediately after the name:
@@ -119,6 +141,17 @@ Exactly three of 232 slots carry a `0x09` byte immediately after the name:
 leaked field from an adjacent structure, or a build artifact. It is in the TSV so it is
 not lost, and "three entries differ" is the kind of asymmetry worth having written down
 before a theory exists for it.
+
+> ⚠️ **F011: there are 21, not 3** — 15 carrying `0x20` and 6 carrying `0x09`. The three
+> here are those at index ≥ 175, i.e. the ones inside this walk's truncated range. The
+> other 18 are in the 175 slots it missed, and a `0x20` on `PHOTOBOOKRESETOK` (index 174)
+> is what stopped it. Recording the asymmetry was right; it was a symptom of the
+> truncation rather than an independent curiosity.
+>
+> A theory now exists, offered as Inferred: `0x09` is TAB and `0x20` is space, and the
+> byte sits **inside** the name field, before the NUL — the stored string is literally
+> `"ISOAUTOSET\t"`. That reads as stray whitespace in whatever source table generated the
+> names. Its position is also what broke `fw-table-walk.py`'s first two attempts.
 
 ## Evidence
 
@@ -132,6 +165,12 @@ before a theory exists for it.
 **Confirmed** that the table is a 232-slot, 30-byte-stride, `MAX`-terminated name array at
 `0x82ee06`. Directly measured; the sentinel and the uniform stride are not matters of
 interpretation.
+
+> ❌ **RETRACTED by F011.** 407 slots at `0x82d984`. The stride and the `MAX` terminator
+> stand; the slot count and the start do not. "Directly measured" was true of the stride
+> and the terminator and **false of the start**, which no measurement established — the
+> walk simply stopped there. Labelling a predicate's blind spot as Confirmed is the error
+> D037 now exists to prevent.
 
 **Observed / strongly inferred** that it is specifically the *display-state* enum. The
 inference rests on membership — `LCDOFF`, `UPDATEPROCESSING`, `DPSPRINTING`, 30 EVF
