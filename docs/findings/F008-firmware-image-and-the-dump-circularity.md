@@ -7,15 +7,19 @@
   was read or written, nothing was connected.
 - **Artifacts:** `reverse-engineering/firmware/official/` (image + de-obfuscated
   payload, hashes in `MANIFEST.sha256`), `tools/fw-unpack.py`
-- **Headline:** The request was "dump the firmware for safety, plus a copy to
-  manipulate." The first half is **blocked by a circular dependency**: on Fujifilm bodies
-  a ROM dump requires running patched firmware, so the backup you want as insurance
-  against flashing can only be obtained *by* flashing. The second half is **done** — the
-  official 5.52 image is acquired, verified as the right image, de-obfuscated, and
-  already corroborating our PTP observations. Separately: **an X-T1 has been bricked
-  doing exactly this, with no confirmed recovery**, and the stock firmware contains
-  `OSD DEBUG MODE SCREEN SELECT`, which means the debug surface exists *without*
-  custom firmware.
+- **Headline:** The official 5.52 image is acquired, verified as the right image,
+  de-obfuscated, and already corroborating our PTP observations. **An X-T1 on 5.52 — our
+  body, our version — has been bricked by a custom firmware build with no confirmed
+  recovery**, so flashing stays barred (D029). The stock firmware contains
+  `OSD DEBUG MODE SCREEN SELECT` and a `C:\DEBUG` path, so the debug surface exists
+  without custom firmware.
+- > ⚠ **§1 of this finding is SUPERSEDED by §7.** §1 concluded that a dump is blocked by
+  > a circular dependency — that a ROM dump requires patched firmware first. That is true
+  > of FujiHack and **false in general**. A second project, `tiredboffin/fffw`, implements
+  > Fujifilm's stock-firmware service ("jig") protocol, which reads RAM and boot ROM with
+  > **no firmware modification at all** — and its boot-ROM command names the **X-T1
+  > explicitly** as supported. §1 is kept for the audit trail; read §7 for the actual
+  > position. The correction also reframes what is worth backing up at all.
 
 ## Task
 
@@ -228,6 +232,125 @@ the OSD mode has a key combination. This is a lead with a cheap first test (stri
 cross-reference against the 168 advertised PTP properties, and the service-mode probe in
 D030), not a capability.
 
+### 7. CORRECTION — the dump is *not* blocked. There is a stock-firmware service interface, and it names the X-T1
+
+§1 above is wrong, and wrong in the direction that matters. It generalised from FujiHack
+to the platform. A third project the directive does not list —
+[`tiredboffin/fffw`](https://github.com/tiredboffin/fffw) — implements Fujifilm's
+undocumented **"jig" / service-mode protocol**, used by service centres for diagnostics
+and adjustment. Its author's notes state it "lets you safely dump full RAM from a live
+camera (**no firmware modification required**)".
+
+**Confirmed, from the published source rather than from documentation prose.**
+`ff80/ff80_cmd/cmd.py`, `cmd_bootrom()`:
+
+```python
+n = jig.get_device_info(4)
+if not n in ['X-E2', 'X-A2', 'X-T1', 'X-M1', 'X-T10']:
+    print('bootrom: model', n, 'is not supported')
+    return
+...
+r = jig.debug_read_ram(addr + 0x3ff0, size = 0x10)
+if len(r) == 0x10 and r[0:4] == b'JASM':
+    r = jig.debug_read_ram(addr, size = size)      # addr = 0x80000000, size = 0x4000
+    if hashlib.sha1(r).hexdigest() == 'bed698ed1d91b5c29ce7c5d650156e6100c32cce':
+        print('Found FF4227 bootrom at', hex(addr))
+```
+
+**The X-T1 is named explicitly in the supported list.** The operation is a *read* of
+16 KiB at `0x80000000`, gated on a `JASM` magic, compared against a known-good SHA-1 for
+the **FF4227** boot ROM. This is the boot ROM that FujiHack described as unreachable
+without silicon extraction or JTAG — and it is reachable here over USB on stock firmware.
+
+**How to enter it** (from the project's README): power the camera **off**, connect USB,
+then power on **holding Shutter + Up**. The camera then enumerates as `04cb:ff80` instead
+of the usual `04cb:02bf`.
+
+Note what this does to the FujiMod brick report in §2: `Shutter + Up` is **the correct
+combination**, not a guess. Their camera did not respond to it because it was too dead,
+which strengthens rather than weakens the case for testing it on a working body (D030).
+
+#### The command surface, split by what it does to the camera
+
+From `ff80/ff80.py`. The split is the important part — this interface contains both the
+safest and the most dangerous operations in the project so far, behind one tool.
+
+| Read-only — safe | Writes persistent state — **not** to be run |
+|---|---|
+| `info`, `ping` — identity, connectivity | `cfgdata write` / `cfgdata save` — writes calibration NVRAM |
+| `bootrom -o` — dump boot ROM (X-T1 supported) | `ram write` — writes live memory |
+| `cfgdata read` / `cfgdata dump -o` — read calibration & adjustment data | `rtc write` / `rtc reset` |
+| `ram read` / `ram dump -o` — dump RAM | `xe2 firmware -i` — **uploads firmware** |
+| `syslog -o` — save native debug log | `xe2 save` — commit config to EEPROM |
+| `diagdata <id> -o` — save diagnostic datasets | `xe2 jig on/off`, `xe2 cmdline`, `xe2 key` |
+
+**Inferred:** `syslog` is the native debug-logging subsystem the board asked to unlock in
+request (3), and it appears to need **no custom firmware** — only jig mode. The `syslog`
+handler toggles `set_config_usb_debug(1)` and restores the prior value on exit, including
+on `KeyboardInterrupt`.
+
+**Observed, and relevant to objectives #1/#2:** `xe2 key` is documented as "Send key
+events", and FujiHack's key map lists ISO as key ID 44. If key injection works, that is a
+third possible route to the dead controls, independent of both PTP and the ESP32. But it
+sits under a subcommand group whose own help text reads **"xe2 specifics, do not use!"**,
+the X-T1 is a different model on the same SoC, and jig mode is a service state — it is not
+established that the camera can shoot while in it. A lead, explicitly not a plan.
+
+#### The reframe: the firmware is not the thing worth backing up
+
+The board asked for a firmware dump "for safety". Working through the above, that is
+insuring the wrong asset:
+
+- **The firmware is publicly redistributable.** We already hold `FWUP0005.DAT` 5.52 with
+  its hash, and Fujifilm serves it on demand. It cannot be lost.
+- **The per-body calibration and adjustment data cannot be re-downloaded.** It is unique
+  to this sensor and this shutter, it lives in NVRAM, and no vendor download restores it.
+  `cfgdata dump` reads it.
+
+So the genuinely valuable safety artifact is a **calibration/adjustment-data backup**, not
+a firmware dump — and it is a read-only operation on stock firmware. That is the one item
+here I would want taken *before* anything else happens to this camera, including before
+any further PTP write experiments.
+
+**Unknown, and load-bearing:** whether the X-T1 enters jig mode at all (untested), whether
+`cfgdata dump` succeeds on it (the tool's tested models are XPro1, XE1, XE2, XA1, XA2, XM1,
+X-T4 — the X-T1 is **not** in that list, though it *is* in the bootrom list), and whether
+the dump can be restored. **A backup that has never been restored is a hypothesis, not a
+backup** — and `cfgdata write`, the only way to test a restore, is in the dangerous column.
+That asymmetry must be stated plainly rather than discovered later.
+
+#### Recovery: upgraded from "none known" to "exists in principle, unfinished"
+
+**Confirmed** from the fffw README: `ffre` — "bricked camera recovery (put on hold) — runs
+firmware updater from SD card. Partially tested only on XE2. **Can be made to work on other
+cameras with EXR, EXR Pro and EXR-II SoC** (XPro1, XE1, XE2, XA1, XA2, XM1 etc)."
+
+The X-T1 uses the **EXR Processor II**, the same SoC generation as the X-E2 — the one body
+`ffre` was partially tested on. The repo ships `boot/xe2-start.S` and
+`boot/xe2-led0-main.c`, bare-metal SD-boot code for that sibling.
+
+This does **not** change D029. "Partially tested on a different body, put on hold,
+unpublished recovery tool" is not the *proven recovery strategy* the directive requires.
+But it moves the picture from "no path is known" to "a path exists in principle for this
+exact SoC family and is unfinished", which is the difference between a dead end and a
+dependency.
+
+#### What this does and does not revise
+
+| §1 claim | Status after §7 |
+|---|---|
+| FujiHack's ROM dump requires patched firmware | **Stands** — true of FujiHack |
+| *Therefore* any dump requires flashing first | **Retracted** — jig mode needs no modification |
+| A safety backup cannot precede the risk | **Retracted** — `cfgdata dump` / `bootrom` precede everything |
+| No flashing on this body (D029) | **Stands, unchanged** |
+| An X-T1 on 5.52 was bricked, unrecovered | **Stands** |
+
+The error was generalising from one project to the platform after reading only the two
+projects the directive named. The directive's reference list is not exhaustive, and the
+most relevant tool for this request was not on it. Recorded because the project's §8
+reporting format asks what went wrong, and because "I checked the sources I was given"
+is the kind of thoroughness that looks complete and is not.
+
 ## Evidence
 
 - `reverse-engineering/firmware/official/MANIFEST.sha256` — hashes of image and payload
@@ -240,6 +363,13 @@ D030), not a capability.
 - FujiMod: <https://github.com/justjake/fujimod>, <https://www.fujimod.com/>
 - **The bricked X-T1:** <https://github.com/justjake/fujimod/issues/12>
 - Vendor image: <https://dl.fujifilm-x.com/support/firmware/x-t1-552-9cy17ibx/FWUP0005.DAT>
+- **`fffw` — the jig/service protocol tool (§7):** <https://github.com/tiredboffin/fffw>
+  — `ff80/ff80_cmd/cmd.py` `cmd_bootrom()` names the X-T1; `ff80/ff80.py` defines the
+  command surface; `ff80/60-fujig.rules` is the udev rule; `ffun/ports/` has `xe2` but no
+  `xt1`; `boot/xe2-start.S` is the SD-boot prototype
+- Author's notes (RAM dump needs no firmware modification): <https://tiredboffin.github.io/>
+- X-T1 uses EXR Processor II, as the X-E2 does:
+  <https://www.imaging-resource.com/PRODS/fuji-x-t1/fuji-x-t1TECH.HTM>
 
 ## Confidence
 
@@ -247,7 +377,18 @@ D030), not a capability.
 |---|---|
 | Image is the genuine X-T1 5.52 update, matching the body's reported version | **Confirmed** |
 | Container offsets as published; payload XOR `0xFF` | **Confirmed** |
-| ROM dump requires patched firmware first (the circularity) | **Confirmed** (project docs) |
+| ~~ROM dump requires patched firmware first (the circularity)~~ | **Retracted** — see §7 |
+| FujiHack *specifically* needs patched firmware to dump | **Confirmed** (its docs) |
+| A jig/service protocol reads RAM + boot ROM with no firmware modification | **Confirmed** (published source) |
+| The X-T1 is named in `cmd_bootrom`'s supported-model list | **Confirmed** (source, §7) |
+| Jig mode entry is Shutter + Up at power-on; device becomes `04cb:ff80` | **Confirmed** (project README) |
+| The X-T1 actually enters jig mode and answers | **Unknown** — untested, D030 |
+| `cfgdata dump` works on the X-T1 | **Unknown** — X-T1 not in the tool's tested list |
+| A cfgdata backup is restorable | **Unknown** — restore path is a write, untested by design |
+| X-T1 is EXR Processor II, same SoC family as the X-E2 | **Confirmed** |
+| `ffre` recovery can be made to work on EXR-II bodies | **Inferred** from author's claim; unpublished, on hold |
+| `syslog` unlocks native debug logging without custom firmware | **Inferred**, strong — it is a jig command |
+| `xe2 key` could inject ISO/DRIVE key events on this body | **Unknown** — wrong model, marked "do not use" |
 | An X-T1 on 5.52 was bricked by a custom build, no recovery confirmed | **Confirmed** (public issue) |
 | Dual-boot is the safe mechanism, and is not ready for X-T1 | **Confirmed** (vendor-project table) |
 | Checksum algorithm | **Unknown** — 6 variants tried, none match |
@@ -272,11 +413,21 @@ D030), not a capability.
 ## Next action
 
 1. **Do not flash anything.** Directive Milestone 07 forbids flashing without a proven
-   recovery strategy, and §2 establishes there is no proven recovery strategy for this
-   model. (D029)
-2. **Probe service mode on the working camera** — zero risk, and it is the control the
-   bricked-camera report lacked. (D030)
-3. Cross-reference firmware symbols against the capability matrix; chase `ISODIAL` and the
-   debug surface. Needs no camera.
-4. Contact FujiMod re: existing X-T1 static analysis rather than duplicating it.
-5. Install Ghidra before any real disassembly claim is made.
+   recovery strategy, and §2/§7 establish there is none for this model yet. (D029)
+2. **Probe jig mode on the working camera** — `Shutter + Up` at power-on, then look for
+   `04cb:ff80`. Nothing is written; the outcome is an enumeration or a null. This is the
+   control the bricked-camera report structurally could not provide. (D030)
+3. **If it enumerates: take the calibration backup first** (`ff80 cfgdata dump`), before
+   any further experiment of any kind touches this camera. It is the one irreplaceable
+   asset here, and it is read-only. Then `bootrom -o`, then `syslog -o`. Read-only
+   commands only; the write column of §7 stays untouched. **Needs board approval** — this
+   is a vendor service protocol, a new class of access, and it needs a `udev` rule
+   (one `sudo`) or root.
+4. Cross-reference firmware symbols against the 168 advertised PTP properties; chase
+   `ISODIAL` and the debug surface. Needs no camera, no approval.
+5. Evaluate `ffun dat2elf` for producing a Ghidra-ready ELF of our image. It needs a
+   per-model manifest and `ffun/ports/` has **no `xt1`** entry — but it does have `xe2`,
+   the same SoC. Expect to need a manifest built, not to run one command.
+6. Install Ghidra before any disassembly claim is made.
+7. Do not duplicate work: FujiMod lists X-T1 static analysis as complete, and `fffw` has
+   X-T1 boot-ROM support. Ask both before re-deriving either.

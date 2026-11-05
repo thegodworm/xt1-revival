@@ -4,34 +4,84 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
-## D030 — Probe boot-ROM service mode on the *working* camera, before it is ever at risk
+## D031 — The asset worth backing up is the calibration data, not the firmware
 
-**Date:** 2026-11-05 · **Status:** proposed, awaiting board approval · **Risk:** none
+**Date:** 2026-11-05 · **Status:** accepted (reframe) · **Amends D028**
 
-FujiHack reports that most Fujifilm bodies have a button shortcut exposing a low-power USB
-interface from the SoC boot ROM, and that such an interface "could allow a bricked camera
-to be recovered". Whether the X-T1 has one, and what it is, is **Unknown**.
+[F008 §7](docs/findings/F008-firmware-image-and-the-dump-circularity.md) corrected D028's
+central premise. D028 said a safety dump cannot precede the risk it insures against. That
+was generalised from FujiHack alone and is **wrong**: `tiredboffin/fffw` implements
+Fujifilm's stock-firmware service ("jig") protocol, which reads RAM and boot ROM with no
+firmware modification, and whose `cmd_bootrom()` names the **X-T1 explicitly**.
 
-The one public attempt to use it ([FujiMod issue #12](https://github.com/justjake/fujimod/issues/12))
-tried `Shutter + Up` at power-on and several other combinations on a camera that was
-**already bricked**, and saw nothing. That result is uninformative by construction: a null
-cannot distinguish *wrong combination* from *camera too dead to answer*.
+But correcting the mechanism exposed a better question — *what* should be backed up:
 
-**Decision.** Test the candidate combinations on the working body and watch USB
-enumeration. Holding buttons while powering on a camera cannot damage it — no firmware is
-written, no memory is touched, and if nothing enumerates the outcome is simply a null with
-a known-good control.
+- **The firmware does not need a backup.** It is publicly redistributable, we hold 5.52
+  with its hash, and Fujifilm serves it on demand. It cannot be lost.
+- **The per-body calibration and adjustment data cannot be re-downloaded.** It is unique to
+  this sensor and this shutter, it lives in NVRAM, and no vendor download restores it.
 
-The payoff is asymmetric. If *any* combination enumerates something that is not the normal
-PTP interface, a recovery path plausibly exists and the entire Milestone 07 risk calculus
-changes. If none does, we have established *before* risking anything that there is no
-safety net — which is itself the answer to "can we flash safely?".
+**Decision.** The safety artifact this project will seek is a **calibration/adjustment-data
+backup** (`ff80 cfgdata dump`), read-only, taken **before** anything further happens to
+this camera — including before further PTP write experiments. Boot ROM and `syslog` dumps
+follow as read-only extras.
 
-Per D027 this must sample over a window and must report `INCONCLUSIVE`, not "no service
-mode exists", if the combinations are merely unconfirmed.
+With one honesty constraint attached, because it would otherwise be discovered late:
+**a backup that has never been restored is a hypothesis, not a backup.** The only way to
+verify a restore is `cfgdata write`, which writes calibration NVRAM and is therefore in
+the forbidden column. So the artifact must be described as *"an unverified copy of the
+calibration data"* and never as *"a restore point"*, in this repo and to the board.
 
-**Reverses if:** the board would rather not power-cycle the body repeatedly, or a
-documented X-T1 service-mode combination turns up in research first.
+**Reverses if:** `cfgdata dump` fails on the X-T1 (it is not in the tool's tested-model
+list), or the data proves to be model-generic rather than per-body, in which case it is no
+more irreplaceable than the firmware.
+
+---
+
+## D030 — Probe jig mode on the *working* camera, before it is ever at risk
+
+**Date:** 2026-11-05 · **Status:** proposed, awaiting board approval
+**Risk:** none for the probe itself; see the staged gate below
+**Revised** the same day after F008 §7 — the combination is now known, not guessed
+
+Fujifilm bodies expose a service ("jig") USB interface from stock firmware. Per
+[F008 §7](docs/findings/F008-firmware-image-and-the-dump-circularity.md) the entry
+sequence is **documented**, not guessed: power off → connect USB → power on holding
+**Shutter + Up** → the camera enumerates as **`04cb:ff80`** instead of `04cb:02bf`.
+
+The one public attempt to use it
+([FujiMod issue #12](https://github.com/justjake/fujimod/issues/12)) tried exactly this on
+a camera that was **already bricked**, and saw nothing. That result is uninformative by
+construction: a null cannot distinguish *wrong combination* from *camera too dead to
+answer*. We now know the combination was right, which means their null says nothing about
+the X-T1 and everything about their camera.
+
+**Decision — step 1 only, and it is just a look.** Hold Shutter + Up at power-on and watch
+`lsusb`. Nothing is written, no memory is touched, no tool is run, no protocol is spoken.
+The camera either enumerates as `04cb:ff80` or it does not.
+
+The payoff is asymmetric:
+
+- **Enumerates** → the X-T1 has a vendor service interface on stock firmware. That unlocks
+  the read-only calibration backup (D031), a boot-ROM dump the tool explicitly supports on
+  this model, and native debug logging — and it means a recovery path plausibly exists,
+  which is the dependency D029 is blocked on.
+- **Does not** → established *before* risking anything that there is no safety net. That is
+  itself the answer to "can we ever flash safely?", and it is worth knowing cheaply.
+
+**Staged gate.** Approval to *probe* is not approval to *run commands*. Step 2 — running
+`ff80` at all — is a separate decision, needs its own approval, needs a `udev` rule (one
+`sudo`) or root, and is restricted to the read-only column of F008 §7. The write column
+(`cfgdata write/save`, `ram write`, `xe2 firmware`, `rtc write`) is barred under D029 and
+is not on the table. The same tool holds both; that is precisely why the gate is staged.
+
+Per D027, a null must be reported `INCONCLUSIVE` — "did not enumerate on the attempts we
+made" — never "the X-T1 has no service mode". Retry across a few power cycles and a fresh
+battery first: this body has been dropping off the bus all day (F006, F007), so a single
+null is weak evidence.
+
+**Reverses if:** the board would rather not power-cycle the body repeatedly, or prefers to
+hold the camera untouched until the ESP32 work is further along.
 
 ---
 
@@ -61,16 +111,31 @@ the board's chosen product shape is a camera they carry.
 checksum algorithm is also unknown (F008 §4), which independently blocks repacking — but
 the gate is the decision, not the missing algorithm.
 
-**Reverses if:** FujiMod dual-boot reaches working support for the X-T1; **or** a boot-ROM
-recovery path is confirmed on this body (D030); **or** the board knowingly accepts the
-risk of an unrecoverable brick and says so explicitly. The third is the board's call to
-make, not mine, but it should be made with F008 §2 in front of them.
+**Amended the same day, F008 §7.** Recovery is no longer "no path known". `fffw`'s `ffre`
+runs the firmware updater from SD card and its author states it "can be made to work on
+other cameras with EXR, EXR Pro and EXR-II SoC" — and the X-T1 is an **EXR Processor II**
+body, the same SoC generation as the X-E2, which is the one model `ffre` was partially
+tested on.
+
+That does **not** satisfy this decision. "Partially tested on a different body, put on
+hold, unpublished" is not a *proven recovery strategy*. But the status changes from dead
+end to **unfinished dependency**, which is worth tracking rather than dismissing.
+
+**Reverses if:** FujiMod dual-boot reaches working support for the X-T1; **or** `ffre` is
+published and demonstrated on an EXR-II body; **or** a boot-ROM recovery path is confirmed
+on this body (D030, D031); **or** the board knowingly accepts the risk of an unrecoverable
+brick and says so explicitly. The last is the board's call to make, not mine, but it should
+be made with F008 §2 in front of them — a real X-T1 on this exact firmware version is
+sitting dead in a closed GitHub issue.
 
 ---
 
-## D028 — A "safety dump" cannot precede the risk it insures against, so the request is split
+## D028 — The board's firmware request splits into three different feasibilities
 
-**Date:** 2026-11-05 · **Status:** accepted · **Origin:** board request, 2026-11-05 10:58
+**Date:** 2026-11-05 · **Status:** accepted, but its **central premise is retracted** —
+see D031 and [F008 §7](docs/findings/F008-firmware-image-and-the-dump-circularity.md).
+The split below stands; the stated reason for (a) being blocked does not.
+**Origin:** board request, 2026-11-05 10:58
 
 The board asked for a firmware dump "for safety", plus a manipulable copy, plus
 customization for custom commands and debug features. Research
@@ -84,11 +149,11 @@ backup was meant to insure against. The ordering the request assumes is unavaila
 
 **Decision.** Split as:
 
-| Request | Status |
+| Request | Status (updated after F008 §7) |
 |---|---|
-| (a) dump of *this camera's* ROM, as a restore image | **Blocked** — circular; needs boot-ROM or JTAG. Not attempted. |
+| (a) a dump "for safety" | **Reachable, and reframed.** Not circular after all — the jig interface reads boot ROM and RAM on stock firmware, and names the X-T1. But the asset worth saving is the **calibration data**, not the firmware. Gated on D030, then D031. |
 | (b) official image + manipulable copy, checked against observations | **Done** — acquired, verified 5.52, de-obfuscated, already corroborating F005 |
-| (c) custom commands / debug features | **Gated** behind D029; but the debug surface appears to exist in *stock* firmware, which may make part of it reachable with no flashing at all |
+| (c) custom commands / debug features | **Partly reachable without flashing.** `ff80 syslog` enables native debug logging, and stock firmware contains `OSD DEBUG MODE SCREEN SELECT` / `C:\DEBUG`. Custom *commands* still need firmware modification and stay barred by D029. |
 
 And a naming rule, because the distinction is load-bearing and easy to lose: what we hold
 is the **vendor update image**, never called a "dump" in this repo. It is not a restore

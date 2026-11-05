@@ -142,11 +142,47 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started · `[🖐]` needs t
 - [x] 🖐 Whether the shutter-speed dial is dead — **dead**, display stays at `A`.
       Was `Inferred`, now **Observed**
 
+## Milestone 07 — firmware (board asked for this 2026-11-05 10:58)
+
+Static, desk-only work. Nothing here touches the camera. See
+[F008](docs/findings/F008-firmware-image-and-the-dump-circularity.md).
+
+- [x] Acquire + verify the official 5.52 image — `FWUP0005.DAT`, version field matches
+      what the body reports over PTP (F004)
+- [x] Parse the container; de-obfuscate the payload (`tools/fw-unpack.py`)
+- [x] Cross-check firmware symbols against our PTP findings — film sims corroborate F005;
+      DRIVE modes present; `ISODIAL` / `ISOMENU` are **separate** table entries
+- [x] Establish the risk picture for flashing — **D029: barred.** An X-T1 on 5.52 is
+      bricked and unrecovered in `fujimod#12`
+- [ ] Cross-reference firmware symbols against the 168 advertised PTP properties
+- [ ] Chase `ISODIAL` — the one firmware-side lead on objective #1
+- [ ] Chase the stock debug surface — `OSD DEBUG MODE SCREEN SELECT`, `C:\DEBUG`
+- [ ] Work out the DAT checksum algorithm — **Unknown**, 6 variants tried (F008 §4).
+      Only needed for repacking, which is barred anyway
+- [ ] Evaluate `ffun dat2elf` for a Ghidra-ready ELF — needs a per-model manifest and
+      `ffun/ports/` has no `xt1` (it has `xe2`, same SoC)
+- [ ] Install Ghidra — required before any disassembly claim
+- [ ] Ask FujiMod / `fffw` about existing X-T1 analysis rather than re-deriving it
+
+### Needs the board, and needs the camera
+
+- [ ] 🖐 **Experiment 13 — jig-mode probe.** `tools/exp-13-jigmode-probe.sh`, written and
+      smoke-tested. Power on holding **Shutter + Up**, watch for `04cb:ff80`. Runs
+      `lsusb` and nothing else. D030 step 1.
+- [ ] 🔒 **Calibration-data backup** (`ff80 cfgdata dump`) — the actually irreplaceable
+      asset (D031). Read-only, but a **separate** approval: vendor service protocol,
+      and needs a udev rule (one `sudo`) or root. Gated on Experiment 13 succeeding
+- [ ] 🔒 Boot-ROM dump (`ff80 bootrom -o`) — X-T1 explicitly supported (F008 §7). Same gate
+- [ ] 🔒 Native debug logging (`ff80 syslog -o`) — request (c), no flashing needed. Same gate
+- [ ] ⛔ **Barred by D029:** `cfgdata write`/`save`, `ram write`, `rtc write`,
+      `xe2 firmware`. Not on the table, in the same tool as the items above
+
 ## Blocked on a decision, not on work
 
 - [ ] Hire a dedicated USB/PTP specialist agent — separate approval; not requested yet
 - [ ] Wi-Fi / Camera Remote protocol workstream — in roadmap, not approved
-- [ ] Firmware RE workstream (read-only, static) — in roadmap, not approved
+- [x] Firmware RE workstream (read-only, static) — **requested by the board** 10:58;
+      static half proceeding, camera-touching half gated above
 
 ## Unblocked by Experiment 3, awaiting the board's go-ahead
 
