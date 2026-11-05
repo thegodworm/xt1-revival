@@ -23,6 +23,24 @@ reverse-engineering/firmware/*.FIR
 reverse-engineering/ghidra/*.gpr
 reverse-engineering/ghidra/*.rep/
 
+# Jig-interface dumps — calibration data, boot ROM, syslog.
+#
+# These are PER-BODY and cannot be re-downloaded (D031), so they are the one
+# artifact class where losing the file matters more than repo size. They stay out
+# of git anyway, for two reasons: size is unknown in advance, and the calibration
+# blob contains this camera's serial-linked adjustment data, which does not belong
+# in anything that might be pushed. Hashes go in protocol/jig/MANIFEST.sha256.
+#
+# Written BEFORE the first dump exists, deliberately. The firmware rule above was
+# written after the fact and matched neither the file nor its location.
+protocol/jig/cfgdata/
+protocol/jig/bootrom/
+protocol/jig/syslog/
+protocol/jig/**/*.bin
+protocol/jig/**/*.BIN
+!protocol/jig/MANIFEST.sha256
+!protocol/jig/logs/
+
 # Vendored reference sources, fetched not authored.
 protocol/usb-ptp/reference/
 

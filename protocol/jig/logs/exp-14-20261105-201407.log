@@ -1,0 +1,6 @@
+[20:14:07] Experiment 14 — armed. Watching 1800s for jig mode + USB access.
+[20:14:07] Will run, in order: info, ping, cfgdata dump. Nothing else.
+[20:14:07] Operator still needs to: install the udev rule, then power-cycle into jig mode
+[20:14:07]   (power off, USB connected, power on holding Shutter + Up).
+[20:14:07] jig mode present, but no USB access yet — udev rule not applied to THIS
+[20:14:07]   enumeration. Install the rule, then power-cycle into jig mode again.
