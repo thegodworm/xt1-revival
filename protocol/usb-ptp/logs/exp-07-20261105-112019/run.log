@@ -1,0 +1,12 @@
+[11:22:12] Experiment 7 (watch variant)
+[11:22:12] target ISO     : 320
+[11:22:12] wait for camera: 900s
+[11:22:12] tether window  : 600s
+[11:22:12] waiting for X-T1 (04cb:02bf) on the USB bus...
+[11:22:36] camera present: Bus 003 Device 007: ID 04cb:02bf Fuji Photo Film Co., Ltd USB PTP Camera
+[11:22:44] confirming the camera answers PTP...
+[11:22:45] PTP detect OK (attempt 1)
+[11:22:45] reading pre-write state
+[11:22:48] ISO before = 6400
+[11:22:48] opening tethered session: prioritymode=USB, iso=320, window 600s
+[11:22:48] PRESS THE CAMERA'S OWN SHUTTER BUTTON NOW

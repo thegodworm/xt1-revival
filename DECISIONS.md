@@ -4,6 +4,81 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D023 — A verdict is gated on the write under test having landed. INVALID is not NEGATIVE.
+
+**Date:** 2026-11-05 · **Status:** accepted, binding on every experiment script
+
+**Context.** `exp-07-rearm.sh` printed `OUTCOME: NOT HONOURED` on a run whose ISO write
+had failed with `PTP Device Busy`. Ten frames came back at the camera's own ISO, the
+script compared them against the requested value, saw a mismatch, and called it a
+negative result — on a camera that had never been told what to do. See
+[F006 §2](docs/findings/F006-write-blockade-and-retracted-verdict.md).
+
+Had that verdict stood, the project's central question would have been recorded as
+answered in the negative, and D018's go-recommendation for the ESP32 build would have
+been reversed on no evidence whatsoever.
+
+This is the same error class as the two D019 was written for: treating a downstream
+observation as evidence about an upstream step that never happened. D019 required
+requested-vs-observed comparison of the *result*. It did not require checking that the
+*action* occurred. This does.
+
+**Decision.** Every experiment that tests the effect of a write must, before emitting any
+verdict, establish that the write landed — by two independent checks:
+
+1. the tool did not report a failure for that specific config entry, and
+2. an in-session read-back equals the requested value.
+
+If either fails, the only permitted outcome is **`INVALID`**, with the reason recorded
+and the question stated as still open. `INVALID` and `NOT HONOURED`/`DISPROVED` are
+different outcomes and must never collapse into each other. Frames or readings collected
+during an invalid run are still logged — they may carry other findings (this run proved
+physical-press delivery) — but they may not be cited on the question under test.
+
+Retractions are written **beside** the original log, not over it:
+`VERDICT-RETRACTED.txt`. The wrong verdict stays on disk so the error is auditable.
+
+**Reverses if:** never. A test that cannot tell "the camera said no" from "nobody asked
+the camera" is not a test.
+
+---
+
+## D022 — Property writes are state-dependent, and the accessory must assume they can fail
+
+**Date:** 2026-11-05 · **Status:** accepted
+
+**Context.** F005 wrote `iso`, `shutterspeed`, `expprogram` and eight recipe parameters
+successfully on 2026-11-04. On 2026-11-05 at 11:28–11:35 **every** write — `prioritymode`,
+`iso`, `shutterspeed` — was refused with `0x2019 PTP Device Busy`, while every read on
+the same properties answered immediately and correctly. Same camera, same mode, same
+cable, same tooling. See [F006 §3](docs/findings/F006-write-blockade-and-retracted-verdict.md).
+
+The capability is real and the earlier evidence stands. What is now known is that its
+**availability depends on camera state nobody has characterised** — candidates include
+image review or playback on the LCD, an open menu, AF activity and power. The body also
+re-enumerated three times this morning (`006` → `007` → `010`), consistent with a low
+battery or marginal cable.
+
+**Decision.** Two consequences, both binding.
+
+*For the experiments:* no experiment that depends on a write may report a result without
+first demonstrating the write landed (D023). A run that finds writes blocked reports the
+blockade as its finding and stops, rather than producing a verdict.
+
+*For the product (Milestone 02 / 03 / 04):* the host bridge treats a write as an
+operation that can fail at any time and must be confirmed, never as an assignment. Every
+`set_*` returns the camera's read-back, not an acknowledgement, and the ESP32 shows a
+pending state until the camera confirms — which is the directive's §3.3 rule arrived at
+from the opposite direction, and is now a reliability requirement rather than a
+nicety. Milestone 02's "no false success reporting" criterion is the one that matters
+most here, and `0x2019` is the concrete reason why.
+
+**Reverses if:** the blockade turns out to have a single identified cause that the bridge
+can detect or prevent (a power-up sequence, exiting playback, a fresh battery). The
+confirm-every-write discipline stays regardless; only the severity estimate changes.
+
+---
+
 ## D021 — `shuttercounter` is the independent witness that a physical press happened
 
 **Date:** 2026-11-05 · **Status:** accepted, binding on every experiment involving the

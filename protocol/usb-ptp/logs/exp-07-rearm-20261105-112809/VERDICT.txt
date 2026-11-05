@@ -1,0 +1,12 @@
+EXPERIMENT 7 (re-arming) -- does the camera physical shutter honour a host ISO write?
+
+requested ISO        : 320
+attempts made        : 1
+shutter counter start: 48816
+shutter counter end  : 48825
+frames downloaded    : 10
+triggered by         : the camera physical shutter button
+
+EXIF ISO of the frame: 1600
+
+OUTCOME: NOT HONOURED. Frame came back at 1600, not 320.

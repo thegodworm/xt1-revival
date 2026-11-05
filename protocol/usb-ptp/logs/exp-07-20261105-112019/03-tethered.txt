@@ -1,0 +1,38 @@
+
+*** Error ***              
+PTP I/O Error
+*** Error (-7: 'I/O problem') ***       
+
+Label: ISO Speed
+Readonly: 0
+Type: RADIO
+Current: 320
+Choice: 0 200
+Choice: 1 250
+Choice: 2 320
+Choice: 3 400
+Choice: 4 500
+Choice: 5 640
+Choice: 6 800
+Choice: 7 1000
+Choice: 8 1250
+Choice: 9 1600
+Choice: 10 2000
+Choice: 11 2500
+Choice: 12 3200
+Choice: 13 4000
+Choice: 14 5000
+Choice: 15 6400
+Choice: 16 4294967295
+END
+Waiting for 600 seconds for events from camera. Press Ctrl-C to abort.
+For debugging messages, please use the --debug option.
+Debugging messages may help finding a solution to your problem.
+If you intend to send any error or debug messages to the gphoto
+developer mailing list <gphoto-devel@lists.sourceforge.net>, please run
+gphoto2 as follows:
+
+    env LANG=C gphoto2 --debug --debug-logfile=my-logfile.txt --set-config prioritymode=USB --set-config iso=320 --get-config iso --capture-tethered=600s --filename /home/thegodworm/.paperclip/instances/default/projects/bd41c0f3-418f-4f03-b39f-0f371ab8d57c/e64affa3-6bac-456f-8b09-f7f195f1304d/_default/xt1-revival/protocol/usb-ptp/logs/exp-07-20261105-112019/frame-shutter-%n.%C
+
+Please make sure there is sufficient quoting around the arguments.
+

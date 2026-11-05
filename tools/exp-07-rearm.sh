@@ -89,6 +89,28 @@ while [ "$(date +%s)" -lt "$deadline" ]; do
     grep -qE '^\*\*\* Error' "$OUT/attempt-$attempt.txt" \
         && log "  (this attempt logged at least one PTP error -- see attempt-$attempt.txt)"
 
+    # D023: the verdict is only meaningful if the write under test actually landed.
+    # The first run of this script reported NOT HONOURED on a run where the ISO write
+    # had failed with PTP Device Busy -- it branched on "did a frame arrive" and never
+    # asked "was the camera ever told". Two independent checks, both required:
+    #   1. gphoto2 did not report a failure for the iso entry
+    #   2. the in-session read-back equals what was requested
+    WRITE_OK=yes; WRITE_WHY=""
+    if grep -qiE "Failed to set new configuration value .* for configuration entry iso" \
+            "$OUT/attempt-$attempt.txt"; then
+        WRITE_OK=no
+        WRITE_WHY="gphoto2 reported the iso write as failed"
+    elif [ -z "$rb" ]; then
+        WRITE_OK=no
+        WRITE_WHY="no in-session read-back, so the write is unverified"
+    elif [ "$rb" != "$ISO_TARGET" ]; then
+        WRITE_OK=no
+        WRITE_WHY="in-session read-back was $rb, not the requested $ISO_TARGET"
+    fi
+    [ "$WRITE_OK" = yes ] || log "  WRITE DID NOT LAND: $WRITE_WHY"
+    printf '%s\n' "$WRITE_OK" > "$OUT/write-landed.value"
+    printf '%s\n' "$WRITE_WHY" > "$OUT/write-landed.why"
+
     shopt -s nullglob; frames=("$OUT"/frame-shutter-*); shopt -u nullglob
     if [ ${#frames[@]} -gt 0 ]; then
         log "FRAME ARRIVED after attempt $attempt"
@@ -110,10 +132,33 @@ shopt -s nullglob; frames=("$OUT"/frame-shutter-*); shopt -u nullglob
     printf 'shutter counter start: %s\n' "${COUNTER_START:-<unreadable>}"
     printf 'shutter counter end  : %s\n' "${COUNTER_END:-<unreadable>}"
     printf 'frames downloaded    : %s\n' "${#frames[@]}"
-    printf 'triggered by         : the camera physical shutter button\n\n'
+    printf 'triggered by         : the camera physical shutter button\n'
+    printf 'write landed         : %s%s\n\n' "${WRITE_OK:-unknown}" \
+        "$([ -n "${WRITE_WHY:-}" ] && printf ' (%s)' "$WRITE_WHY")"
 } > "$OUT/VERDICT.txt"
 
-if [ ${#frames[@]} -gt 0 ]; then
+if [ "${WRITE_OK:-no}" != yes ]; then
+    # The question was never put to the camera. This is not a negative result. D023.
+    printf 'OUTCOME: INVALID -- the ISO write did not land, so the camera was never\n' \
+        >> "$OUT/VERDICT.txt"
+    printf 'asked the question under test. Reason: %s\n\n' \
+        "${WRITE_WHY:-unknown}" >> "$OUT/VERDICT.txt"
+    printf 'Any frames in this directory were shot at the camera own value and say\n' \
+        >> "$OUT/VERDICT.txt"
+    printf 'NOTHING about whether a physical press honours a host ISO. Re-run once\n' \
+        >> "$OUT/VERDICT.txt"
+    printf 'property writes succeed again -- see F006 and D022.\n' >> "$OUT/VERDICT.txt"
+    if [ ${#frames[@]} -gt 0 ]; then
+        for f in "${frames[@]}"; do
+            exiftool -ISO -ExposureTime -FNumber -ExposureProgram -Model -Software \
+                -FilmMode -LensModel -DateTimeOriginal "$f" >> "$OUT/exif.txt" 2>&1
+        done
+        printf '\nFrames were still delivered to the host, which is a finding about the\n' \
+            >> "$OUT/VERDICT.txt"
+        printf 'delivery path in its own right. EXIF recorded in exif.txt.\n' \
+            >> "$OUT/VERDICT.txt"
+    fi
+elif [ ${#frames[@]} -gt 0 ]; then
     for f in "${frames[@]}"; do
         exiftool -ISO -ExposureTime -FNumber -ExposureProgram -Model -Software \
             -FilmMode -LensModel -DateTimeOriginal "$f" >> "$OUT/exif.txt" 2>&1

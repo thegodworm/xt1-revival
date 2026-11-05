@@ -66,16 +66,40 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started · `[🖐]` needs t
 
 ### Needs the camera — next session
 
+- [x] **Experiment 7, run 2 — INVALID, retracted.** Not a negative result: the ISO 320
+      write failed with `PTP Device Busy`, so the camera was never asked the question.
+      Script fixed to gate its verdict on write success → `F006 §2`, `D023`
+- [x] **A physical shutter press DOES deliver frames to the host** inside an open
+      session — 10 frames, counter `48816` → `48825`. The 10:28 delivery worry is
+      closed → `F006 §1`, **Confirmed**
+- [ ] 🚧 **BLOCKER: all property writes refused** with `0x2019 PTP Device Busy` while
+      reads succeed. Everything below that needs a write is stuck behind this.
+      Operator action: full power cycle, LCD off playback/menu, fresh battery →
+      `F006 §3`, `D022`
 - [ ] 🖐 **Experiment 7 — does the camera's own shutter button honour a host-written
-      ISO?** *The most important experiment left.* One shutter press. Decides whether
-      this becomes a normally usable camera or a tethered studio rig → `F005`
-      *Limitations* 1–3
+      ISO?** *Still the most important experiment left*, and still unanswered. Re-run
+      once writes work; the script is now verdict-gated
+- [ ] 🖐 **5 seconds, free:** ISO shown on the camera's display. Host reads `1600`. If
+      they agree, the ESP32's OLED is redundant for ISO; if not, it is the only honest
+      feedback surface. Answers a Milestone 03 design question outright → `F006` *Next
+      action* 2
+- [ ] 3-stop `shutterspeed` test to settle whether ISO is being metered by latched
+      Auto-ISO. Host-side only, no operator → `F006 §4`
 - [ ] Enumerate `GetDevicePropDesc` on `0xD01C` to learn the noise-reduction scale
       before any recipe code is written — `D019`
-- [ ] Verify / redo the unverified post-experiment restore (`F005 §11`); the camera's
-      image settings are probably still in the experiment's state
-- [ ] Explain the unprompted ISO `6400` → `1600` transition — `F005 §9`, still **Unknown**
+- [ ] Verify / redo the unverified post-experiment restore (`F005 §11`); owed to the
+      operator, blocked by the write blockade. Current state: `PRO Neg.Hi`, `M`, `1/125`,
+      `ISO 1600`
 - [ ] Probe `0x900C`, `0x900D`, `0x901D` — three unidentified vendor opcodes
+
+### ISO is moving on its own — partially explained
+
+- [x] **Not us.** `2500` / `2000` / `1600` were never written by this project; our writes
+      were `400`, `200`, `Auto`, and a failed `320` → `F006 §4`
+- [x] **Not the dial either.** The tether register is 1/3-stop; the physical dial is
+      full-stop only, so `2500` and `2000` are not dial positions → **Confirmed**
+- [ ] Leading explanation: `Auto` latched from `F005` and is metering in `M` mode.
+      **Inferred**, decisive test named above
 
 ### Open question with the owner
 

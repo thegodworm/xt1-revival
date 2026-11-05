@@ -1,0 +1,17 @@
+*** Error ***              
+The property 'Priority Mode' / 0xd207 was not set (0x2019: PTP Device Busy)
+*** Error ***              
+*** Error ***              
+Failed to set new configuration value USB for configuration entry prioritymode.
+*** Error ***              
+The property 'Shutter Speed' / 0x500d was not set (0x2019: PTP Device Busy)
+*** Error ***              
+The property 'Shutter Speed' / 0x500d was not set (0x2019: PTP Device Busy)
+*** Error ***              
+Failed to set new configuration value 1/15 for configuration entry shutterspeed.
+Label: ISO Speed
+Current: 1600
+Label: Shutter Speed
+Current: 1/125
+Label: ISO Speed
+Current: 1600

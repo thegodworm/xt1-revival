@@ -1,0 +1,90 @@
+ISO                             : 1600
+Exposure Time                   : 1/125
+F Number                        : undef
+Exposure Program                : Manual
+Camera Model Name               : X-T1
+Software                        : Digital Camera X-T1 Ver5.52
+Film Mode                       : Pro Neg. Hi
+Lens Model                      : 
+Date/Time Original              : 2026:11:05 12:31:31
+ISO                             : 1600
+Exposure Time                   : 1/125
+F Number                        : undef
+Exposure Program                : Manual
+Camera Model Name               : X-T1
+Software                        : Digital Camera X-T1 Ver5.52
+Film Mode                       : Pro Neg. Hi
+Lens Model                      : 
+Date/Time Original              : 2026:11:05 12:30:56
+ISO                             : 1600
+Exposure Time                   : 1/125
+F Number                        : undef
+Exposure Program                : Manual
+Camera Model Name               : X-T1
+Software                        : Digital Camera X-T1 Ver5.52
+Film Mode                       : Pro Neg. Hi
+Lens Model                      : 
+Date/Time Original              : 2026:11:05 12:30:56
+ISO                             : 1600
+Exposure Time                   : 1/125
+F Number                        : undef
+Exposure Program                : Manual
+Camera Model Name               : X-T1
+Software                        : Digital Camera X-T1 Ver5.52
+Film Mode                       : Pro Neg. Hi
+Lens Model                      : 
+Date/Time Original              : 2026:11:05 12:31:05
+ISO                             : 1600
+Exposure Time                   : 1/125
+F Number                        : undef
+Exposure Program                : Manual
+Camera Model Name               : X-T1
+Software                        : Digital Camera X-T1 Ver5.52
+Film Mode                       : Pro Neg. Hi
+Lens Model                      : 
+Date/Time Original              : 2026:11:05 12:31:08
+ISO                             : 1600
+Exposure Time                   : 1/125
+F Number                        : undef
+Exposure Program                : Manual
+Camera Model Name               : X-T1
+Software                        : Digital Camera X-T1 Ver5.52
+Film Mode                       : Pro Neg. Hi
+Lens Model                      : 
+Date/Time Original              : 2026:11:05 12:31:16
+ISO                             : 1600
+Exposure Time                   : 1/125
+F Number                        : undef
+Exposure Program                : Manual
+Camera Model Name               : X-T1
+Software                        : Digital Camera X-T1 Ver5.52
+Film Mode                       : Pro Neg. Hi
+Lens Model                      : 
+Date/Time Original              : 2026:11:05 12:31:19
+ISO                             : 1600
+Exposure Time                   : 1/125
+F Number                        : undef
+Exposure Program                : Manual
+Camera Model Name               : X-T1
+Software                        : Digital Camera X-T1 Ver5.52
+Film Mode                       : Pro Neg. Hi
+Lens Model                      : 
+Date/Time Original              : 2026:11:05 12:31:25
+ISO                             : 1600
+Exposure Time                   : 1/125
+F Number                        : undef
+Exposure Program                : Manual
+Camera Model Name               : X-T1
+Software                        : Digital Camera X-T1 Ver5.52
+Film Mode                       : Pro Neg. Hi
+Lens Model                      : 
+Date/Time Original              : 2026:11:05 12:31:26
+ISO                             : 1600
+Exposure Time                   : 1/125
+F Number                        : undef
+Exposure Program                : Manual
+Camera Model Name               : X-T1
+Software                        : Digital Camera X-T1 Ver5.52
+Film Mode                       : Pro Neg. Hi
+Lens Model                      : 
+Date/Time Original              : 2026:11:05 12:31:29

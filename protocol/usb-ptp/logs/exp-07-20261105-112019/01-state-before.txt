@@ -1,0 +1,82 @@
+
+*** Error ***              
+highlighttone not found in configuration tree.
+
+*** Error ***              
+shadowtone not found in configuration tree.
+
+*** Error ***              
+color not found in configuration tree.
+
+*** Error ***              
+sharpness not found in configuration tree.
+
+*** Error ***              
+noisereduction not found in configuration tree.
+
+*** Error ***              
+dynamicrange not found in configuration tree.
+Label: ISO Speed
+Readonly: 0
+Type: RADIO
+Current: 6400
+Choice: 0 200
+Choice: 1 250
+Choice: 2 320
+Choice: 3 400
+Choice: 4 500
+Choice: 5 640
+Choice: 6 800
+Choice: 7 1000
+Choice: 8 1250
+Choice: 9 1600
+Choice: 10 2000
+Choice: 11 2500
+Choice: 12 3200
+Choice: 13 4000
+Choice: 14 5000
+Choice: 15 6400
+Choice: 16 4294967295
+END
+Label: Film Simulation
+Readonly: 0
+Type: RADIO
+Current: PRO Neg.Hi
+Choice: 0 PROVIA/Standard
+Choice: 1 Velvia/Vivid
+Choice: 2 ASTIA/Soft
+Choice: 3 PRO Neg.Hi
+Choice: 4 PRO Neg.Std
+Choice: 5 Black & White
+Choice: 6 Black & White+Ye Filter
+Choice: 7 Black & White+R Filter
+Choice: 8 Black & White+G Filter
+Choice: 9 Sepia
+Choice: 10 Classic Chrome
+END
+Label: WhiteBalance
+Readonly: 0
+Type: RADIO
+Current: Automatic
+Choice: 0 Automatic
+Choice: 1 Daylight
+Choice: 2 Tungsten
+Choice: 3 Unknown value 0008
+Choice: 4 Fluorescent Lamp 1
+Choice: 5 Fluorescent Lamp 2
+Choice: 6 Fluorescent Lamp 3
+Choice: 7 Shade
+Choice: 8 Choose Color Temperature
+Choice: 9 Preset Custom 1
+Choice: 10 Preset Custom 2
+Choice: 11 Preset Custom 3
+END
+Label: Exposure Program
+Readonly: 0
+Type: RADIO
+Current: M
+Choice: 0 M
+Choice: 1 A
+Choice: 2 S
+Choice: 3 Action
+END

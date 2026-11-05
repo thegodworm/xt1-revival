@@ -1,0 +1,43 @@
+RETRACTION — the verdict in VERDICT.txt is INVALID. Do not cite it.
+
+Written 2026-11-05 11:36 by audit of this run's own logs, per D019.
+
+VERDICT.txt says:
+
+    OUTCOME: NOT HONOURED. Frame came back at 1600, not 320.
+
+That is not supportable. The ISO write never landed. From attempt-1.txt, in order:
+
+    The property 'Priority Mode' / 0xd207 was not set (0x2019: PTP Device Busy)
+    Failed to set new configuration value USB for configuration entry prioritymode.
+    The property 'ISO Speed'    / 0x500f was not set (0x2019: PTP Device Busy)
+    Failed to set new configuration value 320 for configuration entry iso.
+
+and the in-session read-back immediately afterwards reported `Current: 2000`, i.e. not
+320. So at the moment the operator pressed the shutter, the camera had never been told
+about ISO 320 and had not been handed authority. Ten frames returning at the camera's
+own value is the *expected* result of writing nothing. It carries no information about
+whether a physical press honours a host ISO.
+
+CORRECT OUTCOME: INVALID — the write failed, so the question was never put to the camera.
+Not "NOT HONOURED". See D023.
+
+The script's own logic was at fault: it branched on "did a frame arrive" and never
+checked whether the write it was testing had succeeded. Fixed in tools/exp-07-rearm.sh
+by gating the verdict on write success.
+
+WHAT THIS RUN DID ESTABLISH, and it is not small:
+
+1. Ten frames triggered by the camera's own shutter button were delivered to the host
+   inside an open tethered session. Counter 48816 -> 48825 (9 presses, 10 files: one
+   press produced a RAF+JPEG pair). The delivery problem reported at 10:28 is solved —
+   a physical press does reach the host. Confirmed.
+2. The tether-mode ISO register enumerates in 1/3 stops (200, 250, 320 ... 6400, Auto).
+   The X-T1's physical ISO dial has full-stop detents only. The values observed on this
+   register — 2500, 2000 — therefore cannot have originated at the dial. Confirmed from
+   the enumeration in attempt-1.txt.
+3. Every frame: Exposure Program `Manual`, 1/125, Film Mode `PRO Neg. Hi`, ISO 1600,
+   empty Lens Model (operator confirmed a manual lens, so that is expected).
+
+Re-run required. Precondition: property writes must succeed. At the time of writing they
+do not — see F006 and D022.
