@@ -106,7 +106,16 @@ while read -r v; do
     i="$(idx_of "$v")"; [ -n "$i" ] && all_idx+=("$i")
 done <<< "$(awk -F, 'NR>1 && $3!="unreadable" {print $3}' "$SERIES")"
 
-if [ "${#all_idx[@]}" -lt 2 ]; then
+# D027: a run too short to have gone through all three brightness phases cannot have
+# observed a brightness swing, so it must not be allowed to say ISO failed to respond to
+# one. A short run is a SMOKE TEST of the plumbing, never a result. Without this guard a
+# 10-second check of "does the script work" would print `STORED`, i.e. exactly the kind
+# of claim-about-something-never-observed that D019, D023 and D027 all exist to stop.
+phases_seen="$(awk -F, 'NR>1 {print $2}' "$SERIES" | sort -u | wc -l)"
+
+if [ "$TOTAL" -lt 60 ] || [ "$phases_seen" -lt 3 ]; then
+    VERDICT="SMOKE TEST ONLY -- ran ${TOTAL}s covering ${phases_seen}/3 brightness phases. The plumbing works if ISO values appear above, but NO conclusion about metering is possible: there was no brightness swing to respond to. Re-run with the full 70s protocol and the operator's hand."
+elif [ "${#all_idx[@]}" -lt 2 ]; then
     VERDICT="UNREADABLE -- fewer than two ISO reads succeeded. No conclusion."
 else
     min=${all_idx[0]}; max=${all_idx[0]}

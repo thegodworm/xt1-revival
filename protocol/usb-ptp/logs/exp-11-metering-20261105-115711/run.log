@@ -1,0 +1,23 @@
+[11:57:11] Experiment 11 — ISO metering probe. 10s total, reading every 2s.
+[11:57:11] READ-ONLY: this script sends no writes, so the D022 blockade does not affect it.
+[11:57:11] 
+[11:57:11]   0-20s : leave the camera as it is
+[11:57:11]  20-45s : COVER THE LENS
+[11:57:11]  45-70s : UNCOVER and aim at the brightest thing nearby
+[11:57:11] 
+[11:57:11]   t=0s  baseline  ISO=1250
+[11:57:13]   t=2s  baseline  ISO=1250
+[11:57:16]   t=4s  baseline  ISO=1250
+[11:57:18]   t=7s  baseline  ISO=1250
+[11:57:20]   t=9s  baseline  ISO=1250
+EXPERIMENT 11 -- is the reported ISO live-metered or stored?
+
+READ-ONLY. No writes attempted, so no write could invalidate it (D023).
+
+duration / interval : 10s / 2s
+baseline ISO values : 1250 1250 1250 1250 1250
+covered  ISO values : 
+bright   ISO values : 
+
+OUTCOME: SMOKE TEST ONLY -- ran 10s covering 1/3 brightness phases. The plumbing works if ISO values appear above, but NO conclusion about metering is possible: there was no brightness swing to respond to. Re-run with the full 70s protocol and the operator's hand.
+[11:57:22] evidence: /home/thegodworm/.paperclip/instances/default/projects/bd41c0f3-418f-4f03-b39f-0f371ab8d57c/e64affa3-6bac-456f-8b09-f7f195f1304d/_default/xt1-revival/protocol/usb-ptp/logs/exp-11-metering-20261105-115711
