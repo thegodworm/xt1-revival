@@ -4,6 +4,124 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D026 — Prefer experiments that need no writes over experiments that wait for writes
+
+**Date:** 2026-11-05 · **Status:** accepted
+
+**Context.** F006 §4 nominated a 3-stop `shutterspeed` write as the decisive test of
+whether the ISO this camera reports is live-metered. That test has been blocked since
+11:28 by D022 and there is no host-side way to unblock it, so the question sat behind a
+blocker for the rest of the session while a watcher polled for a write that never came.
+
+The same metering loop can be tested by changing the **scene** instead of the **exposure
+parameter** — the operator's hand over the lens, and reads only.
+[`exp-11-metering-probe.sh`](tools/exp-11-metering-probe.sh), see
+[F007 §4](docs/findings/F007-the-320-write-did-land.md).
+
+**Decision.** When a question can be reached either by perturbing the camera or by
+observing it, prefer observing. A read-only experiment is better on three counts beyond
+mere availability: it cannot be invalidated by a failed write (D023), it cannot wedge the
+camera (D025), and it tests the camera's own behaviour rather than our ability to
+perturb it.
+
+Concretely: before parking a question behind a blocker, state what the question would
+look like asked with reads alone. Often there is a version, and it is the better
+experiment.
+
+**Reverses if:** never as a preference. It does not apply where the write *is* the thing
+under test — Experiment 7 cannot be done read-only, and should not be attempted that way.
+
+---
+
+## D025 — A tethered session must be closed cleanly, and the wedge must be reported, not retried
+
+**Date:** 2026-11-05 · **Status:** accepted
+
+**Context.** [F007 §1–3](docs/findings/F007-the-320-write-did-land.md) establishes the
+sequence: `iso=320` was written and read back successfully at 11:22:48; the tethered
+capture holding that session then died abnormally ~90 s into a 600 s window with
+`PTP I/O Error (-7)`; every property write since has been refused with
+`0x2019 PTP Device Busy` while every read has succeeded.
+
+Leading explanation, **Inferred**: an abnormally terminated tethered capture leaves the
+body's property layer wedged — serving reads, refusing writes — until it is power-cycled.
+The operator did not put the camera in this state. **Our tooling did**, by crashing
+mid-tether.
+
+**Decision.** Three consequences.
+
+*For the experiments:* no script may hold a long tethered window without a trap that
+closes the session on exit, and a script that finds writes refused must report the
+blockade and stop. Polling a wedged camera for twenty minutes produces nothing; D026 says
+find the read-only version of the question instead.
+
+*For the product (Milestone 02):* the Python bridge owns session lifetime explicitly —
+context manager, `finally`-closed, with a bounded tether window it always closes itself
+rather than letting a capture call run to its own timeout. On `0x2019` it must **surface
+the wedge** — "camera needs a power cycle" — and must **not** retry into it. A retry loop
+against a wedged body is indistinguishable, from the operator's chair, from a dead
+accessory.
+
+*For the product (Milestone 03/04):* a physical accessory whose camera can be wedged by a
+dropped USB session, recoverable only by removing the battery, is not a walkaround
+camera — which is the product shape the board chose. So **session robustness is a
+Milestone 04 acceptance requirement**, not a polish item: the bridge must either survive
+re-enumeration without wedging the body, or detect the wedge and say so plainly on the
+OLED.
+
+**Reverses if:** writes return without a power cycle — which would disprove the wedge and
+point at something transient. That is the test, and it is the operator's power cycle.
+
+---
+
+## D024 — One camera, one talker: camera access is serialised by an exclusive lock
+
+**Date:** 2026-11-05 · **Status:** accepted, binding on every script that touches the camera
+
+**Context.** On 2026-11-05 two experiment scripts were in flight against this body inside
+the same ten minutes: `exp-07-watch.sh` opened a 600 s tethered window at 11:22:48 and
+`exp-07-rearm.sh` started at 11:28:09, inside it. A PTP session is exclusive and a
+tethered capture holds it for its whole window. See
+[F007 §5](docs/findings/F007-the-320-write-did-land.md).
+
+Whether they overlapped at the USB layer is **not established** and is not the point. The
+point is that two writers make the camera's state **unattributable at exactly the moment
+a verdict depends on it**. This project has already emitted two false verdicts by
+reasoning about an upstream step that never happened (D019, D023); an unattributable
+camera is that same hazard one level down, and no amount of verdict-gating fixes it.
+
+Aggravating factor: experiment scripts **outlive the agent run that launched them**. An
+orphan from a previous run can be holding the camera during the next one, which is a
+failure mode no amount of care *within* a run can prevent.
+
+**Decision.** `tools/xt1-env.sh` gains two things, and every script goes through them:
+
+1. **`xt1-gphoto2` takes an exclusive `flock`** for the duration of each invocation. The
+   wait is **bounded** (`XT1_LOCK_WAIT`, default 900 s) and a caller that cannot get the
+   camera **fails with exit 75** and says so. It must never queue silently behind an
+   orphan and then report whatever it eventually sees as a result.
+   The lock path is fixed at `/tmp/xt1-revival-camera.lock` and deliberately **not**
+   derived from `$TMPDIR`: agent runs get a per-run scratch `TMPDIR`, so a `$TMPDIR`-based
+   lock would give every run its own lock and serialise nothing.
+2. **`xt1-reap-orphans`** kills stray `gphoto2` processes left by dead runs. Called
+   **explicitly** at script startup, never implicitly — killing a process another script
+   is deliberately running would be this same bug wearing a different hat.
+
+Both use `pgrep -x` / `pkill -x` on the exact process name. `-f` is forbidden here: it
+matches any shell whose command line merely mentions the pattern, including the script
+doing the killing. That has now cost two self-inflicted kills — `pkill -f gvfsd-gphoto2`
+during Experiment 2 (D012), and `pkill -f exp-10-unblock-watch.sh` while implementing
+this decision.
+
+**Carries into the product:** Milestone 02's bridge is the single owner of the camera
+handle, and the ESP32 talks to the bridge rather than to the camera. The directive's §3.3
+already implies this; D024 makes it a correctness requirement rather than a layering
+preference.
+
+**Reverses if:** never. The lock costs nothing when uncontended.
+
+---
+
 ## D023 — A verdict is gated on the write under test having landed. INVALID is not NEGATIVE.
 
 **Date:** 2026-11-05 · **Status:** accepted, binding on every experiment script

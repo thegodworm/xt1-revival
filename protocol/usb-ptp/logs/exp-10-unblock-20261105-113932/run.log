@@ -1,2 +1,21 @@
 [11:39:32] waiting for property writes to succeed. deadline 1200s
 [11:39:32] blockade as of start: see F006 §3 / D022
+[11:44:34] WRITES ARE WORKING AGAIN after 302s
+[11:44:34] Auto-ISO test: ISO before, then shutter 3 stops slower, then ISO again
+[11:44:34]   before: ISO=6400  shutterspeed=1/125
+[11:44:35]   after : ISO=6400  shutterspeed=1/15
+[11:44:35]   verdict: ISO HELD at 6400 across a 3-stop shutter change. So ISO is a stored value, NOT a live metered one -- latched Auto-ISO is DISPROVED as the explanation, and what is moving ISO remains Unknown.
+[11:44:36]   restored shutterspeed to 1/125 (verified by read-back)
+EXPERIMENT 10 -- write blockade watch, then the Auto-ISO metering test
+
+blockade cleared after : 304s
+ISO before             : 6400
+shutterspeed before    : 1/125
+shutterspeed requested : 1/15
+shutterspeed observed  : 1/15
+ISO after              : 6400
+shutterspeed restore   : verified: 1/125
+
+OUTCOME: ISO HELD at 6400 across a 3-stop shutter change. So ISO is a stored value, NOT a live metered one -- latched Auto-ISO is DISPROVED as the explanation, and what is moving ISO remains Unknown.
+[11:44:36] handing off to Experiment 7 (needs the operator's finger)
+[11:44:36] evidence: /home/thegodworm/.paperclip/instances/default/projects/bd41c0f3-418f-4f03-b39f-0f371ab8d57c/e64affa3-6bac-456f-8b09-f7f195f1304d/_default/xt1-revival/protocol/usb-ptp/logs/exp-10-unblock-20261105-113932

@@ -1,0 +1,7 @@
+Label: Priority Mode
+Readonly: 0
+Type: RADIO
+Current: USB
+Choice: 0 Camera
+Choice: 1 USB
+END

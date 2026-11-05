@@ -1,5 +1,14 @@
 # F006 — Physical-press delivery works; property writes are blocked; Experiment 7's verdict is retracted
 
+> **PARTIALLY SUPERSEDED by [F007](F007-the-320-write-did-land.md), 2026-11-05.**
+> This finding was written from the logs of the **second** Experiment 7 attempt (11:28)
+> and treated the first attempt (11:22) as having produced nothing. It had in fact
+> written **ISO 320 successfully at 11:22:48**, verified by in-session read-back.
+> Specifically wrong below: **§4's claim that today's `320` write failed**, and the answer
+> "no, that wasn't me" given to the operator — the `6400 → 320` change *was* us. §2's
+> retraction of the `NOT HONOURED` verdict **stands**: that verdict rested on the 11:28
+> attempt, whose write genuinely did fail. §1 and §3 stand.
+
 - **Date:** 2026-11-05
 - **Milestone:** 01 (closing the one open question) / gates Milestone 03
 - **Status:** **RUN**, partially invalid. One result Confirmed, one blocker Observed,
@@ -94,6 +103,12 @@ which is consistent with low battery or a marginal cable.
 ### 4. ISO is moving, and not because of us — Observed
 
 Operator question: *"iso changed was that you?"* **No.**
+
+> **CORRECTED by [F007 §1](F007-the-320-write-did-land.md).** Partly yes. A host write of
+> `iso=320` **succeeded at 11:22:48**, so the `6400 → 320` transition was us. The
+> `2500 / 2000 / 1600` values below were never written by this project — that part of the
+> answer stands. The table's `320 (today, **failed**)` is wrong: it failed at 11:28 and
+> succeeded at 11:22:48.
 
 | Time | ISO reported | Source |
 |---|---|---|

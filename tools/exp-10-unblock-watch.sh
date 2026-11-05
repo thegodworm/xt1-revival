@@ -27,32 +27,72 @@ log() { printf '[%s] %s\n' "$(date +%T)" "$*" | tee -a "$OUT/run.log"; }
 cfg() { xt1-gphoto2 "$@" 2>&1; }
 cur() { grep -E '^Current:' | tail -1 | sed 's/^Current: *//'; }
 
+xt1-reap-orphans   # D024: a previous run's script may still hold the camera
+
 log "waiting for property writes to succeed. deadline ${DEADLINE}s"
 log "blockade as of start: see F006 §3 / D022"
 
+# Every poll records the ISO the camera reports, and the USB device number. That time
+# series is the cheap discriminator F007 §4 needs:
+#
+#   - if ISO snaps back to 6400 (the physical dial's position, and what the tether read
+#     at 11:22:48 before the crash) the moment the body is power-cycled, then 2500 /
+#     2000 / 1600 were an artefact of the wedged session and the "Auto-ISO is latched
+#     and live" story is dead.
+#   - if it comes back at some other 1/3-stop value and then moves, something really is
+#     metering.
+#
+# A changing device number is a power cycle or a re-enumeration, so the series is
+# self-annotating. Reads are the only thing this loop does besides the one write probe,
+# and reads have never been refused.
+SERIES="$OUT/iso-series.csv"
+printf 'time,usb_device,iso,write_probe\n' > "$SERIES"
+
 started=$SECONDS
 unblocked=no
+prev_dev=""
 while [ $((SECONDS - started)) -lt "$DEADLINE" ]; do
-    if ! lsusb | grep -q "$XT1_USB_VID:$XT1_USB_PID"; then
+    usbline="$(lsusb | grep "$XT1_USB_VID:$XT1_USB_PID")"
+    if [ -z "$usbline" ]; then
+        printf '%s,,absent,\n' "$(date +%T)" >> "$SERIES"
+        [ -n "$prev_dev" ] && { log "camera left the bus (was device $prev_dev)"; prev_dev=""; }
         sleep 10; continue
     fi
+    dev="$(sed -n 's/^Bus [0-9]* Device \([0-9]*\).*/\1/p' <<<"$usbline")"
+    if [ "$dev" != "$prev_dev" ]; then
+        log "camera on the bus as device $dev${prev_dev:+ (was $prev_dev -- re-enumerated)}"
+        prev_dev="$dev"
+    fi
+
+    iso_now="$(cfg --get-config iso | cur)"
+
     # The cheapest real write there is: hand authority over. If this lands, the
     # property layer is accepting writes again.
     probe="$(cfg --set-config prioritymode=USB --get-config prioritymode)"
     if ! grep -qiE 'Failed to set new configuration value .* prioritymode|Device Busy' \
             <<<"$probe"; then
         unblocked=yes
+        printf '%s,%s,%s,OK\n' "$(date +%T)" "$dev" "${iso_now:-unreadable}" >> "$SERIES"
         printf '%s\n' "$probe" > "$OUT/00-unblocked.txt"
-        log "WRITES ARE WORKING AGAIN after $((SECONDS - started))s"
+        log "WRITES ARE WORKING AGAIN after $((SECONDS - started))s (ISO reads ${iso_now:-unreadable})"
         break
     fi
+    printf '%s,%s,%s,BUSY\n' "$(date +%T)" "$dev" "${iso_now:-unreadable}" >> "$SERIES"
+    log "  device $dev  ISO=${iso_now:-unreadable}  write=BUSY"
     sleep 15
 done
 
 if [ "$unblocked" != yes ]; then
     log "still blocked at the deadline. no test run, no verdict. D022 stands."
-    printf 'OUTCOME: STILL BLOCKED after %ss. Writes refused throughout.\n' "$DEADLINE" \
-        > "$OUT/VERDICT.txt"
+    {
+        printf 'OUTCOME: STILL BLOCKED after %ss. Writes refused throughout.\n\n' "$DEADLINE"
+        printf 'The ISO read series is still evidence even with no write (F007 §4):\n'
+        printf 'distinct ISO values observed while blocked: %s\n' \
+            "$(awk -F, 'NR>1 && $3!="absent" {print $3}' "$SERIES" | sort -u | paste -sd' ')"
+        printf 'distinct USB device numbers (power cycles / re-enumerations): %s\n' \
+            "$(awk -F, 'NR>1 && $2!="" {print $2}' "$SERIES" | sort -u | paste -sd' ')"
+    } > "$OUT/VERDICT.txt"
+    cat "$OUT/VERDICT.txt" | tee -a "$OUT/run.log"
     log "evidence: $OUT"
     exit 0
 fi

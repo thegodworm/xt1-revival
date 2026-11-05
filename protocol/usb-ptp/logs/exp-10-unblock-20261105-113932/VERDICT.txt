@@ -1,0 +1,11 @@
+EXPERIMENT 10 -- write blockade watch, then the Auto-ISO metering test
+
+blockade cleared after : 304s
+ISO before             : 6400
+shutterspeed before    : 1/125
+shutterspeed requested : 1/15
+shutterspeed observed  : 1/15
+ISO after              : 6400
+shutterspeed restore   : verified: 1/125
+
+OUTCOME: ISO HELD at 6400 across a 3-stop shutter change. So ISO is a stored value, NOT a live metered one -- latched Auto-ISO is DISPROVED as the explanation, and what is moving ISO remains Unknown.

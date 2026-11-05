@@ -64,9 +64,63 @@ xt1-release-camera() {
     return 0
 }
 
-# Wrapper that always releases the camera first. Prefer this over bare gphoto2.
-xt1-gphoto2() { xt1-release-camera; "$XT1_GPHOTO2" "$@"; }
-export -f xt1-release-camera xt1-gphoto2 2>/dev/null || true
+# One camera, one talker. See DECISIONS.md D024.
+#
+# A PTP session is exclusive and a tethered capture holds it for its whole window. On
+# 2026-11-05 two experiment scripts were in flight against this body inside the same
+# ten minutes (exp-07-watch's 600 s window opened 11:22:48; exp-07-rearm started
+# 11:28:09), which makes the camera's state unattributable at exactly the moment a
+# verdict depends on it. Worse, experiment scripts outlive the agent run that launched
+# them, so an orphan from a previous run can be holding the camera right now.
+#
+# So every invocation takes an exclusive lock, and the wait is bounded: a caller that
+# cannot get the camera must say so and fail, never queue silently behind an orphan and
+# then report whatever it eventually sees as a result.
+#
+# The path is deliberately fixed and NOT derived from $TMPDIR: agent runs get a
+# per-run scratch TMPDIR, so a $TMPDIR-based lock would give every run its own lock
+# and serialise nothing — which is the precise failure it exists to prevent.
+export XT1_LOCK="${XT1_LOCK:-/tmp/xt1-revival-camera.lock}"
+
+# Stray gphoto2 processes from an earlier, dead run. Called explicitly by experiment
+# scripts at startup — never implicitly, because killing a process another script is
+# deliberately running would be the same bug wearing a different hat.
+#
+# `-x` matches the process NAME exactly and is load-bearing for the same reason it is
+# on xt1-release-camera: `pgrep -f <path-to-gphoto2>` also matches any shell whose
+# command line merely mentions that path — including the script doing the reaping, and
+# including the agent's own shell. Demonstrated the hard way twice now: once on
+# `pkill -f gvfsd-gphoto2` during Experiment 2, and again on
+# `pkill -f exp-10-unblock-watch.sh`, which killed the shell that issued it.
+#
+# Never touches the caller's own process tree.
+xt1-reap-orphans() {
+    local found=0 pid
+    for pid in $(pgrep -x gphoto2 2>/dev/null); do
+        [ "$pid" = "$$" ] && continue
+        # Skip anything descended from this shell: that is our own child, not an orphan.
+        if [ "$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ')" = "$$" ]; then continue; fi
+        echo "xt1-env: reaping orphaned gphoto2 pid $pid (held the camera across runs)" >&2
+        kill "$pid" 2>/dev/null && found=$((found + 1))
+    done
+    [ "$found" -gt 0 ] && sleep 2
+    return 0
+}
+
+# Wrapper that takes the lock, releases the camera from gvfs, then talks to it.
+# Prefer this over bare gphoto2.
+xt1-gphoto2() {
+    (
+        if ! flock -w "${XT1_LOCK_WAIT:-900}" 9; then
+            echo "xt1-env: camera lock busy after ${XT1_LOCK_WAIT:-900}s -- another" >&2
+            echo "  process holds the X-T1. Not running. (D024)" >&2
+            exit 75
+        fi
+        xt1-release-camera
+        "$XT1_GPHOTO2" "$@"
+    ) 9>"$XT1_LOCK"
+}
+export -f xt1-release-camera xt1-reap-orphans xt1-gphoto2 2>/dev/null || true
 
 # Known USB identity of the X-T1, from libgphoto2's device table.
 # camlibs/ptp2/library.c:2633 -> {"Fuji:Fujifilm X-T1", 0x04cb, 0x02bf, PTP_CAP|PTP_CAP_PREVIEW}

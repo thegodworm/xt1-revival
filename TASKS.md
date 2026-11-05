@@ -72,19 +72,36 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started · `[🖐]` needs t
 - [x] **A physical shutter press DOES deliver frames to the host** inside an open
       session — 10 frames, counter `48816` → `48825`. The 10:28 delivery worry is
       closed → `F006 §1`, **Confirmed**
+- [x] **An ISO write DID land today, at 11:22:48** — `iso=320` written and read back as
+      `320`, from `6400`, before the blockade. The capability is intact on today's
+      battery and cable. Also: the write was accepted **even though the `prioritymode`
+      handover failed**, so the handover is not a precondition → `F007 §1`, **Confirmed**
 - [ ] 🚧 **BLOCKER: all property writes refused** with `0x2019 PTP Device Busy` while
       reads succeed. Everything below that needs a write is stuck behind this.
-      Operator action: full power cycle, LCD off playback/menu, fresh battery →
-      `F006 §3`, `D022`
+      **Now explained (Inferred):** the tether session holding the successful 11:22:48
+      write died abnormally ~90 s into its window, and the property layer has been
+      wedged since — serving reads, refusing writes. Our tooling caused it, not the
+      operator. Operator action: **full power cycle** — which is now the *test* of the
+      wedge hypothesis, not a guess → `F007 §2–3`, `D025`, `D022`
+- [x] **Serialise camera access.** `xt1-gphoto2` now takes an exclusive bounded `flock`
+      and `xt1-reap-orphans` clears scripts orphaned by dead agent runs. Two experiment
+      scripts were in flight against one body inside the same ten minutes on
+      2026-11-05 → `F007 §5`, `D024`
 - [ ] 🖐 **Experiment 7 — does the camera's own shutter button honour a host-written
       ISO?** *Still the most important experiment left*, and still unanswered. Re-run
       once writes work; the script is now verdict-gated
-- [ ] 🖐 **5 seconds, free:** ISO shown on the camera's display. Host reads `1600`. If
+- [ ] 🖐 **5 seconds, free:** ISO shown on the camera's display. Host reads `1250`
+      (as of 11:51; it moves — see Experiment 11). If
       they agree, the ESP32's OLED is redundant for ISO; if not, it is the only honest
       feedback surface. Answers a Milestone 03 design question outright → `F006` *Next
       action* 2
-- [ ] 3-stop `shutterspeed` test to settle whether ISO is being metered by latched
-      Auto-ISO. Host-side only, no operator → `F006 §4`
+- [ ] 🖐 **Experiment 11 — is the reported ISO live-metered or stored?** 70 seconds,
+      operator covers the lens then aims at something bright. **Read-only, so the write
+      blockade does not block it** — this replaces the 3-stop write test as the way in.
+      A `LIVE` verdict means Auto-ISO is working on this body today and objective #1 has
+      a partial zero-hardware answer → `tools/exp-11-metering-probe.sh`, `F007 §4`, `D026`
+- [ ] ~~3-stop `shutterspeed` test to settle whether ISO is being metered~~ — superseded
+      by Experiment 11, which asks the same question with no writes → `D026`
 - [ ] Enumerate `GetDevicePropDesc` on `0xD01C` to learn the noise-reduction scale
       before any recipe code is written — `D019`
 - [ ] Verify / redo the unverified post-experiment restore (`F005 §11`); owed to the
@@ -94,8 +111,14 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started · `[🖐]` needs t
 
 ### ISO is moving on its own — partially explained
 
-- [x] **Not us.** `2500` / `2000` / `1600` were never written by this project; our writes
-      were `400`, `200`, `Auto`, and a failed `320` → `F006 §4`
+- [x] **Mostly not us — corrected.** `2500` / `2000` / `1600` / `1250` were never written
+      by this project. But the `6400 → 320` step **was** us: the 11:22:48 write landed.
+      Our writes: `400`, `200`, `Auto`, and `320` (succeeded 11:22:48, failed 11:28) →
+      `F007 §1`, correcting `F006 §4`
+- [x] **It moves under read-only polling.** `1600 → 1250` between two reads 16 s apart
+      with nothing writing, then steady while the scene was steady. Whole-day series
+      `6400 → 2500 → 2000 → 1600 → 1250`, monotonically down through a brightening
+      morning in 1/3-stop steps → `F007 §4`, **Observed**
 - [x] **Not the dial either.** The tether register is 1/3-stop; the physical dial is
       full-stop only, so `2500` and `2000` are not dial positions → **Confirmed**
 - [ ] Leading explanation: `Auto` latched from `F005` and is metering in `M` mode.
