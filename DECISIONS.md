@@ -4,6 +4,59 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D036 — The `ff80` guard read tee's exit status, not the tool's
+
+**Date:** 2026-11-06 · **Status:** accepted (bug fix)
+
+The guard logged `=== exit 0 ===` for every one of the eight `info` attempts at
+20:11–20:15, each of which actually failed with `LIBUSB_ERROR_ACCESS [-3]`. Cause:
+
+```sh
+… "$PYTHON" "$FFFW/ff80" "$@" 2>&1 | tee -a "$LOG"
+rc=${PIPESTATUS[1]}     # tee, which always succeeds
+```
+
+Index 0 is the tool; index 1 is `tee`. So the audit log recorded success for every
+invocation regardless of outcome — in a log whose entire purpose is to be the record of
+what the tool did to the camera.
+
+This is the same family as D019/D023/D027 (claiming something the measurement could not
+see), reached by a different route: not a mis-read observation but a **mis-wired** one.
+The guards built for those three would not have caught it, because none of them inspects
+the guard's own plumbing.
+
+It did not corrupt a finding. Experiment 14 gates on the *text* of the probe
+(`grep LIBUSB_ERROR_ACCESS`) and on dump content, never on the exit code, so its
+"no access yet" verdicts were correct and arrived by a path the bug did not touch. Fixed
+to `PIPESTATUS[0]`; all refusal exits (2/3/4) re-verified afterwards.
+
+**Reverses if:** never.
+
+---
+
+## D035 — Anything that must outlive a run goes under the real user's home, not `$HOME`
+
+**Date:** 2026-11-06 · **Status:** accepted
+
+The agent's `$HOME` is a **per-run temp directory** —
+`/tmp/paperclip-ai-…-<random>` — destroyed when the run ends. The `fffw` clone and its
+venv were created at `$HOME/.local/xt1-tools/`, so both vanished with the run that made
+them, and the next run's guard died with `fffw not found`.
+
+It looked like durable setup because D001's gphoto2 staging uses the same-shaped path and
+*did* survive — that one resolved to the real `/home/thegodworm/.local/xt1-tools`.
+
+Both now live at an absolute `/home/thegodworm/.local/xt1-tools`, overridable with
+`XT1_TOOLS_DIR`. Re-clone verified to land on **`ccee949`** — byte-for-byte the commit the
+guard's allowlist and the read-only/write analysis of `cfgdata dump`, `bootrom` and
+`syslog` were written against, so none of that review has to be redone.
+
+Still no `sudo`, still nothing in the system Python (D001's constraint holds).
+
+**Reverses if:** the runtime ever guarantees a stable agent `$HOME`.
+
+---
+
 ## D034 — Every command handed to the operator is absolute-path and copy-pasteable
 
 **Date:** 2026-11-05 · **Status:** accepted (recording rule)

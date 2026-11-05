@@ -1,0 +1,5 @@
+[00:24:39] Experiment 14 — armed. Watching 2400s for jig mode + USB access.
+[00:24:39] Will run, in order: info, ping, cfgdata dump. Nothing else.
+[00:24:39] Operator still needs to: install the udev rule, then power-cycle into jig mode
+[00:24:39]   (power off, USB connected, power on holding Shutter + Up).
+[00:24:39] jig mode not on the bus — waiting

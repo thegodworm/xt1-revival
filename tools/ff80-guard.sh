@@ -24,8 +24,13 @@ set -uo pipefail
 VID=04cb
 PID=ff80
 
-FFFW="${FFFW_DIR:-$HOME/.local/xt1-tools/fffw}"
-PYTHON="${XT1_PYTHON:-$HOME/.local/xt1-tools/venv/bin/python}"
+# Absolute, NOT $HOME-relative. The agent's $HOME is a per-run temp directory that is
+# destroyed between runs, so the first fffw clone (and its venv) vanished with the run
+# that made it and the guard then reported "fffw not found". Anything that must survive
+# a run boundary lives under the real user's home. (D035)
+XT1_TOOLS="${XT1_TOOLS_DIR:-/home/thegodworm/.local/xt1-tools}"
+FFFW="${FFFW_DIR:-$XT1_TOOLS/fffw}"
+PYTHON="${XT1_PYTHON:-$XT1_TOOLS/venv-fffw/bin/python}"
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LOG_DIR="$REPO/protocol/jig/logs"
@@ -154,7 +159,10 @@ LOG="$LOG_DIR/$stamp-$slug.log"
 # fffw's ff80 is run as a package directory, and its modules import each other by
 # bare name, so the package dir must be on sys.path.
 PYTHONPATH="$FFFW/ff80:${PYTHONPATH:-}" "$PYTHON" "$FFFW/ff80" "$@" 2>&1 | tee -a "$LOG"
-rc=${PIPESTATUS[1]}
+# Index 0 is the tool; index 1 is tee, which succeeds whatever the tool did. Reading
+# [1] made every invocation log "exit 0" — including the LIBUSB_ERROR_ACCESS failures
+# at 20:11–20:15, which is a failed command recorded as a success in the audit log.
+rc=${PIPESTATUS[0]}
 
 echo "=== exit $rc ===" | tee -a "$LOG"
 echo "log: $LOG"

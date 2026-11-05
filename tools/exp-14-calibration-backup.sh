@@ -42,7 +42,10 @@ say() { echo "[$(ts)] $*" | tee -a "$LOG"; }
 
 say "Experiment 14 — armed. Watching ${DURATION}s for jig mode + USB access."
 say "Will run, in order: info, ping, cfgdata dump. Nothing else."
-say "Operator still needs to: install the udev rule, then power-cycle into jig mode"
+# The udev rule is installed and verified (D032 step 2, confirmed 2026-11-05 20:18).
+# All that remains is an enumeration that happens AFTER it — the rule binds at plug/
+# power-on time, so a session already on the bus cannot inherit it.
+say "Udev rule: installed. Operator needs only to power-cycle into jig mode"
 say "  (power off, USB connected, power on holding Shutter + Up)."
 
 start=$(date +%s)
