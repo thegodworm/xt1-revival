@@ -1,0 +1,3 @@
+New file is in location /store_10000001/DSCF0001.jpg on the camera
+Saving file as /home/thegodworm/.paperclip/instances/default/projects/bd41c0f3-418f-4f03-b39f-0f371ab8d57c/e64affa3-6bac-456f-8b09-f7f195f1304d/_default/xt1-revival/protocol/usb-ptp/logs/exp-03-20261104-221826/frame-recipe2.jpg
+Deleting file /store_10000001/DSCF0001.jpg on the camera

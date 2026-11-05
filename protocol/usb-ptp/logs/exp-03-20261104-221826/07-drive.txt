@@ -1,0 +1,24 @@
+-- try capturemode=Single Shot
+*** Error ***              
+*** Error ***              
+Current: Self-timer
+-- try capturemode=Continuous Low Speed
+*** Error ***              
+*** Error ***              
+Current: Self-timer
+-- try capturemode=Burst
+*** Error ***              
+*** Error ***              
+Current: Self-timer
+-- try capturemode=1
+*** Error ***              
+*** Error ***              
+Current: Self-timer
+-- try capturemode=2
+*** Error ***              
+*** Error ***              
+Current: Self-timer
+-- try capturemode=3
+*** Error ***              
+*** Error ***              
+Current: Self-timer

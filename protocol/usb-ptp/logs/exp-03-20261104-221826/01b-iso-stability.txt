@@ -1,0 +1,9 @@
+--- read 1 ---
+Readonly: 0
+Current: 1600
+--- read 2 ---
+Readonly: 0
+Current: 1600
+--- read 3 ---
+Readonly: 0
+Current: 1600

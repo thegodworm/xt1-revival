@@ -1,0 +1,130 @@
+ExifTool Version Number         : 12.76
+File Name                       : frame-iso400.jpg
+Directory                       : /home/thegodworm/.paperclip/instances/default/projects/bd41c0f3-418f-4f03-b39f-0f371ab8d57c/e64affa3-6bac-456f-8b09-f7f195f1304d/_default/xt1-revival/protocol/usb-ptp/logs/exp-03-20261104-221826
+File Size                       : 568 kB
+File Modification Date/Time     : 2026:11:04 22:19:22+01:00
+File Access Date/Time           : 2026:11:04 22:19:22+01:00
+File Inode Change Date/Time     : 2026:11:04 22:19:22+01:00
+File Permissions                : -rw-rw-r--
+File Type                       : JPEG
+File Type Extension             : jpg
+MIME Type                       : image/jpeg
+Exif Byte Order                 : Little-endian (Intel, II)
+Make                            : FUJIFILM
+Camera Model Name               : X-T1
+Orientation                     : Horizontal (normal)
+X Resolution                    : 72
+Y Resolution                    : 72
+Resolution Unit                 : inches
+Software                        : Digital Camera X-T1 Ver5.52
+Modify Date                     : 2026:11:04 23:20:10
+White Point                     : 0.313 0.329
+Primary Chromaticities          : 0.64 0.33 0.21 0.71 0.15 0.06
+Y Cb Cr Coefficients            : 0.299 0.587 0.114
+Y Cb Cr Positioning             : Co-sited
+Copyright                       : 
+Exposure Time                   : 1/80
+F Number                        : undef
+Exposure Program                : Manual
+ISO                             : 400
+Sensitivity Type                : Standard Output Sensitivity
+Exif Version                    : 0230
+Date/Time Original              : 2026:11:04 23:20:10
+Create Date                     : 2026:11:04 23:20:10
+Components Configuration        : Y, Cb, Cr, -
+Compressed Bits Per Pixel       : 3.2
+Shutter Speed Value             : 1/80
+Aperture Value                  : 1.0
+Brightness Value                : -9.64
+Exposure Compensation           : 0
+Max Aperture Value              : 1.0
+Metering Mode                   : Spot
+Light Source                    : Unknown
+Flash                           : No Flash
+Focal Length                    : 35.0 mm
+Version                         : 0130
+Internal Serial Number          : FFDT22803692     Y31004 2015:11:19 53B03021E39A
+Quality                         : FINE
+White Balance                   : Auto
+Saturation                      : 0 (normal)
+White Balance Fine Tune         : Red +0, Blue +0
+Noise Reduction                 : 0 (normal)
+Fuji Flash Mode                 : Manual
+Flash Exposure Comp             : 0
+Focus Mode                      : Manual
+AF Mode                         : No
+Focus Pixel                     : 2448 1632
+Slow Sync                       : Off
+Picture Mode                    : Manual
+Exposure Count                  : 1
+Shadow Tone                     : 0 (normal)
+Highlight Tone                  : 0 (normal)
+Lens Modulation Optimizer       : Off
+Shutter Type                    : Mechanical
+Auto Bracketing                 : Off
+Sequence Number                 : 0
+Blur Warning                    : Blur Warning
+Focus Warning                   : Good
+Exposure Warning                : Good
+Dynamic Range                   : Standard
+Film Mode                       : Pro Neg. Hi
+Dynamic Range Setting           : Auto
+Min Focal Length                : 35
+Max Focal Length                : 35
+Max Aperture At Min Focal       : undef
+Max Aperture At Max Focal       : undef
+Auto Dynamic Range              : 100%
+Image Stabilization             : None; Off; 0
+Rating                          : 0
+Image Generation                : Original Image
+Image Count                     : 436
+Faces Detected                  : 0
+Num Face Elements               : 0
+User Comment                    : 
+Flashpix Version                : 0100
+Color Space                     : Uncalibrated
+Exif Image Width                : 4896
+Exif Image Height               : 3264
+Interoperability Index          : R03 - DCF option file (Adobe RGB)
+Interoperability Version        : 0100
+Focal Plane X Resolution        : 2092
+Focal Plane Y Resolution        : 2092
+Focal Plane Resolution Unit     : cm
+Sensing Method                  : One-chip color area
+File Source                     : Digital Camera
+Scene Type                      : Directly photographed
+Custom Rendered                 : Normal
+Exposure Mode                   : Manual
+Focal Length In 35mm Format     : 53 mm
+Scene Capture Type              : Standard
+Sharpness                       : Normal
+Subject Distance Range          : Unknown
+Lens Info                       : 35mm f/?
+Lens Make                       : 
+Lens Model                      : 
+Lens Serial Number              : 
+Gamma                           : 2.2
+PrintIM Version                 : 0250
+Compression                     : JPEG (old-style)
+Thumbnail Offset                : 3120
+Thumbnail Length                : 970
+Preview Image Width             : 320
+Preview Image Height            : 240
+Preview Image                   : (Binary data 2114 bytes, use -b option to extract)
+Image Width                     : 4896
+Image Height                    : 3264
+Encoding Process                : Baseline DCT, Huffman coding
+Bits Per Sample                 : 8
+Color Components                : 3
+Y Cb Cr Sub Sampling            : YCbCr4:2:2 (2 1)
+Aperture                        : undef
+Image Size                      : 4896x3264
+Megapixels                      : 16.0
+Preview Image Size              : 320x240
+Scale Factor To 35 mm Equivalent: 1.5
+Shutter Speed                   : 1/80
+Thumbnail Image                 : (Binary data 970 bytes, use -b option to extract)
+Circle Of Confusion             : 0.020 mm
+Field Of View                   : 37.5 deg
+Focal Length                    : 35.0 mm (35 mm equivalent: 53.0 mm)
+Hyperfocal Distance             : Inf m

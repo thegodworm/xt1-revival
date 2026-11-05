@@ -1,0 +1,275 @@
+Camera summary:
+Manufacturer: FUJIFILM
+Model: X-T1
+  Version: 5.52
+  Serial Number: 59333130303415111953B03021E39A
+Vendor Extension ID: 0xe (1.0)
+Vendor Extension Description: fujifilm.co.jp: 1.0; 
+
+Capture Formats: Defined Type JPEG Unknown(b103)
+Display Formats: Defined Type, JPEG, Unknown(b103)
+
+Device Capabilities:
+	File Download, File Deletion, No File Upload
+	Generic Image Capture, Open Capture, No vendor specific capture
+
+Storage Devices Summary:
+store_10000001:
+	StorageDescription: Still
+	VolumeLabel: 159333130303415111953B03021E39A
+	Storage Type: Builtin RAM
+	Filesystemtype: Generic Hierarchical
+	Access Capability: Read Only with Object deletion
+	Maximum Capability: 18446744073709551615 (17592186044415 MB)
+	Free Space (Bytes): 18446744073709551615 (17592186044415 MB)
+	Free Space (Images): -1
+store_10000002:
+	StorageDescription: Live
+	VolumeLabel: 259333130303415111953B03021E39A
+	Storage Type: Builtin RAM
+	Filesystemtype: Generic Hierarchical
+	Access Capability: Read Only with Object deletion
+	Maximum Capability: 18446744073709551615 (17592186044415 MB)
+	Free Space (Bytes): 18446744073709551615 (17592186044415 MB)
+	Free Space (Images): -1
+
+Device Property Summary:
+Battery Level(0x5001): error 200a on query.
+Image Size(0x5003):(readwrite) (type=0xffff) Enumeration [
+	'2496x1664',
+	'2496x1408',
+	'1664x1664',
+	'3456x2304',
+	'3456x1944',
+	'2304x2304',
+	'4896x3264',
+	'4896x2760',
+	'3264x3264'
+	] value: '4896x3264'
+White Balance(0x5005):(readwrite) (type=0x4) Enumeration [2,4,6,8,32769,32770,32771,32774,32775,32776,32777,32778] value: Automatic (2)
+Focus Mode(0x500a):(readwrite) (type=0x4) Enumeration [1,32769,32770] value: Manual Focus (1)
+Exposure Metering Mode(0x500b):(readwrite) (type=0x4) Enumeration [1,3,4] value: Center-spot (4)
+Flash Mode(0x500c): error 200a on query.
+Exposure Program Mode(0x500e):(readwrite) (type=0x4) Enumeration [1,3,4,6] value: M (1)
+Exposure Index (film speed ISO)(0x500f):(readwrite) (type=0x6) Enumeration [200,250,320,400,500,640,800,1000,1250,1600,2000,2500,3200,4000,5000,6400,4294967295] value: ISO 6400 (6400)
+Date & Time(0x5011):(readwrite) (type=0xffff) '20261104T231800'
+Pre-Capture Delay(0x5012):(readwrite) (type=0x4) Enumeration [10000,2000,0] value: 0.0s (0)
+Sharpness(0x5015):(readwrite) (type=0x3) Range [-20 - 20, step 10] value: 0
+Burst Number(0x5018): error 200a on query.
+Burst Interval(0x5019): error 200a on query.
+Focus Metering Mode(0x501c):(readwrite) (type=0x4) Enumeration [32769,32770,32771] value: 32769
+Film Simulation(0xd001):(readwrite) (type=0x4) Enumeration [1,2,3,4,5,6,7,8,9,10,11] value: 4
+FilmSimulationTune(0xd002): error 200a on query.
+Property 0xd003: error 200a on query.
+Property 0xd004: error 200a on query.
+Property 0xd005: error 200a on query.
+DRangeMode(0xd007):(readwrite) (type=0x4) Enumeration [65535,100,200,400] value: 65535
+ColorMode(0xd008):(readwrite) (type=0x3) Range [-20 - 20, step 10] value: 0
+Property 0xd009: error 200a on query.
+ColorSpace(0xd00a):(readwrite) (type=0x4) Enumeration [1,2] value: 2
+WhitebalanceTune1(0xd00b):(readwrite) (type=0x3) Range [-9 - 9, step 1] value: 0
+WhitebalanceTune2(0xd00c):(readwrite) (type=0x3) Range [-9 - 9, step 1] value: 0
+Property 0xd00d: error 200a on query.
+Property 0xd00e: error 200a on query.
+Property 0xd00f: error 200a on query.
+Property 0xd010: error 200a on query.
+Property 0xd011: error 200a on query.
+Property 0xd012: error 200a on query.
+Property 0xd013: error 200a on query.
+Property 0xd014: error 200a on query.
+Property 0xd015: error 200a on query.
+Property 0xd016: error 200a on query.
+Color Temperature(0xd017):(readwrite) (type=0x4) Enumeration [2500,2550,2650,2700,2800,2850,2950,3000,3100,3200,3300,3400,3600,3700,3800,4000,4200,4300,4500,4800,5000,5300,5600,5900,6300,6700,7100,7700,8300,9100,10000] value: 10000
+Quality(0xd018):(readwrite) (type=0x4) Enumeration [1,2,3,4,5] value: 2
+RecMode(0xd019): error 200a on query.
+LiveViewBrightness(0xd01a): error 200a on query.
+ThroughImageZoom(0xd01b): error 200a on query.
+NoiseReduction(0xd01c):(readwrite) (type=0x4) Enumeration [0,4096,8192,12288,16384] value: 8192
+Comment(0xd100):(readwrite) (type=0xffff) ''
+SerialMode(0xd101): error 200a on query.
+ExposureDelay(0xd102): error 200a on query.
+PreviewTime(0xd103):(readwrite) (type=0x4) Enumeration [0,5,15,65535] value: 0
+BlackImageTone(0xd104): error 200a on query.
+Illumination(0xd105): error 200a on query.
+FrameGuideMode(0xd106):(readwrite) (type=0x4) Enumeration [1,2,3] value: 1
+ViewfinderWarning(0xd107): error 200a on query.
+AutoImageRotation(0xd108):(readwrite) (type=0x4) Enumeration [1,2] value: 1
+DetectImageRotation(0xd109): error 200a on query.
+ShutterPriorityMode1(0xd10a):(readwrite) (type=0x4) Enumeration [1,2] value: 1
+ShutterPriorityMode2(0xd10b):(readwrite) (type=0x4) Enumeration [1,2] value: 1
+Property 0xd10c: error 200a on query.
+Property 0xd10d: error 200a on query.
+Property 0xd10e: error 200a on query.
+Property 0xd10f: error 200a on query.
+Property 0xd110: error 200a on query.
+Property 0xd111: error 200a on query.
+AFIlluminator(0xd112):(readwrite) (type=0x4) Enumeration [1,2] value: 1
+Beep(0xd113):(readwrite) (type=0x4) Enumeration [0,1,2,3] value: 2
+AELock(0xd114): error 200a on query.
+ISOAutoSetting1(0xd115): error 200a on query.
+ISOAutoSetting2(0xd116): error 200a on query.
+ISOAutoSetting3(0xd117): error 200a on query.
+ExposureStep(0xd118): error 200a on query.
+CompensationStep(0xd119): error 200a on query.
+ExposureSimpleSet(0xd11a): error 200a on query.
+CenterPhotometryRange(0xd11b): error 200a on query.
+PhotometryLevel1(0xd11c): error 200a on query.
+PhotometryLevel2(0xd11d): error 200a on query.
+PhotometryLevel3(0xd11e): error 200a on query.
+FlashTuneSpeed(0xd11f): error 200a on query.
+FlashShutterLimit(0xd120): error 200a on query.
+BuiltinFlashMode(0xd121): error 200a on query.
+FlashManualMode(0xd122): error 200a on query.
+FlashRepeatingMode1(0xd123): error 200a on query.
+FlashRepeatingMode2(0xd124): error 200a on query.
+FlashRepeatingMode3(0xd125): error 200a on query.
+FlashCommanderMode1(0xd126): error 200a on query.
+FlashCommanderMode2(0xd127): error 200a on query.
+FlashCommanderMode3(0xd128): error 200a on query.
+FlashCommanderMode4(0xd129): error 200a on query.
+FlashCommanderMode5(0xd12a): error 200a on query.
+FlashCommanderMode6(0xd12b): error 200a on query.
+FlashCommanderMode7(0xd12c): error 200a on query.
+ModelingFlash(0xd12d): error 200a on query.
+Property 0xd12e: error 200a on query.
+BKTChange(0xd12f): error 200a on query.
+BKTOrder(0xd130): error 200a on query.
+BKTSelection(0xd131): error 200a on query.
+AEAFLockButton(0xd132): error 200a on query.
+CenterButton(0xd133): error 200a on query.
+MultiSelectorButton(0xd134): error 200a on query.
+Property 0xd135: error 200a on query.
+FunctionLock(0xd136):(readwrite) (type=0x4) Enumeration [1,2,3] value: 3
+Property 0xd137: error 200a on query.
+Property 0xd138: error 200a on query.
+Property 0xd139: error 200a on query.
+Property 0xd13a: error 200a on query.
+Property 0xd13b: error 200a on query.
+Property 0xd13c: error 200a on query.
+Property 0xd13d: error 200a on query.
+Property 0xd13e: error 200a on query.
+Property 0xd13f: error 200a on query.
+Property 0xd140: error 200a on query.
+Property 0xd141: error 200a on query.
+Property 0xd142: error 200a on query.
+Property 0xd143: error 200a on query.
+Property 0xd144: error 200a on query.
+Password(0xd145):(readwrite) (type=0xffff) '0000'
+ChangePassword(0xd146): error 200a on query.
+CommandDialSetting1(0xd147): error 200a on query.
+CommandDialSetting2(0xd148): error 200a on query.
+CommandDialSetting3(0xd149): error 200a on query.
+CommandDialSetting4(0xd14a): error 200a on query.
+ButtonsAndDials(0xd14b): error 200a on query.
+NonCPULensData(0xd14c): error 200a on query.
+Property 0xd14d: error 200a on query.
+MBD200Batteries(0xd14e): error 200a on query.
+AFOnForMBD200Batteries(0xd14f): error 200a on query.
+Property 0xd150: error 200a on query.
+Property 0xd151: error 200a on query.
+Property 0xd152: error 200a on query.
+FirmwareVersion(0xd153):(read only) (type=0x4) 1362
+ShotCount(0xd154):(read only) (type=0x6) 3198812160
+ShutterExchangeCount(0xd155):(read only) (type=0x6) 0
+WorldClock(0xd157):(readwrite) (type=0x4) Enumeration [1,2] value: 1
+TimeDifference1(0xd158):(readwrite) (type=0x3) Range [-23 - 23, step 1] value: 0
+TimeDifference2(0xd159):(readwrite) (type=0x4) Enumeration [3840,7680,11520] value: 0
+Language(0xd15a):(readwrite) (type=0x4) Enumeration [0] value: 0
+FrameNumberSequence(0xd15b):(readwrite) (type=0x4) Enumeration [1,2] value: 1
+VideoMode(0xd15c): error 200a on query.
+SetUSBMode(0xd15d):(readwrite) (type=0x4) Enumeration [1,2] value: 2
+Property 0xd15e: error 200a on query.
+Property 0xd15f: error 200a on query.
+Property 0xd160: error 200a on query.
+CommentWriteSetting(0xd161): error 200a on query.
+LightTune(0xd200): error 200a on query.
+ReleaseMode(0xd201):(readwrite) (type=0x4) Enumeration [4] value: 4
+BKTFrame1(0xd202): error 200a on query.
+BKTFrame2(0xd203): error 200a on query.
+BKTStep(0xd204): error 200a on query.
+ProgramShift(0xd205): error 200a on query.
+FocusAreas(0xd206): error 200a on query.
+PriorityMode(0xd207):(readwrite) (type=0x4) Enumeration [1,2] value: 2
+Property 0xd208:(readwrite) (type=0x4) Enumeration [260,512,4,772] value: 772
+AFStatus(0xd209):(read only) (type=0x4) Enumeration [1,2,3] value: 1
+Property 0xd20a: error 200a on query.
+DeviceName(0xd20b):(readwrite) (type=0xffff) ''
+MediaRecord(0xd20c):(readwrite) (type=0x4) Enumeration [1,2,3,4] value: 4
+MediaCapacity(0xd20d):(read only) (type=0xffff) '99999,16,38400,11'
+FreeSDRAMImages(0xd20e):(read only) (type=0x4) Range [0 - 1, step 1] value: 17
+Property 0xd20f: error 200a on query.
+Property 0xd210: error 200a on query.
+MediaStatus(0xd211):(read only) (type=0x4) Enumeration [1,2,3,4,5,6,7] value: 1
+CurrentState(0xd212): error 201b on query.
+Property 0xd213: error 200a on query.
+Property 0xd214: error 200a on query.
+Copyright(0xd215):(readwrite) (type=0xffff) ''
+Copyright2(0xd216):(readwrite) (type=0xffff) ''
+Property 0xd217: error 200a on query.
+Aperture(0xd218): error 200a on query.
+ShutterSpeed(0xd219): error 200a on query.
+Property 0xd21a: error 200a on query.
+DeviceError(0xd21b): error 200a on query.
+Property 0xd406:(readwrite) (type=0xffff) ''
+Property 0xd407:(read only) (type=0x6) 1
+Exposure Time(0x500d):(readwrite) (type=0x6) Enumeration [30,38,48,61,76,96,122,153,193,244,307,387,488,615,775,976,1230,1550,1953,2460,3100,3906,4921,5524,6200,7812,9843,12401,15625,19686,24803,31250,39372,49606,62500,78745,99212,125000,157490,198425,250000,314980,396850,500000,629960,793700,1000000,1259921,1414213,2000000,2519842,3174802,4000000,5039684,6349604,8000000,10079368,12699208,16000000,20158736,25398416,32000000] value: 0.12 sec (12401)
+F-Number(0x5007):(readwrite) (type=0x4) Enumeration [120,140,160,180,200,220,250,280,320,360,400,450,500,560,640,710,800,900,1000,1100,1300,1400,1600,1800,2000,2200] value: f/0 (0)
+LensZoomPosCaps(0xd38c):(readwrite) (type=0x4) Range [1 - 1, step 1] value: 1
+FocusPosition(0xd171): error 200a on query.
+Property 0xd21c:(readwrite) (type=0x4) Enumeration [0,1,2,3,4,5,6,7,8,9,10,11] value: 3
+Focus Point(0xd347): error 201b on query.
+LensZoomPos(0xd170):(read only) (type=0x4) Range [1 - 1, step 1] value: 1
+BatteryLevel(0xd242): error 200a on query.
+LiveViewImageSize(0xd174):(readwrite) (type=0x4) Enumeration [1,2,3] value: 3
+VideoOutOnOff(0xd168): error 200a on query.
+LiveViewImageQuality(0xd173):(readwrite) (type=0x4) Enumeration [1,2,3] value: 3
+ForceMode(0xd230): error 200a on query.
+Property 0xd16e: error 200a on query.
+FocusArea1(0xd372): error 200a on query.
+FaceDetectionMode(0xd020):(readwrite) (type=0x4) Enumeration [1,2] value: 2
+RawCompression(0xd022): error 200a on query.
+GrainEffect(0xd023): error 200a on query.
+SetEyeAFMode(0xd024): error 200a on query.
+FocusPoints(0xd025): error 200a on query.
+MFAssistMode(0xd026): error 200a on query.
+InterlockAEAFArea(0xd027): error 200a on query.
+Shadowing(0xd029): error 200a on query.
+CropMode(0xd16f): error 200a on query.
+TNumber(0xd02f): error 200a on query.
+FocusArea4(0xd395): error 200a on query.
+HighLightTone(0xd320):(readwrite) (type=0x3) Range [-20 - 20, step 10] value: 0
+ShadowTone(0xd321):(readwrite) (type=0x3) Range [-20 - 20, step 10] value: 0
+LongExposureNR(0xd322): error 200a on query.
+FullTimeManualFocus(0xd323): error 200a on query.
+LensISSwitch(0xd346):(readwrite) (type=0x4) Enumeration [1,2] value: 2
+InstantAFMode(0xd34a):(readwrite) (type=0x4) Enumeration [1,2] value: 1
+PreAFMode(0xd34b):(readwrite) (type=0x4) Enumeration [1,2] value: 2
+LMOMode(0xd34d):(readwrite) (type=0x4) Enumeration [1,2] value: 2
+ISMode(0xd351):(readwrite) (type=0x4) Enumeration [1,2,3] value: 3
+FocusCheckMode(0xd35e): error 200a on query.
+LiveViewImageQuality(0xd173):(readwrite) (type=0x4) Enumeration [1,2,3] value: 3
+FileNamePrefix1(0xd365):(readwrite) (type=0xffff) 'DSCF'
+FileNamePrefix2(0xd366):(readwrite) (type=0xffff) 'DSF'
+FocusArea3(0xd374): error 200a on query.
+TotalShotCount(0xd310):(read only) (type=0x6) 3198812160
+ExposurePreview(0xd359):(readwrite) (type=0x4) Enumeration [1,2,3] value: 1
+FrameGuideGridInfo1(0xd375):(readwrite) (type=0xffff) '0,0,0,0,0,0,0,0,0,0,0,0,0,0,'
+FrameGuideGridInfo2(0xd376):(readwrite) (type=0xffff) '0,0,0,0,0,0,0,0,0,0,0,0,0,0,'
+CustomDispInfo(0xd36e): error 201b on query.
+ViewMode1(0xd33f):(readwrite) (type=0x4) Enumeration [1,2,3,4] value: 1
+CustomAutoPowerOff(0xd364):(readwrite) (type=0x4) Range [0 - 255, step 1] value: 0
+LockButtonMode(0xd34e):(readwrite) (type=0x4) Enumeration [1,2] value: 1
+WideDynamicRange(0xd02e): error 200a on query.
+LensNameAndSerial(0xd36d):(read only) (type=0xffff) ',,'
+LensUnknownData(0xd38a):(read only) (type=0x4) Enumeration [1,2,3,4,5] value: 1
+BatteryInfo1(0xd36a):(read only) (type=0x4) Range [0 - 65535, step 1] value: 4
+BatteryInfo2(0xd36b): error 200a on query.
+FunctionLockCategory1(0xd36f):(readwrite) (type=0x6) 65536
+FunctionLockCategory2(0xd370):(readwrite) (type=0x6) 65536
+SensitivityFineTune1(0xd222): error 200a on query.
+SensitivityFineTune2(0xd223): error 200a on query.
+LensZoomPosCaps(0xd38c):(readwrite) (type=0x4) Range [1 - 1, step 1] value: 1
+LensFNumberList(0xd38d):(read only) (type=0xffff) ''
+LensFocalLengthList(0xd38e):(read only) (type=0xffff) '0,0'
+Property 0xd17b:(readwrite) (type=0x4) Enumeration [1] value: 1
+

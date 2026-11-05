@@ -271,6 +271,21 @@ checking EXIF and by reconnecting.
 
 ---
 
+## Experiment 3 — RESULT
+
+**Run 2026-11-04 in `PC SHOOT FIXED`. Confirmed.** ISO was written over PTP and the
+camera exposed frames at the written value — `400` and `200`, two separate frames, both
+in EXIF. Within-session read-back agreed; a fresh session reverted to `1600`, so the
+write is **session-scoped**. Step 5 (EXIF) is the step that made the difference: steps
+1–4 alone would have produced the wrong verdict. See
+[F005](findings/F005-iso-write-confirmed.md) and [D015](../DECISIONS.md).
+
+Shutter speed (`0x500D`, not the predicted `0xD219`) and exposure program were written
+and honoured in the same session, which addresses the stuck-Av problem and retires
+Experiment 3b.
+
+---
+
 ## Experiment 4 — Can DRIVE mode be written? 🖐 + 🤖
 
 Same structure as Experiment 3, against `capturemode`. Accepted values per the driver:
@@ -288,9 +303,14 @@ DRIVE dial is "restored".
 
 ---
 
-## Experiment 5 — Why was the write refused? 🖐 needs root
+## Experiment 5 — Why was the write refused? 🖐 needs root — **not needed for ISO**
 
-Only if Experiment 3 or 4 fails. Captures the actual PTP exchange to distinguish
+**Status: retired for ISO.** The ISO write succeeded
+([F005](findings/F005-iso-write-confirmed.md)), so there is no refusal to diagnose. Kept
+on the books for DRIVE, where `0xD201` refuses every value but the one it reports, and
+where the `--debug` route below is the cheap first move.
+
+Only if a write fails. Captures the actual PTP exchange to distinguish
 "the driver never sent it", "the camera returned an error code", and "the camera
 accepted it and then changed it back".
 
@@ -312,3 +332,56 @@ Not in the currently approved scope. Noted here because the local libgphoto2 bui
 includes the **`ptpip`** iolib ([F001](findings/F001-host-environment.md)), which is the
 transport Fujifilm's wireless remote uses — so this channel is reachable with the tooling
 already in place when it is approved.
+
+---
+
+## Experiment 7 — Does the camera's **own shutter button** honour a host-written ISO? 🖐 + 🤖
+
+**This is the most important experiment left in the project**, and it costs one shutter
+press. [F005](findings/F005-iso-write-confirmed.md) proved the camera exposes frames at a
+host-written ISO — but every one of those frames was triggered by the *host* via
+`0x100E InitiateCapture`. Nobody has yet raised the camera and pressed its own button.
+
+The two outcomes are different products:
+
+| Result | What the project is |
+|---|---|
+| Camera's shutter button **honours** the written ISO | an ESP32 accessory makes this a **normally usable camera**. Objective #1 fully solved. |
+| Only host-triggered captures honour it | the end state is a **tethered studio rig** — real, useful, but not a camera you take out |
+
+It also settles two of F005's open limitations for free: what the camera's *display* shows
+after a host write (governs whether the OLED is the only feedback surface or a redundant
+one), and whether the value survives an unplug.
+
+### Procedure
+
+Camera in `PC SHOOT FIXED`, plugged in, `gvfs` released per
+[D012](../DECISIONS.md).
+
+1. 🤖 Write a **distinctive** ISO — one no dial detent and no previous session used, so
+   the value's origin is unambiguous. `320` is ideal: it is in the camera's enumeration,
+   it is not a full-stop value, and it was never used in F005.
+2. 🤖 Hold a session open: `gphoto2 --set-config prioritymode=USB --set-config iso=320
+   --capture-tethered`. The open session is what keeps the host in authority; the whole
+   question is whether that authority covers the physical release.
+3. 🖐 **Look at the camera's display and report what ISO it shows.** Before pressing
+   anything. This is the datum nobody has collected.
+4. 🖐 Press the camera's own shutter button.
+5. 🤖 The tethered session downloads the frame; read its EXIF ISO.
+6. 🖐 Unplug the cable. 🖐 Press the shutter again, 🤖 then re-read that frame's EXIF from
+   the card to see whether `320` survived the disconnect.
+
+### Recording rules
+
+Per [D019](../DECISIONS.md): record requested vs observed side by side, with an explicit
+match verdict. Per [D015](../DECISIONS.md): EXIF is the proof — the display reading in
+step 3 is *additional* evidence about the UI, never a substitute for the frame.
+
+Three outcomes to distinguish, and they are not the same:
+
+- **EXIF `320`** → honoured. Accessory is viable; objective #1 is fully solved.
+- **EXIF `1600` or the dial value** → the physical release re-reads the dial. Tethered-only
+  product. Not a failure of the project, but a change of its shape.
+- **No frame / shutter inert while tethered** → the open session blocks the physical
+  release, which is its own finding and would need the write and the shooting to be
+  separated in time.

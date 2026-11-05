@@ -1,0 +1,25 @@
+Label: ISO Speed
+Readonly: 0
+Type: RADIO
+Current: 400
+Choice: 0 200
+Choice: 1 250
+Choice: 2 320
+Choice: 3 400
+Choice: 4 500
+Choice: 5 640
+Choice: 6 800
+Choice: 7 1000
+Choice: 8 1250
+Choice: 9 1600
+Choice: 10 2000
+Choice: 11 2500
+Choice: 12 3200
+Choice: 13 4000
+Choice: 14 5000
+Choice: 15 6400
+Choice: 16 4294967295
+END
+New file is in location /store_10000001/DSCF0001.jpg on the camera
+Saving file as /home/thegodworm/.paperclip/instances/default/projects/bd41c0f3-418f-4f03-b39f-0f371ab8d57c/e64affa3-6bac-456f-8b09-f7f195f1304d/_default/xt1-revival/protocol/usb-ptp/logs/exp-03-20261104-221826/frame-iso400.jpg
+Deleting file /store_10000001/DSCF0001.jpg on the camera

@@ -1,0 +1,35 @@
+Label: ISO Speed
+Readonly: 0
+Type: RADIO
+Current: 1600
+Choice: 0 200
+Choice: 1 250
+Choice: 2 320
+Choice: 3 400
+Choice: 4 500
+Choice: 5 640
+Choice: 6 800
+Choice: 7 1000
+Choice: 8 1250
+Choice: 9 1600
+Choice: 10 2000
+Choice: 11 2500
+Choice: 12 3200
+Choice: 13 4000
+Choice: 14 5000
+Choice: 15 6400
+Choice: 16 4294967295
+END
+Label: Priority Mode
+Readonly: 0
+Type: RADIO
+Current: USB
+Choice: 0 Camera
+Choice: 1 USB
+END
+Label: Still Capture Mode
+Readonly: 0
+Type: RADIO
+Current: Self-timer
+Choice: 0 Self-timer
+END

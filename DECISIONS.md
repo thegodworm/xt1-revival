@@ -4,6 +4,211 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D019 — A write is "honoured" only when the read-back *value* is checked, not just its presence
+
+**Date:** 2026-11-05 · **Status:** accepted, binding on all future experiments
+
+**Context.** Two defects were found in [F005](docs/findings/F005-iso-write-confirmed.md)
+by auditing its prose against its own logs, after the session that produced it had ended:
+
+1. The film-recipe table presented eight parameters as "zero errors, every one confirmed",
+   but noise reduction was written `0` and came back `+2 (strong)`. Seven rows matched;
+   that one was tabulated next to them as though it had. The write *is* real — NR was
+   `0 (normal)` in the four preceding frames — so nothing about the headline changes, but
+   the value mapping for `0xD01C` was unknown and was reported as known.
+2. §11 stated the camera's settings were restored "and verified by read-back". The restore
+   log `11-restore.txt` is **zero bytes**. Nothing was verified. The camera was off the bus
+   before this was noticed, so it is now unverifiable.
+
+Both are the same error in two costumes: treating *the absence of an error* as *the
+presence of the intended result*. [D015](#d015--exif-is-the-only-accepted-proof-of-a-write-and-it-earned-that-status)
+established EXIF as the only accepted proof of a write. It did not say that the proof has
+to be *compared against the value requested*, and so a mismatched pair sat in a table of
+matches without tripping anything.
+
+**Decision.**
+
+1. Every write claim records the **requested value and the observed value side by side**,
+   plus an explicit match/mismatch verdict. A table of writes carries a `Matches?` column.
+   No row may be described as confirmed on the strength of a neighbouring row.
+2. A **restore step is an experiment step**: it captures read-back output, and its log
+   being empty is a failure, not a pass. Experiment scripts redirect restore output to a
+   file and assert the file is non-empty.
+3. Mismatch is a **third outcome**, distinct from success and from error, and it is the
+   most interesting of the three — it means the property works and the encoding is wrong.
+   It must never be collapsed into either neighbour.
+4. Prose in a finding is audited against the finding's own logs before the finding is
+   committed. The logs are the record; the prose is a claim about the record.
+
+**Why it matters beyond bookkeeping.** Milestone 02's acceptance criterion is "no false
+success reporting", and Milestone 06 writes these exact properties. A recipe bridge that
+inherited the uncorrected table would apply steps-of-10 arithmetic to `0xD01C` and set
+strong noise reduction for a recipe asking for low — accepted, error-free, silently wrong.
+That is the controller displaying a setting as changed when it is not, which the
+directive's §3.3 forbids outright.
+
+**What would reverse it.** Nothing. This is a tightening of D015 and costs one column.
+
+---
+
+## D018 — Go on the ESP32 build, with the product shape still open
+
+**Date:** 2026-11-04 · **Status:** accepted, **needs board confirmation before hardware
+is selected or bought**
+
+[F005](docs/findings/F005-iso-write-confirmed.md) answered the question Phase 1 existed
+to answer: ISO is host-writable over USB PTP on stock firmware and the camera exposes
+frames at the written value. The Phase 1 go/no-go recommendation is therefore **go**.
+
+With one qualification that is not yet resolved: every frame in F005 was triggered by the
+host through `0x100E InitiateCapture`. Whether the camera's **own shutter button** honours
+a host-written ISO is untested, and it is the difference between two products:
+
+- **honoured** → an ESP32 accessory restores a normally usable camera;
+- **not honoured** → the result is a tethering appliance, which is still a real fix for
+  studio and tripod work but a much smaller one.
+
+The architecture does not change either way — [F002](docs/findings/F002-libgphoto2-xt1-support.md)
+already settled on `ESP32 → host bridge → camera` rather than ESP32-as-USB-host. So
+Milestone 02 (the Python bridge) can start regardless. Component selection should wait for
+the shutter-button answer, which costs one press.
+
+**Reverses if:** the shutter-button test shows the host value is discarded for
+camera-initiated frames *and* the board decides a tethered-only rig is not worth building.
+
+---
+
+## D017 — `0xD15D SetUSBMode` is on the do-not-write list
+
+**Date:** 2026-11-04 · **Status:** accepted, protective
+
+`0xD15D` is advertised read-write and is the PC-connection-mode setting itself — the one
+whose value is the difference between 4 properties and 168
+([F004](docs/findings/F004-usb-enumeration-mtp-mode.md) vs
+[F005](docs/findings/F005-iso-write-confirmed.md)). A write could drop the camera into the
+storage profile mid-session, and recovery means asking the operator to walk the camera's
+menus again by hand.
+
+It joins `0xD230 FUJI_ForceMode` and the unidentified vendor operations `0x900C`,
+`0x900D`, `0x901D` as things not to poke opportunistically. Nothing about this is
+dangerous to the camera; it is about not spending the operator's time.
+
+**Reverses if:** remote mode switching becomes a deliberate feature, in which case it is a
+named experiment with the operator present and the menu path to hand.
+
+---
+
+## D016 — Config key names are checked before a write failure is believed
+
+**Date:** 2026-11-04 · **Status:** accepted, mechanical
+
+Six of the eight film-recipe properties have **no named gphoto2 config key** and answer
+only to `/main/other/<code>`: highlight tone `d320`, shadow tone `d321`, colour `d008`,
+sharpness `5015`, noise reduction `d01c`, dynamic range `d007`.
+
+Writing them by plausible invented names — `highlighttone=`, `shadowtone=`,
+`colormode=`, `noisereduction=` — produces `*** Error ***` with **nothing to distinguish a
+bad key name from a camera refusal**. That happened during
+[F005 §7](docs/findings/F005-iso-write-confirmed.md): five properties appeared to refuse
+writes, and all five wrote cleanly through their raw paths on the next attempt.
+
+Rule: before any property is recorded as refusing a write, confirm the key exists in
+`--list-config` output, or address it as `/main/other/<code>`. This is now recording rule
+5 in the capability matrix.
+
+**Reverses if:** a gphoto2 version maps these properties to named keys, which would make
+the raw paths merely redundant rather than necessary.
+
+---
+
+## D015 — EXIF is the only accepted proof of a write, and it earned that status
+
+**Date:** 2026-11-04 · **Status:** accepted, **confirmed by the experiment it governed**
+
+Recording rule 2 required a write to be verified in the EXIF of a frame taken afterwards,
+not just read back. [F005](docs/findings/F005-iso-write-confirmed.md) is the case that
+justifies the rule rather than merely following it:
+
+| Evidence | Says |
+|---|---|
+| `--set-config iso=400` return code | success |
+| read-back in the same session | `400` |
+| read-back in a fresh session | **`1600`** |
+| **EXIF of a frame taken after the write** | **`ISO 400`** |
+
+The first three readings together support the verdict *"accepted then reverted — Disproved
+for this interface"*, which is the wrong answer. Only the EXIF distinguishes **honoured**
+from **cached**, because it reports the gain the camera's own sensor pipeline actually
+applied.
+
+Had Experiment 3 stopped at step 4, as a reasonable protocol would, Phase 1's deliverable
+would have been a documented dead end with four lines of supporting evidence.
+
+**Reverses if:** never. Keep both columns — `Honoured in EXIF?` and `Survives session
+end?` — for every future property.
+
+---
+
+## D014 — DRIVE over `0xD201` is Disproved; DRIVE stays last
+
+**Date:** 2026-11-04 · **Status:** accepted
+
+The camera returns `0xD201 FUJI_ReleaseMode` as read-write with an enumeration of exactly
+**one** member, and refused all six write attempts
+([F005 §8](docs/findings/F005-iso-write-confirmed.md)). The refusal is well-formed — the
+camera is declaring one legal release mode, not losing a fight with the dial.
+
+This supersedes [D004](#d004--the-drive-dial-cannot-be-fully-replaced-over-ptp-say-so-up-front),
+which predicted a *partial* replacement because `capturemode`'s five driver-side values do
+not cover the dial's BKT/ADV/panorama/movie positions. The real answer is worse and
+simpler: **zero** values are available, so there is no partial replacement either.
+
+`0xD201` is also the standing counter-example to trusting the `GetSet` flag: read-write and
+writable are different facts.
+
+Remaining routes, both requiring raw PTP: `0xD101 FUJI_SerialMode` (advertised but rejects
+`GetDevicePropDesc`) and the three unidentified vendor operations. Neither is promising.
+Per [D007](#d007--objective-order-revised-iso-first-shutter-speed-second-drive-last) DRIVE
+stays last: the dial is stuck at single-frame, which is what stills shooting uses anyway.
+
+**Reverses if:** the single-member enumeration turns out to be conditional on camera state
+— exposure program, media status, or a property not yet identified — in which case the
+enumeration should be re-read after each of those changes.
+
+---
+
+## D013 — `PC SHOOT FIXED` is the only USB mode this project uses
+
+**Date:** 2026-11-04 · **Status:** accepted, **settled by observation**
+
+The camera's `PC CONNECTION MODE` setting is not a preference. It is the difference
+between two different devices:
+
+| | Properties | Image capture |
+|---|---|---|
+| `MTP(PTP)` | **4** | no |
+| `PC SHOOT FIXED` | **168** | **yes** |
+
+Every finding, every log and every matrix row is scoped to a recorded mode label, and
+`tools/exp-02-mode-check.sh` refuses to run without one. That discipline came out of
+[D009](#d009--no-writability-verdict-from-a-session-whose-usb-mode-was-not-controlled),
+which was written after one session was spent enumerating the storage profile.
+
+Two consequences beyond bookkeeping:
+
+1. **`PC SHOOT FIXED` asserts the `prioritymode = USB` handover by itself** — `0xD207`
+   already read `USB` before anything was written to it. [D008](#d008--every-write-experiment-sets-the-handover-in-the-same-gphoto2-invocation)'s
+   single-invocation rule was belt-and-braces here rather than load-bearing. It stays, at
+   no cost, because it *would* be load-bearing in `PC SHOOT AUTO`.
+2. `PC SHOOT AUTO` is never used. `FIXED` removes any question of the camera changing
+   profile mid-experiment, and nothing has been found that `AUTO` offers in exchange.
+
+**Reverses if:** a future experiment needs the storage profile — the only candidates are
+bulk image download and `0x900C`/`0x900D`/`0x901D` identification, since those operations
+are advertised in both modes.
+
+---
+
 ## D012 — Every camera command releases the gvfs backend first
 
 **Date:** 2026-11-04 · **Status:** accepted, mechanical
@@ -80,6 +285,15 @@ different code path, still **Unknown**, and now the single hinge of objective #1
 
 **Reverses if:** the write in `PC SHOOT FIXED` with the handover set is honoured and
 survives, which would prove the tethering path bypasses the dial read.
+
+> **AMENDED 2026-11-04 — the reversal condition was met, half of it.** The write *was*
+> honoured: frames came out at the host-written ISO
+> ([F005 §4](docs/findings/F005-iso-write-confirmed.md)). It did **not** survive the
+> session. So the tethering path does not read the dial, and this decision's central
+> claim — that ISO is a derived read of the dial contacts with nothing for a writer to
+> write to — is **wrong for the tethered code path** and still consistent with everything
+> observed on the camera-side paths. The model that fits all the evidence: ISO has a
+> stored value that the dial drives and that host writes replace while a session is open.
 
 ---
 
@@ -197,6 +411,20 @@ Adopted instead:
 
 **Reverses if:** nothing. This is a source-confirmed fact about the driver.
 
+> **AMENDED 2026-11-04 — the rule stands, the characterisation was too harsh.** In
+> `MTP(PTP)` mode the camera rejected all 60 injected codes, which read as pure
+> fabrication. In `PC SHOOT FIXED`, **30 of them work** — including `0x500D` shutter
+> speed and `0xD320`/`0xD321` highlight and shadow tone, three properties whose writes
+> are now EXIF-verified. Meanwhile **66 codes the camera advertises in its own DeviceInfo
+> are rejected** by its own `GetDevicePropDesc`.
+>
+> So the injected list is better understood as a *probe list* assembled from other Fuji
+> bodies, hitting roughly 50% on this one, and the camera's DeviceInfo is unreliable in
+> **both** directions. Recording rule 1 is strengthened rather than weakened:
+> `GetDevicePropDesc` per property is the only authority, and that now explicitly
+> includes not trusting the camera's own advertisement either. See
+> [F005 §10](docs/findings/F005-iso-write-confirmed.md).
+
 ---
 
 ## D005 — The zero-hardware Auto-ISO route is Disproved
@@ -225,6 +453,23 @@ declared hardware-only until both are ruled out.
 later made to decode as `A` (a physical repair of the ISO contacts alone, rather than the
 whole upper assembly — out of current scope, but it would restore Auto-ISO plus
 rear-button range control with no software at all).
+
+> **AMENDED 2026-11-04 — scope correction.** This decision disproved the Auto-ISO route
+> **through the camera's own menu**, which remains correct: the dial does not report `A`,
+> so `ISO AUTO SETTING` is greyed out and the rear buttons cannot reach it.
+>
+> It did not disprove the *feature*. Over PTP the host can write `0x500F = 0xFFFFFFFF`
+> and the camera performs real auto-sensitivity metering — it chose ISO 800 at 1/60 on
+> its own ([F005 §5](docs/findings/F005-iso-write-confirmed.md)). The AUTO1/2/3 **ranges**
+> (`0xD115`–`0xD117`) are advertised but reject `GetDevicePropDesc` with `0x200A`, so the
+> bounds stay at whatever the camera has stored. Auto-ISO is available to the controller;
+> its limits are not configurable.
+>
+> [D011](#d011--a-contact-level-jumper-to-the-iso-dials-a-position-stays-on-the-table) —
+> the contact-level jumper to the `A` detent — is correspondingly **less attractive now**.
+> It was the only route to objective #1 that did not depend on the PTP write. The PTP
+> write works, so the jumper's remaining appeal is that it needs no attached host, at the
+> cost of pinning ISO to Auto. It stays on the table, demoted.
 
 ---
 

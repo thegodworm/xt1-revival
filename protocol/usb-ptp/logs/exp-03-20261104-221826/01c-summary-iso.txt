@@ -1,0 +1,1 @@
+Exposure Index (film speed ISO)(0x500f):(readwrite) (type=0x6) Enumeration [200,250,320,400,500,640,800,1000,1250,1600,2000,2500,3200,4000,5000,6400,4294967295] value: ISO 1600 (1600)

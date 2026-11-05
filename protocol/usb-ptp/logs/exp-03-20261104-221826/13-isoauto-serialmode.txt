@@ -1,0 +1,14 @@
+=== /main/other/d115 ===
+*** Error ***               *** Error (-1: 'Unspecified error') ***        If you intend to send any error or debug messages to the gphoto 
+=== /main/other/d116 ===
+*** Error ***               *** Error (-1: 'Unspecified error') ***        If you intend to send any error or debug messages to the gphoto 
+=== /main/other/d117 ===
+*** Error ***               *** Error (-1: 'Unspecified error') ***        If you intend to send any error or debug messages to the gphoto 
+=== /main/other/d101 ===
+*** Error ***               *** Error (-1: 'Unspecified error') ***        If you intend to send any error or debug messages to the gphoto 
+=== /main/other/d14b ===
+*** Error ***               *** Error (-1: 'Unspecified error') ***        If you intend to send any error or debug messages to the gphoto 
+=== /main/other/d212 ===
+*** Error ***               *** Error (-1: 'Unspecified error') ***        If you intend to send any error or debug messages to the gphoto 
+=== /main/other/d219 ===
+*** Error ***               *** Error (-1: 'Unspecified error') ***        If you intend to send any error or debug messages to the gphoto 
