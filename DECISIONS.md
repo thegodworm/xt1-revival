@@ -4,6 +4,40 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D046 — A base-address claim requires an absolute-pointer population to exist first
+
+**Date:** 2026-11-06 · **Status:** accepted
+
+`fw-find-base.py` carries two anchors and D039 requires them to converge. Both share an
+unstated precondition: **the region must contain absolute pointers.** The jump-table
+anchor differences a table entry against a PC-relative default; the function-pointer
+anchor needs words that are pointers. Neither can function in a region that stores none.
+
+The head module (payload `0x40000`–`0xb0000`) stores none, and it is measurable rather
+than arguable: aligned words bucketed by top byte, `0xEx` excluded, show **6029 and 4041
+words in `0x01......`** in the main module's two dense regions — its own address space
+under base `0x0193ffb8` — and **no comparable spike anywhere in the head** (F017).
+
+Why this needs to be a rule and not a footnote: with no pointers present, the data
+anchor does not fail loudly. It returns confident-looking hex — `0x8662ab2c`,
+`0xe3452e9c` — produced by differencing `MOVT`/`MSR` *instruction encodings* against
+code offsets. The numbers look exactly like the real answer. Only peak/next-highest
+= **1.0×** distinguishes them from the main module's **15.3×**.
+
+So: before quoting or chasing a base, report the region's self-pointer population. If
+there is no spike, the correct output is "not anchorable by these methods, for this
+reason" — not a best-effort number, and not "the tool failed".
+
+This is the same family as D037 (report what stopped the walk, not just where) applied
+one level up: **report what the measurement rests on, not just what it returned.** D037
+governs extents; this governs bases.
+
+**Reverses if:** a third anchor is found that does not require absolute pointers — an
+ARM exception vector table is the obvious candidate. The precondition then applies to
+the two pointer-based anchors only, and the rule stands with narrower scope.
+
+---
+
 ## D045 — A verdict is gated on proof the invocation reached the camera
 
 **Date:** 2026-11-06 · **Status:** accepted

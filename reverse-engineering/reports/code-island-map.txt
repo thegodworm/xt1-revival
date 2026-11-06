@@ -1,0 +1,33 @@
+payload      : reverse-engineering/firmware/official/FWUP0005-payload-xor.bin
+size         : 0x28a021c (40.6 MiB), scanning to 0xb00000
+threshold    : 20 idioms per 64 KiB bucket (A CHOICE, not a measurement)
+
+island (payload offsets)       size   idioms  idioms/MiB tag
+0x00040000-0x00060000     0.12M      271        2168 
+0x00080000-0x00090000     0.06M      345        5520 
+0x000a0000-0x000b0000     0.06M      345        5520 
+0x001d0000-0x001e0000     0.06M       21         336 MARGINAL
+0x00350000-0x00360000     0.06M       20         320 MARGINAL
+0x004b0000-0x004c0000     0.06M       23         368 MARGINAL
+0x00700000-0x007b0000     0.69M     2483        3612 
+0x007c0000-0x007e0000     0.12M       46         368 MARGINAL
+0x007f0000-0x00820000     0.19M      387        2064 
+0x00860000-0x00a30000     1.81M    10786        5951 
+0x00a90000-0x00b00000     0.44M     1533        3504 MARGINAL
+
+code: 3.69 MiB of 40.6 MiB payload (9.1%)
+Offsets are PAYLOAD offsets (D041), valid whether or not a base is known.
+
+Self-pointer profile -- top-byte buckets of aligned words, 0xEx excluded.
+A module linked at a fixed base spikes in its own address space's top byte.
+  0x00040000-0x00060000  0xff......:108, 0x00......:66, 0x03......:48, 0x1a......:43
+  0x00080000-0x00090000  0x13......:196, 0x03......:127, 0x1a......:77, 0x0a......:66
+  0x000a0000-0x000b0000  0x13......:196, 0x03......:127, 0x1a......:78, 0x0a......:67
+  0x001d0000-0x001e0000  0x01......:612, 0x02......:139, 0x03......:137, 0x83......:131
+  0x00350000-0x00360000  0x01......:674, 0x03......:167, 0x83......:145, 0x02......:133
+  0x004b0000-0x004c0000  0x01......:730, 0x03......:172, 0x83......:156, 0x04......:126
+  0x00700000-0x007b0000  0x01......:6029, 0x03......:1246, 0x13......:1144, 0x0a......:1100
+  0x007c0000-0x007e0000  0x1a......:628, 0x03......:106, 0x0a......:19, 0x08......:1
+  0x007f0000-0x00820000  0x01......:1169, 0x13......:623, 0x03......:502, 0x00......:338
+  0x00860000-0x00a30000  0x01......:4041, 0x1a......:3636, 0x0a......:2326, 0x13......:1566
+  0x00a90000-0x00b00000  0x01......:2179, 0x0a......:912, 0x03......:880, 0x1a......:809

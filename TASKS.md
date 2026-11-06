@@ -257,9 +257,33 @@ Static, desk-only work. Nothing here touches the camera. See
       enumerates exactly one legal value on this body (F005). The code building that
       enumeration is now in addressable, disassembled territory. The operator already
       chose firmware-RE as DRIVE's route
-- [ ] Solve bases for the **other** modules in the payload with `tools/fw-find-base.py`
-      — same method, no camera, no new technique. Needed before any pointer read out of
-      those regions means anything (D041)
+- [x] Solve bases for the **other** modules in the payload — **answered, in the
+      negative, and the premise was wrong.** There is no module table in the container,
+      so "the other modules" had never been located; the plural in F014's limitation was
+      an assumption. Measuring code location first:
+      **3.69 MiB of code in the 40.6 MiB payload (9.1%)**, in exactly **two** regions —
+      the head (`0x40000`–`0xb0000`, 3 islands) and the known main module. The 29.6 MiB
+      tail holds essentially **zero** ARM function idioms (5 matches in 16.62 MiB).
+      The head's base is **not solvable by either anchor**, for a measured reason rather
+      than a tooling failure: both anchors require an absolute-pointer population, and
+      the main module has 6029/4041 self-pointer words where the head has none (D046).
+      My own first scan was wrong in both directions — it nominated a 5.6 MiB data
+      region as "module 2" (136 idioms/MiB vs 3815) and missed the head entirely,
+      because the head contains zero jump tables (D038 again, new instrument).
+      Two further hypotheses formed and refuted in the same session: head islands B/C
+      as duplicates (**57.2% of bytes differ** — Disproved), and the MARGINAL regions as
+      main-module pointer tables (**18–22% resolve, against a ~25% chance level** —
+      not supported). `tools/fw-code-map.py`,
+      [F017](docs/findings/F017-code-map-and-why-the-head-base-is-unsolvable.md), D046
+- [ ] **The head module needs a third anchor** — both existing ones are structurally
+      inapplicable there, so this is new technique, not a re-run. Candidate: an ARM
+      exception vector table (eight words at a known architectural layout), which fixes
+      a base without needing any pointer population. Not attempted. F017
+- [ ] Identify what the **29.6 MiB of non-code payload** is — 73% of the image, entirely
+      uncharacterised. The film-simulation lookup data plausibly lives there, which
+      would connect to Milestone 06. No camera needed. F017
+- [ ] Re-run the island map at thresholds 10 and 40; keep only boundaries that do not
+      move (D033/D037 applied to F017's own 64 KiB-quantised bounds)
 - [ ] Ask FujiMod / `fffw` about existing X-T1 analysis rather than re-deriving it
 
 ### Needs the board, and needs the camera
