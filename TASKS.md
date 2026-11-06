@@ -66,6 +66,17 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started · `[🖐]` needs t
 
 ### Needs the camera — next session
 
+- [x] **Experiment 7, run 3 (2026-11-06) — INVALID.** The ISO 320 write *landed* this
+      time (readback `320`, twice), the user pressed the body shutter inside two open
+      windows — and `shuttercounter` never moved from **48849**. A host-side capture and
+      two `--trigger-capture` attempts were refused too: **the release is inhibited on
+      every path**, so the run says nothing about the body button. Reads, ISO writes and
+      live preview all worked in the same session → `F015`, `D042`
+- [ ] 🖐 **Unblock the release.** Leading cause: `SHOOT WITHOUT LENS = OFF`, restored by
+      the camera's factory reset, with a fully manual adapted lens (`Lens Name` empty).
+      Set it to `ON` in the SET UP menu. Then discriminate the alternative (a wedged
+      tethering sub-state) by power-cycling and attempting a **host** capture *before*
+      any tethered window → `F015` next action
 - [x] **Experiment 7, run 2 — INVALID, retracted.** Not a negative result: the ISO 320
       write failed with `PTP Device Busy`, so the camera was never asked the question.
       Script fixed to gate its verdict on write success → `F006 §2`, `D023`

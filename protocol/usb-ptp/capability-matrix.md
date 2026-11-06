@@ -50,7 +50,7 @@ Ordered by [D007](../../DECISIONS.md)'s revised objective ranking.
 | `shutterspeed` | `0x500D` `ExposureTime` | **no** (hidden, works anyway) | **read-write** | **yes** | **YES — `1/500`** | not tested | **Confirmed** |
 | `expprogram` | `0x500E` `ExposureProgramMode` | **yes** | **read-write** | **yes** (`M`, `A`, `S`; `P` refused) | **YES — `Manual`** | not tested | **Confirmed** |
 | `prioritymode` | `0xD207` `FUJI_PriorityMode` | **yes** | **read-write** | **yes** | n/a | holds at `USB` | **Confirmed — and already `USB` on entry** |
-| `capturemode` (DRIVE) | `0xD201` `FUJI_ReleaseMode` | **yes** | **read-write** | **NO** — 6 attempts refused | — | — | **Disproved** |
+| `capturemode` (DRIVE) | `0xD201` `FUJI_ReleaseMode` | **yes** | **read-write** | **NO** — 6 attempts refused | — | — | **Unknown** (was Disproved; see D043) |
 | — | `0xD219` `FUJI_ShutterSpeed` | **yes** | **rejects `GetDevicePropDesc` `0x200A`** | — | — | — | **Disproved** — unusable; `0x500D` is the working route |
 | — | `0xD02A` `FUJI_ExposureIndex` | **no** | — | — | — | — | moot; `0x500F` works |
 | — | `0xD38C` *PC Mode* | **no** (hidden, readable) | read-write | not attempted | — | — | unnecessary — `PC SHOOT FIXED` asserts handover itself |
@@ -84,6 +84,16 @@ libgphoto2 labels the single value `Self-timer` (`0xD201 = 4` through its
 `fuji_releasemode` table). The physical dial is at **S**, `Pre-Capture Delay` is `0.0s`,
 and both captures fired instantly with no delay — so the label is probably a mis-mapping
 for this body and the value means single-frame. Observed, not Confirmed.
+
+**Correction, 2026-11-06 ([D043](../../DECISIONS.md), F015): the enumeration is dynamic,
+so "one legal member" is not a verdict.** `expprogram` took `M`, `A` and `S` on
+2026-11-05 — three accepted values, Confirmed above — and on 2026-11-06 enumerated
+exactly **one** (`M`). `focusmode` and `capturemode` did the same in that session. These
+properties report what the body will accept *right now*, mirroring its current physical
+or derived state. The DRIVE refusals above really happened, but a one-member enumeration
+is evidence about the camera's state at the time, not about the property's reachability.
+Objective #2 is therefore **Unknown**, not Disproved. (Today's `capturedelay: 0,000s`
+does independently corroborate the `Self-timer`-is-a-mis-mapping reading above.)
 
 Remaining DRIVE routes: `0xD101 FUJI_SerialMode` is advertised but rejects
 `GetDevicePropDesc`; `0x900C`/`0x900D`/`0x901D` are unidentified vendor operations. Both

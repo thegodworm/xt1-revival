@@ -1,0 +1,10 @@
+[10:24:08] Experiment 7 (re-arming). target ISO 320, window 180s, deadline 1500s
+[10:24:15] shutter counter baseline = 48849
+[10:24:15] attempt 1: writing ISO 320 and opening a 180s window (counter 48849)
+[10:26:16] attempt 1 closed. in-session ISO readback = 320
+[10:26:17]   (this attempt logged at least one PTP error -- see attempt-1.txt)
+[10:26:25] attempt 2: writing ISO 320 and opening a 180s window (counter 48849)
+[10:28:26] attempt 2 closed. in-session ISO readback = 320
+[10:28:26]   (this attempt logged at least one PTP error -- see attempt-2.txt)
+[10:28:33] on the bus but not answering PTP yet
+[10:38:14] attempt 3: writing ISO 320 and opening a 180s window (counter 48849)

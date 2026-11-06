@@ -1,0 +1,3 @@
+SMOKE TEST ONLY -- this directory is from a 20s syntax/behaviour check of
+tools/exp-07-rearm.sh on 2026-11-06 10:45, killed deliberately before its window
+closed. It is NOT an experiment run and contains no result. See F015.

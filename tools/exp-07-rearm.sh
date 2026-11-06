@@ -181,12 +181,42 @@ elif [ -n "$COUNTER_START" ] && [ -n "$COUNTER_END" ] && [ "$COUNTER_START" != "
     printf 'reached the host. The frame is on the card; read its EXIF to finish this.\n' \
         >> "$OUT/VERDICT.txt"
 else
-    printf 'OUTCOME: NOT PRESSED -- no frame, and the shutter counter did not move.\n\n' \
+    # D042: "counter did not move" has two causes with opposite implications -- nobody
+    # pressed the button, or the camera is refusing to release at all. Those are
+    # distinguishable without the user, by asking the HOST to fire the shutter: if the
+    # host cannot either, the release is inhibited camera-side and this run says nothing
+    # whatsoever about the body button. On 2026-11-06 that was exactly the case (F015).
+    printf 'OUTCOME: NOT PRESSED or RELEASE INHIBITED -- no frame, counter unchanged.\n\n' \
         >> "$OUT/VERDICT.txt"
-    printf 'This is NOT a negative result about the write. Either the shutter was never\n' \
-        >> "$OUT/VERDICT.txt"
-    printf 'pressed, or the release refused to fire (no lens mounted would do it).\n' \
-        >> "$OUT/VERDICT.txt"
+    log "counter did not move -- probing whether the HOST can fire the shutter (D042)"
+    if timeout 60 xt1-gphoto2 --trigger-capture > "$OUT/host-release-probe.txt" 2>&1; then
+        HOST_RELEASE=yes
+    else
+        HOST_RELEASE=no
+    fi
+    COUNTER_PROBE="$(counter)"
+    printf 'host-side --trigger-capture: %s (counter now %s)\n\n' \
+        "$HOST_RELEASE" "${COUNTER_PROBE:-<unreadable>}" >> "$OUT/VERDICT.txt"
+
+    if [ "$HOST_RELEASE" = no ] \
+       && [ -n "$COUNTER_PROBE" ] && [ "$COUNTER_PROBE" = "$COUNTER_START" ]; then
+        printf 'The HOST cannot fire the shutter either, and the counter still has not\n' \
+            >> "$OUT/VERDICT.txt"
+        printf 'moved. The release is inhibited on EVERY path, so this run is INVALID --\n' \
+            >> "$OUT/VERDICT.txt"
+        printf 'it carries no information about the body button. Do NOT record a verdict.\n\n' \
+            >> "$OUT/VERDICT.txt"
+        printf 'Leading cause: a fully manual / adapted lens with SHOOT WITHOUT LENS = OFF.\n' \
+            >> "$OUT/VERDICT.txt"
+        printf 'That default returns on a factory reset. See F015 and D042.\n' \
+            >> "$OUT/VERDICT.txt"
+    else
+        printf 'The host CAN fire the shutter, so the release is not inhibited. The body\n' \
+            >> "$OUT/VERDICT.txt"
+        printf 'button was most likely never pressed inside an open window -- re-run.\n' \
+            >> "$OUT/VERDICT.txt"
+        printf 'Still NOT a negative result about the write.\n' >> "$OUT/VERDICT.txt"
+    fi
 fi
 
 cat "$OUT/VERDICT.txt" | tee -a "$OUT/run.log"

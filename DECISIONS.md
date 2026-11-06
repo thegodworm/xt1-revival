@@ -4,6 +4,90 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D043 — Objective #2's "Disproved" label is downgraded to Unknown
+
+**Date:** 2026-11-06 · **Status:** accepted
+
+F005 recorded DRIVE/`capturemode` (`0xD201`) as **Disproved** on the reasoning that the
+camera's own enumeration offered **exactly one** legal value and refused six writes. The
+refusal was real. The reasoning attached to it was not.
+
+Today three unrelated properties behave identically in the same session:
+
+```
+capturemode   Current: Self-timer   Choice: 0 Self-timer     (only legal value)
+focusmode     Current: Manual       Choice: 0 Manual         (only legal value)
+expprogram    Current: M            Choice: 0 M              (only legal value)
+```
+
+Three unrelated properties cannot all be hard-wired single-valued firmware constants.
+
+The decisive evidence is `expprogram`, because this repo has it measured twice. On
+2026-11-05 it was written **successfully to `M`, `A` and `S`** — three accepted values,
+recorded in the capability matrix and labelled Confirmed. Today it enumerates **one**.
+The enumeration is therefore **dynamic**: it reports what the body will currently accept,
+not a fixed set. So "one legal value" is a *symptom of the camera's present state being
+mirrored back*, not evidence that a setting is unreachable.
+
+**A premise I used earlier today was wrong, and is withdrawn:** I claimed `capturemode`'s
+single value had changed from single-frame to self-timer and argued from the change. It
+had not. The capability matrix already recorded that libgphoto2 labels this body's single
+value `Self-timer` (`0xD201 = 4` via its `fuji_releasemode` table) on 2026-11-05, while
+noting the dial sits at `S` and `capturedelay` is `0.0s`, so the label is probably a
+mis-mapping for single-frame. Today's `capturedelay: 0,000s` **corroborates that earlier
+reading** rather than contradicting it. The value did not move; I misread my own record.
+`expprogram` carries this decision instead.
+
+**So objective #2 is Unknown, not Disproved.** Per D007 it remains last in priority and
+the physical dial is stuck in a benign position, so this changes sequencing not at all —
+but a Disproved label that rests on withdrawn reasoning is worse than an Unknown one,
+because it stops anyone looking again.
+
+**Reverses to Disproved if:** a re-test establishes refusal by a mechanism that does not
+depend on the enumeration's cardinality — e.g. a `SetDevicePropValue` refused with a
+specific error while the camera's displayed release mode is known and the requested value
+is one the body is physically in a position to accept.
+
+---
+
+## D042 — A refused *release* is never reported as an Experiment 7 result
+
+**Date:** 2026-11-06 · **Status:** accepted
+
+Experiment 7 asks whether a frame triggered by the **camera's own shutter button**
+honours a host-written ISO. It has three preconditions, and until today only two were
+guarded:
+
+1. the mode gate is open — guarded since D009;
+2. the ISO write actually landed — guarded since D023;
+3. **the shutter actually fired** — not guarded, until now.
+
+Today the user pressed the body shutter inside two open windows and reported *"nothing
+happens"*. The ISO write **had** landed (readback 320). Read naively that is the
+project's worst outcome: the body ignores host-written ISO, product becomes a tethered
+rig, ESP32 go-recommendation reverses.
+
+It was none of those. `shuttercounter` stayed at **48849** across five independent
+release attempts, including two host-side ones — the release never actuated at all, on
+any path. See [F015](docs/findings/F015-release-inhibited-on-all-paths.md).
+
+**Rule:** the experiment's verdict is gated on the camera's own `shuttercounter`
+incrementing. If it does not, the outcome is `INVALID — release did not fire`, a distinct
+outcome from `NOT HONOURED`, and the user's report of pressing the button is treated as
+*an attempt*, not *an actuation*. A user saying "I pressed it" is not evidence that the
+shutter fired; the counter is.
+
+**Why this is a fourth rule and not a restatement:** D019 guards the result against the
+request, D023 guards the verdict on the write landing, D027 guards read ordering and
+duration. All three passed today. None of them asks whether the physical event under
+study occurred. The counter is the only witness to that, and it is free to read.
+
+**Corollary:** before concluding anything about the *body* button, confirm the *host* can
+fire the shutter. A host-side release attempt costs one command, needs nobody present,
+and distinguishes "this button is inert" from "this camera is not releasing".
+
+---
+
 ## D041 — Addresses in the main module are quoted as real virtual addresses, not carve offsets
 
 **Date:** 2026-11-06 · **Status:** accepted

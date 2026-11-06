@@ -1,0 +1,14 @@
+[10:40:32] Experiment 15: does the RELEASE fire at all, from the host?
+[10:40:32] Purpose: discriminate 'body shutter button inert' from 'camera refuses to release on any path'
+[10:40:32] --- camera-side state that can block a release ---
+[10:40:32] counter before:
+[10:40:43] reading camera-side state that can block a release
+[10:40:56] HOST-TRIGGERED capture attempt (ISO 320 written in the same command line)
+exit=1
+[10:43:13] VERDICT: release inhibited on ALL paths.
+  shutter counter 48849 before and after; 5 independent release attempts:
+    2x --capture-tethered windows with user pressing the body shutter (10:24-10:28)
+    1x --capture-image-and-download  -> PTP Device Busy
+    2x --trigger-capture             -> Could not trigger capture
+  WORKING in the same session: property reads, ISO write (readback 320), live preview.
+  => Experiment 7 is INVALID, not negative. The body-shutter question is untested.
