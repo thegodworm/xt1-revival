@@ -1,0 +1,31 @@
+[15:56:04] Experiment 7 (re-arming). target ISO 320, window 180s, deadline 1500s
+[15:56:12] shutter counter baseline = 48851
+[15:56:12] attempt 1: writing ISO 320 and opening a 180s window (counter 48851)
+[15:59:13] attempt 1 closed. in-session ISO readback = 1600
+[15:59:13]   (this attempt logged at least one PTP error -- see attempt-1.txt)
+[15:59:13]   WRITE DID NOT LAND: gphoto2 reported the iso write as failed
+[15:59:21] attempt 2: writing ISO 320 and opening a 180s window (counter 48851)
+[16:00:19] attempt 2 closed. in-session ISO readback = 1600
+[16:00:19]   (this attempt logged at least one PTP error -- see attempt-2.txt)
+[16:00:19]   WRITE DID NOT LAND: gphoto2 reported the iso write as failed
+[16:00:19] FRAME ARRIVED after attempt 2
+EXPERIMENT 7 (re-arming) -- does the camera physical shutter honour a host ISO write?
+
+requested ISO        : 320
+attempts made        : 2
+shutter counter start: 48851
+shutter counter end  : 48854
+frames downloaded    : 2
+triggered by         : the camera physical shutter button
+write landed         : no (gphoto2 reported the iso write as failed)
+
+OUTCOME: INVALID -- the ISO write did not land, so the camera was never
+asked the question under test. Reason: gphoto2 reported the iso write as failed
+
+Any frames in this directory were shot at the camera own value and say
+NOTHING about whether a physical press honours a host ISO. Re-run once
+property writes succeed again -- see F006 and D022.
+
+Frames were still delivered to the host, which is a finding about the
+delivery path in its own right. EXIF recorded in exif.txt.
+[16:00:20] evidence: logs/exp-07-20261106-155300/rearm2

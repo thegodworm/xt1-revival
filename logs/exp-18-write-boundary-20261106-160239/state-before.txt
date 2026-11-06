@@ -1,0 +1,14 @@
+Label: ISO Speed
+Current: 1600
+Label: Shutter Speed
+Current: 1/250
+Label: WhiteBalance
+Current: Daylight
+Label: Exposure Program
+Current: M
+Label: Film Simulation
+Current: PROVIA/Standard
+Label: Still Capture Mode
+Current: Self-timer
+Label: F-Number
+Current: (null)

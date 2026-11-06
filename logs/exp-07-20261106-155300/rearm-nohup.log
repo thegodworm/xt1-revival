@@ -1,0 +1,17 @@
+[15:54:56] Experiment 7 (re-arming). target ISO 320, window 180s, deadline 1500s
+[15:55:03] attempt 1: writing ISO 320 and opening a 180s window (counter )
+[15:55:04] attempt 1 closed. in-session ISO readback = <unreadable>
+[15:55:04]   (this attempt logged at least one PTP error -- see attempt-1.txt)
+[15:55:04]   WRITE DID NOT LAND: no in-session read-back, so the write is unverified
+[15:55:11] attempt 2: writing ISO 320 and opening a 180s window (counter )
+[15:55:11] attempt 2 closed. in-session ISO readback = <unreadable>
+[15:55:11]   (this attempt logged at least one PTP error -- see attempt-2.txt)
+[15:55:11]   WRITE DID NOT LAND: no in-session read-back, so the write is unverified
+[15:55:18] attempt 3: writing ISO 320 and opening a 180s window (counter )
+[15:55:19] attempt 3 closed. in-session ISO readback = <unreadable>
+[15:55:19]   (this attempt logged at least one PTP error -- see attempt-3.txt)
+[15:55:19]   WRITE DID NOT LAND: no in-session read-back, so the write is unverified
+[15:55:26] attempt 4: writing ISO 320 and opening a 180s window (counter )
+[15:55:26] attempt 4 closed. in-session ISO readback = <unreadable>
+[15:55:26]   (this attempt logged at least one PTP error -- see attempt-4.txt)
+[15:55:26]   WRITE DID NOT LAND: no in-session read-back, so the write is unverified

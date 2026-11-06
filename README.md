@@ -3,37 +3,54 @@
 Open-source hardware and software for restoring usability to a Fujifilm X-T1 whose
 upper-left control assembly (ISO dial, DRIVE dial) has a damaged conductive layer.
 
-**Status:** Phase 1 — camera communication discovery. Nothing built yet; we are
-establishing whether the dead controls can be replaced electronically at all.
+**Firmware policy:** stock firmware only. No flashing on this body — see
+[`docs/SAFETY.md`](docs/SAFETY.md) and [D029](DECISIONS.md).
 
-**Firmware policy:** stock firmware only. No flashing. See [`docs/SAFETY.md`](docs/SAFETY.md).
+---
 
-## The one question Phase 1 answers
+## Start here — pick your document
 
-> Can ISO and DRIVE mode be set remotely on an X-T1 running stock firmware, in a way
-> the camera actually honours — given that both are absolute-position mechanical dials
-> on the damaged plate?
+This repo has three entry points for three different readers. They are **derived** from the
+findings; where a synthesis and a finding disagree, the finding wins ([D048](DECISIONS.md)).
 
-Everything downstream (ESP32 controller, film recipes, custom firmware) is gated on
-that answer.
+| You are | Read | It gives you |
+|---|---|---|
+| **anyone — the owner, a newcomer, a non-engineer** | **[`docs/OVERVIEW.md`](docs/OVERVIEW.md)** | what is broken, what works today, what is still unknown. Plain language, no jargon. |
+| **a technical reader** | **[`docs/RESEARCH.md`](docs/RESEARCH.md)** | the whole investigation with its reasoning and measurements, synthesised |
+| **an agent working on this** | **[`docs/AGENT-GUIDE.md`](docs/AGENT-GUIDE.md)** | the rules, the traps, the tooling invariants, the session checklist. Read it **before** touching anything. |
 
-## Current state of the answer
+Primary sources, authoritative over all three: [`docs/findings/`](docs/findings/)
+(F001–F018), [`DECISIONS.md`](DECISIONS.md) (D001–D048),
+[`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md),
+[`protocol/usb-ptp/capability-matrix.md`](protocol/usb-ptp/capability-matrix.md).
+
+## The question Phase 1 had to answer
+
+> Can ISO and DRIVE mode be set remotely on an X-T1 running stock firmware, in a way the
+> camera actually honours — given that both are absolute-position mechanical dials on the
+> damaged plate?
+
+**Answered for ISO: yes.** Everything downstream is gated on the remaining row.
 
 | Question | Status | Evidence |
 |---|---|---|
-| Does libgphoto2 know the X-T1? | **Confirmed** | [F002](docs/findings/F002-libgphoto2-xt1-support.md) |
-| Does its driver claim config + capture support? | **Confirmed** | [F002](docs/findings/F002-libgphoto2-xt1-support.md) |
-| Is there a documented host-takes-control mechanism? | **Confirmed in source** | [F002](docs/findings/F002-libgphoto2-xt1-support.md) — `prioritymode = USB` |
-| Does *this* camera advertise those properties? | **Unknown** | needs Experiment 1 |
-| Can ISO be written and does it stick? | **Unknown** | needs Experiment 3 |
-| Can DRIVE be written and does it stick? | **Unknown** | needs Experiment 4 |
-| Do the dead dials report a usable position? | **Unknown** | needs Experiment 0 |
+| Does the camera expose a controllable property set at all? | **Confirmed** — 168 properties, but only in `PC SHOOT FIXED` | [F004](docs/findings/F004-usb-enumeration-mtp-mode.md), [F005](docs/findings/F005-iso-write-confirmed.md) |
+| **Can ISO be written and honoured?** | **Confirmed** — EXIF-verified on two frames | [F005](docs/findings/F005-iso-write-confirmed.md) |
+| Does a host-written ISO survive the session ending? | **No** — by design, the controller must stay attached | [F005](docs/findings/F005-iso-write-confirmed.md) |
+| Shutter speed, exposure mode, the whole film-recipe surface? | **Confirmed writable** — the stuck-Av fault does not apply when tethered | [F005](docs/findings/F005-iso-write-confirmed.md) |
+| Can DRIVE be written? | **Unknown** — 6 writes refused; the explanation was withdrawn | [F005](docs/findings/F005-iso-write-confirmed.md), [D043](DECISIONS.md) |
+| Do the dead dials report a usable position? | **Disproved** — no zero-hardware fix | [F003](docs/findings/F003-dial-positions.md), [D005](DECISIONS.md) |
+| **Does the camera's own shutter button honour a host-written ISO?** | **Unknown — 3 attempts, no valid answer.** Decides walkaround camera vs tethered rig | [F015](docs/findings/F015-release-inhibited-on-all-paths.md), [F018](docs/findings/F018-connection-modes-and-first-session-writes.md) |
+| Is there a service interface, and is the calibration data safe? | **Confirmed** / **captured** | [F009](docs/findings/F009-jig-mode-confirmed.md), [F012](docs/findings/F012-calibration-data-captured.md) |
+| Firmware: architecture and load base? | **Confirmed** — ARM32, base `0x0193ffb8` | [F013](docs/findings/F013-bootrom-captured-arm32-confirmed.md), [F014](docs/findings/F014-main-module-load-base-solved.md) |
+
+**Milestones 00 and 01 are closed.** The ESP32 build is recommended
+([D018](DECISIONS.md)) with the product shape still open on the bolded row above.
 
 ## Layout
 
-This repo is one directory inside the project root. The large per-body binaries sit
-*beside* it rather than inside it, so that no `.gitignore` rule is the only thing
-keeping them out of a commit (D040).
+The large per-body binaries sit *beside* this repo rather than inside it, so that no
+`.gitignore` rule is the only thing keeping them out of a commit ([D040](DECISIONS.md)).
 
 ```
 ~/Projects/XT1-Revival/
@@ -46,44 +63,54 @@ keeping them out of a commit (D040).
 └── IDEA.md           where this started
 ```
 
-Ghidra itself is at `/opt/ghidra`, with `ghidra` and `ghidra-headless` on PATH — see
+Ghidra is at `/opt/ghidra`, with `ghidra` and `ghidra-headless` on PATH — see
 [`reverse-engineering/ghidra/README.md`](reverse-engineering/ghidra/README.md).
 
 Inside the repo:
 
 ```
-docs/findings/     numbered findings, each in the section-8 reporting format
-docs/             conventions, safety rules, experiment protocols
-protocol/usb-ptp/ capability matrix, PTP property notes
-protocol/wifi/    Fujifilm Camera Remote protocol notes
-protocol/captures/ packet captures (gitignored if large)
-host/python/      the control bridge (Milestone 02, not started)
-esp32/            controller firmware (Milestone 03, not started)
-reverse-engineering/ static firmware analysis (read-only workstream)
-tools/            reproducible experiment scripts
+docs/              OVERVIEW · RESEARCH · AGENT-GUIDE · EXPERIMENTS · SAFETY
+docs/findings/     F001-F018, each in the directive's section-8 reporting format
+protocol/usb-ptp/  capability matrix, PTP property notes, libgphoto2 reference source
+protocol/jig/      service-protocol logs and the calibration dump's hash
+protocol/wifi/     Fujifilm Camera Remote notes (not started)
+host/python/       the control bridge (Milestone 02, not started)
+esp32/             controller firmware (Milestone 03, not started)
+reverse-engineering/  static firmware analysis — read-only workstream
+tools/             reproducible experiment scripts and analysis tools
+logs/              raw per-run evidence, including runs that produced retracted verdicts
 ```
 
 ## Running the experiments
 
 ```bash
 source tools/xt1-env.sh     # puts a rootless gphoto2 on PATH
-xt1-gphoto2 --auto-detect
+xt1-gphoto2 --auto-detect   # NEVER bare `gphoto2` — see D047
 ```
 
-`tools/xt1-env.sh` exists because `gphoto2` could not be installed system-wide
-(no passwordless sudo on this host). See [F001](docs/findings/F001-host-environment.md).
+`xt1-env.sh` exists because `gphoto2` could not be installed system-wide (no passwordless
+sudo on this host — [F001](docs/findings/F001-host-environment.md),
+[D001](DECISIONS.md)). `xt1-gphoto2` pins the USB port and refuses to run with no Fujifilm
+device present; bare `gphoto2` will send your session to any USB stick with a `DCIM`
+folder and answer convincingly ([D047](DECISIONS.md)).
 
 ## Conventions
 
-Every technical claim carries one of five labels. This is not decoration — the
-project's failure mode is believing a setting is controllable because it appeared in
-a property listing.
+Every technical claim carries one of five labels. This is not decoration — the project's
+failure mode is believing a setting is controllable because it appeared in a property
+listing, and libgphoto2 **fabricates** 60 such properties for every Fuji body
+([D006](DECISIONS.md)).
 
 - **Confirmed** — directly verified, reproducible, evidence attached.
 - **Observed** — seen once or in one configuration; not yet reproduced.
 - **Inferred** — follows from other evidence but not directly tested.
 - **Unknown** — open question, named next step.
 - **Disproved** — tested and false. Just as valuable as Confirmed; record it.
+
+A verdict additionally has to survive four guards before it is printed — see
+[`docs/AGENT-GUIDE.md`](docs/AGENT-GUIDE.md) §1 and
+[`docs/RESEARCH.md`](docs/RESEARCH.md) §6, which is the log of what happened before those
+guards existed.
 
 New findings go in `docs/findings/` as `F0NN-slug.md` using
 [`docs/FINDINGS_TEMPLATE.md`](docs/FINDINGS_TEMPLATE.md).

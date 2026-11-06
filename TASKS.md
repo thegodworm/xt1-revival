@@ -66,6 +66,36 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started · `[🖐]` needs t
 
 ### Needs the camera — next session
 
+- [x] **Experiment 7, run 4 (2026-11-06 15:53–16:00) — INVALID.** Release works, delivery
+      works: the owner's presses took the counter `48851 → 48854` and **2 frames reached
+      the host**. But every write was refused (`0x2019`), so the frames carry the camera's
+      own ISO 1600 and the question was never asked. **The write blockade is now the only
+      remaining obstacle to Experiment 7** → `F018 §4`
+- [ ] 🖐 **Experiment 7, run 5 — the one that matters.** New protocol from `F018 §5`:
+      re-enumerate with `tools/xt1-usb-reset.py`, then spend the **first** session on the
+      write that matters — **no capability probe first**, which is what appears to have
+      defeated run 4 — and hold it open for the press. ~10 min with the owner present.
+      **Highest value left in the project**
+- [ ] **Experiment 19 — does a property write land in `PC SHOOT AUTO`?** New, cheap,
+      never attempted in that mode. `PC SHOOT FIXED` does **not** write frames to the SD
+      card, which is wrong for the walkaround shape the owner chose; `AUTO` does. One
+      session, one ISO write, one read-back, no press → `F018 §2`
+- [ ] **Experiment 20 — is the first-session write pattern real?** `F018 §5`: one write
+      landed at 15:54:18, then four refused within 70 s with nothing else changed. Two
+      mechanisms predict it ("first session after enumeration wins" vs "a session that
+      ends badly wedges the next") and they imply different remedies. Host-only, needs
+      only a connected camera → `tools/xt1-usb-reset.py`
+- [ ] **Experiment 18 — is the blockade per-property or session-global?** A
+      white-balance write appears to have landed while ISO and shutter speed were
+      refused, which would change the model substantially. **Unverified**, deliberately
+      excluded from F018's conclusions; the run recorded a starting state and did not
+      complete → `logs/exp-18-write-boundary-20261106-160239/`
+- [ ] 🖐 **Recommend `AUTO POWER OFF` → `OFF` before the next camera session.** The body
+      dropping off the bus has interfered with a large fraction of the experiments on
+      record. Rear-menu, undamaged controls. Found by the owner, not by us → `F018 §3`
+- [ ] 🖐 **Restore white balance to `Automatic`** — currently `Daylight` from the
+      incomplete exp-18 run. Owed to the owner
+
 - [x] **Experiment 7, run 3 (2026-11-06) — INVALID.** The ISO 320 write *landed* this
       time (readback `320`, twice), the user pressed the body shutter inside two open
       windows — and `shuttercounter` never moved from **48849**. A host-side capture and
@@ -340,6 +370,26 @@ Static, desk-only work. Nothing here touches the camera. See
 - [ ] Confirm how to **leave** jig mode (presumably a power cycle — untested, F009)
 - [ ] ⛔ **Barred by D029:** `cfgdata write`/`save`, `ram write`, `rtc write`,
       `xe2 firmware`. Not on the table, in the same tool as the items above
+
+## Documentation — the human/agent split (Milestone 00 + Agent 06)
+
+Requested by the owner 2026-11-06: *"gather all the observations and make an abstract
+overview for non-techies … and a technical in-depth research … separate infos for humans
+vs infos for agents."* Decision recorded as `D048`.
+
+- [x] **`docs/OVERVIEW.md`** — plain language, no jargon, for the owner and anyone else
+- [x] **`docs/RESEARCH.md`** — technical synthesis across F001–F018 with the reasoning,
+      including §6, the error record: 3 retracted verdicts and 7 corrected claims
+- [x] **`docs/AGENT-GUIDE.md`** — agent operating manual: the four verdict guards, the
+      hard limits, camera handling, tooling invariants, session checklist
+- [x] **`README.md` rewritten as a router** — and its status table **corrected**: it still
+      said ISO writability was `Unknown`, two days after `F005` confirmed it. That
+      staleness is what `D048` exists to prevent
+- [x] Every link target in the four documents verified to exist
+- [ ] Keep them current: a conclusion that changes for a human is propagated in the **same
+      commit** as the finding (`D048` rule 2, `AGENT-GUIDE.md` §7)
+- [ ] Owner's five-mode connection guide reconciled against this body → `F018 §1`:
+      the X-T1 has **three** modes, and **no settings backup/restore mode exists** on it
 
 ## Blocked on a decision, not on work
 

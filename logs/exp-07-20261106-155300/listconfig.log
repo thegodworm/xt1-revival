@@ -1,0 +1,20 @@
+xt1-env ready
+  gphoto2 : /home/thegodworm/.local/xt1-tools/usr/bin/gphoto2 (user-local prefix /home/thegodworm/.local/xt1-tools)
+  camera  : Fujifilm X-T1, USB 04cb:02bf
+  logs    : /home/thegodworm/Projects/XT1-Revival/xt1-revival/protocol/usb-ptp/logs
+  use     : xt1-gphoto2 --auto-detect
+
+*** Error ***              
+This camera does not provide any configuration options.
+*** Error (-6: 'Unsupported operation') ***       
+
+For debugging messages, please use the --debug option.
+Debugging messages may help finding a solution to your problem.
+If you intend to send any error or debug messages to the gphoto
+developer mailing list <gphoto-devel@lists.sourceforge.net>, please run
+gphoto2 as follows:
+
+    env LANG=C gphoto2 --debug --debug-logfile=my-logfile.txt --list-config
+
+Please make sure there is sufficient quoting around the arguments.
+

@@ -109,17 +109,16 @@ xt1-reap-orphans() {
 
 # Wrapper that takes the lock, releases the camera from gvfs, then talks to it.
 # Prefer this over bare gphoto2.
+# This function is a THIN DELEGATE to tools/bin/xt1-gphoto2 and must stay that way.
+#
+# It used to be a second, independent implementation of the same locking logic. On
+# 2026-11-06 the executable gained port pinning (D047) and this function did not, so
+# any script that sourced xt1-env.sh kept talking to a Ventoy USB stick while a direct
+# shell call worked correctly. Two bodies of code for one behaviour means a fix can
+# land on one and silently miss the other -- and the miss is invisible, because both
+# paths return plausible-looking output. One implementation, one place to fix it.
 xt1-gphoto2() {
-    (
-        if ! flock -w "${XT1_LOCK_WAIT:-900}" 9; then
-            echo "xt1-env: camera lock busy after ${XT1_LOCK_WAIT:-900}s -- another" >&2
-            echo "  process holds the X-T1. Not running. (D024)" >&2
-            exit 75
-        fi
-        export XT1_LOCK_HELD=1
-        xt1-release-camera
-        "$XT1_GPHOTO2" "$@"
-    ) 9>"$XT1_LOCK"
+    "$XT1_BIN_DIR/xt1-gphoto2" "$@"
 }
 export -f xt1-release-camera xt1-reap-orphans xt1-gphoto2 2>/dev/null || true
 
@@ -128,7 +127,8 @@ export -f xt1-release-camera xt1-reap-orphans xt1-gphoto2 2>/dev/null || true
 # execs its argument directly: `timeout 90 xt1-gphoto2 ...` exited 127 without ever
 # reaching the camera, and a script watching only the shutter counter cannot tell that
 # apart from a camera refusing to fire. See tools/bin/xt1-gphoto2 and D044.
-export PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/bin:$PATH"
+export XT1_BIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/bin"
+export PATH="$XT1_BIN_DIR:$PATH"
 
 # Known USB identity of the X-T1, from libgphoto2's device table.
 # camlibs/ptp2/library.c:2633 -> {"Fuji:Fujifilm X-T1", 0x04cb, 0x02bf, PTP_CAP|PTP_CAP_PREVIEW}

@@ -1,0 +1,31 @@
+
+*** Error ***              
+This camera does not provide any configuration options.
+
+*** Error ***              
+This camera does not provide any configuration options.
+
+*** Error ***              
+This camera does not provide any configuration options.
+
+*** Error ***              
+This camera does not provide any configuration options.
+
+*** Error ***              
+This camera does not provide any configuration options.
+
+*** Error ***              
+This camera does not provide any configuration options.
+*** Error (-6: 'Unsupported operation') ***       
+
+Waiting for 180 seconds for events from camera. Press Ctrl-C to abort.
+For debugging messages, please use the --debug option.
+Debugging messages may help finding a solution to your problem.
+If you intend to send any error or debug messages to the gphoto
+developer mailing list <gphoto-devel@lists.sourceforge.net>, please run
+gphoto2 as follows:
+
+    env LANG=C gphoto2 --debug --debug-logfile=my-logfile.txt --set-config prioritymode=USB --set-config iso=320 --get-config iso --capture-tethered=180s --filename logs/exp-07-20261106-155300/rearm/frame-shutter-%n.%C
+
+Please make sure there is sufficient quoting around the arguments.
+

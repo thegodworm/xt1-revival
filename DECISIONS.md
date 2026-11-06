@@ -4,6 +4,98 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D048 — Human-facing and agent-facing documentation are separate artifacts
+
+**Date:** 2026-11-06 · **Status:** accepted
+
+The owner's observation, and it is correct: *"most of what you did was fast and
+automatic"*, and the record had become something only its author could read. Seventeen
+findings, forty-seven decisions and a capability matrix are a complete record and a poor
+explanation. Worse, `README.md`'s status table still said ISO writability was **Unknown**
+— answered **Confirmed** on 5 November, two days of work earlier. The one document a
+reader meets first was the most stale thing in the repo.
+
+The failure is not missing documentation. It is **one audience assumed where there are
+three**, each needing a different thing from the same facts:
+
+| Audience | Document | Wants |
+|---|---|---|
+| The owner, and anyone else | [`docs/OVERVIEW.md`](docs/OVERVIEW.md) | what is broken, what works now, what it will feel like to use, what is still unknown. **No jargon, no PTP codes.** |
+| A technical reader | [`docs/RESEARCH.md`](docs/RESEARCH.md) | the whole picture with the reasoning and the measurements, synthesised across findings |
+| An agent | [`docs/AGENT-GUIDE.md`](docs/AGENT-GUIDE.md) | the rules, the traps, the tooling invariants, the session checklist. **Procedure, not findings.** |
+
+`README.md` becomes a router to those three and stops carrying state of its own.
+
+Three rules follow, and they are the part that has to be enforced:
+
+1. **Findings and decisions remain authoritative.** The three documents above are
+   *derived*. Where a synthesis and a finding disagree, the finding wins, and the
+   synthesis is the thing that is wrong.
+2. **A conclusion that changes for a human must be propagated in the same commit.** The
+   stale-README failure happened because a finding was the only place a change landed.
+   This is now a session-checklist item in `AGENT-GUIDE.md` §7.
+3. **Do not answer the owner out of `AGENT-GUIDE.md`, and do not send them there.** It
+   is procedure written for a machine; handing it over is how a question about a camera
+   gets answered with a lock protocol.
+
+Why a rule rather than just doing it: every previous recording rule (D019, D023, D027,
+D037, D039, D042, D045, D046) governs **whether a claim is true**. None governs **whether
+anyone can read it**. A project whose correctness discipline is excellent and whose
+legibility is poor still fails the owner — and legibility decays silently, because the
+author can always read their own notes.
+
+**Reverses if:** the split produces drift — three documents disagreeing — faster than it
+produces comprehension. The fallback is a single technical document plus a short
+plain-language summary at its head, accepting worse separation for less duplication.
+
+---
+
+## D047 — The USB port is pinned, and there is one implementation of the wrapper
+
+**Date:** 2026-11-06 · **Status:** accepted
+
+`gphoto2` enumerates **any** mass-storage device containing a `DCIM` folder as a camera,
+and sorts by port. A mounted Ventoy install stick on this host sorted *ahead* of the
+X-T1, so with no explicit `--port` every command in a session went to the flash drive:
+
+```
+$ xt1-gphoto2 --get-config iso
+*** Error *** This camera does not provide any configuration options.
+```
+
+That is a flash drive correctly reporting it has no settings. Read as a camera answer it
+is **indistinguishable from the `MTP(PTP)` storage profile** — so the obvious next step
+would have been to send the owner back to a menu they had already set correctly, which is
+exactly the round trip that cost a session on 4 November (F004, D009).
+
+So `tools/bin/xt1-gphoto2`:
+
+- resolves the `04cb` device from `lsusb` and injects `--port usb:BBB,DDD`;
+- leaves a caller-supplied `--port` alone;
+- and **refuses to run at all** when no `04cb` device is present, rather than letting
+  gphoto2 choose something else. A missing camera must not be answerable.
+
+Verified in both directions before use.
+
+The second half of this decision is the more general one. The fix worked from an
+interactive shell and the experiment scripts **still talked to the flash drive**, because
+`tools/xt1-env.sh` carried a *second, independent implementation* of the wrapper as a
+bash function — and a function shadows an executable for anything that sources the env.
+One behaviour, two implementations, so the fix landed on one and silently missed the
+other.
+
+**The function is now a thin delegate to the executable.** There is one implementation.
+
+This is a sibling of D044 (the wrapper must be a real executable so `timeout`/`env`/
+`nohup` can exec it) and the two together mean: **one entry point, reachable the same way
+from an interactive shell, a sourced script and an exec'd child.** When fixing any
+wrapper in this project, grep for other copies of it first.
+
+**Reverses if:** pinning ever selects the wrong `04cb` device — e.g. two Fujifilm bodies
+on one host. The port resolution would then need the serial, not just the vendor ID.
+
+---
+
 ## D046 — A base-address claim requires an absolute-pointer population to exist first
 
 **Date:** 2026-11-06 · **Status:** accepted

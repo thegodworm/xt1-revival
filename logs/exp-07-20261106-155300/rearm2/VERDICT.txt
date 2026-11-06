@@ -1,0 +1,19 @@
+EXPERIMENT 7 (re-arming) -- does the camera physical shutter honour a host ISO write?
+
+requested ISO        : 320
+attempts made        : 2
+shutter counter start: 48851
+shutter counter end  : 48854
+frames downloaded    : 2
+triggered by         : the camera physical shutter button
+write landed         : no (gphoto2 reported the iso write as failed)
+
+OUTCOME: INVALID -- the ISO write did not land, so the camera was never
+asked the question under test. Reason: gphoto2 reported the iso write as failed
+
+Any frames in this directory were shot at the camera own value and say
+NOTHING about whether a physical press honours a host ISO. Re-run once
+property writes succeed again -- see F006 and D022.
+
+Frames were still delivered to the host, which is a finding about the
+delivery path in its own right. EXIF recorded in exif.txt.

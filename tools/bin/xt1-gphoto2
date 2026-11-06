@@ -32,6 +32,43 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=/dev/null
 source "$HERE/../xt1-env.sh" >&2 || exit 1
 
+# Pin the port to the Fujifilm body. THIS IS LOAD-BEARING, not tidiness.
+#
+# gphoto2 with no --port picks the FIRST entry from --auto-detect. Any USB mass-storage
+# device with a DCIM directory also enumerates as a camera, under the generic
+# "Mass Storage Camera" driver, and it sorts before "Fuji Fujifilm X-T1". On 2026-11-06
+# a Ventoy install stick was mounted at /media/thegodworm/Ventoy and every command in a
+# session went to the STICK:
+#
+#     $ xt1-gphoto2 --get-config iso
+#     *** Error *** This camera does not provide any configuration options.
+#
+# That message is a flash drive correctly reporting it has no settings. Read as a camera
+# answer it looks exactly like the MTP(PTP) storage profile (D009) — i.e. like "the user
+# left the camera in the wrong menu mode" — and the next step would have been to send
+# them to a menu that was already set correctly. Sixth instance of the project's
+# recurring mistake: a response that never came from the thing under test. See D047.
+#
+# So: resolve the 04cb port from lsusb and inject it, unless the caller named one.
+if [ -z "${XT1_NO_PORT_PIN:-}" ]; then
+    _pin=1
+    for _a in "$@"; do
+        case "$_a" in --port|--port=*) _pin=0 ;; esac
+    done
+    if [ "$_pin" = 1 ]; then
+        # lsusb prints "Bus 003 Device 018: ID 04cb:02bf ..." -> "usb:003,018"
+        _p="$(lsusb 2>/dev/null | awk '/ID 04cb:/ {printf "usb:%s,%s\n", $2, substr($4,1,length($4)-1); exit}')"
+        if [ -z "$_p" ]; then
+            echo "xt1-gphoto2: no Fujifilm device (04cb) on the USB bus. Not running." >&2
+            echo "  Refusing rather than letting gphoto2 auto-detect some other device." >&2
+            exit 76
+        fi
+        echo "xt1-gphoto2: pinned to $_p (D047)" >&2
+        set -- --port "$_p" "$@"
+    fi
+    unset _pin _a _p
+fi
+
 # Nested locking: if an ancestor already holds the camera lock, taking it again here
 # would block for XT1_LOCK_WAIT seconds and then fail, which would look like a busy
 # camera rather than a bug. Inherit instead.

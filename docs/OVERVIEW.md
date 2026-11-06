@@ -1,0 +1,207 @@
+# XT1 Revival — what this is, in plain language
+
+**For:** anyone, including you when you come back to this in three months. No electronics
+or programming knowledge assumed. Nothing here is addressed to an agent.
+
+If you want the engineering detail, read [`RESEARCH.md`](RESEARCH.md) afterwards. If you
+*are* an agent picking this project up, read [`AGENT-GUIDE.md`](AGENT-GUIDE.md) instead —
+this document is deliberately not precise enough to work from.
+
+**As of 6 November 2026.** Written after 17 investigations over four days.
+
+---
+
+## 1. What is broken
+
+A Fujifilm X-T1 from 2014. The camera works. What has failed is the **top-left group of
+controls**: a thin printed circuit under those dials has worn through, so the camera no
+longer receives anything when you turn them.
+
+Two things are lost there:
+
+- **The ISO dial.** ISO is how sensitive the sensor is to light. Low for daylight, high
+  for a dim room. It is one of the three settings you change constantly when shooting.
+- **The DRIVE dial.** Single shot, burst, bracketing, panorama, the filter modes.
+
+A third dial, on the **top right**, is also not reporting: the shutter-speed dial reads
+`A` wherever you put it. The practical effect is that the camera is stuck in **aperture
+priority** — you choose the aperture, the camera chooses the shutter speed, and you cannot
+override it.
+
+What still works: the aperture ring on the lens, the exposure-compensation dial, every
+button on the back, the screen, the card, and the shutter button (which was already
+repaired by hand).
+
+So the camera takes pictures today. It just takes them at **one fixed ISO you cannot
+change**, in **one exposure mode you cannot leave**.
+
+## 2. Why not just fix it
+
+Replacing the top plate costs more than the camera is worth. That is the whole reason this
+project exists: get the controls back **electronically**, from outside, without opening
+the camera up again.
+
+## 3. What we are trying to build
+
+Three possible outcomes, from least to most ambitious. We are still deciding between the
+first two, and that decision is waiting on one test (see §6).
+
+1. **A tethered rig.** Camera connected by cable to a computer; the computer sets ISO.
+   Fine on a desk, useless on a walk. **This already works today.**
+2. **A small box that lives on the camera.** A tiny controller with a screen and two
+   knobs — one for ISO, one for DRIVE — attached to the camera, replacing the dead dials.
+   This is the goal you chose. It needs the test in §6 to come back positive.
+3. **Modified camera software.** Reprogramming the camera itself to accept controls
+   elsewhere. **Deliberately not attempted** — see §8.
+
+## 4. What works today — this is the real result
+
+**A computer can change this camera's ISO, and the camera takes the picture at that
+value.** That was the open question the whole project hung on, and the answer is yes.
+
+It is not inferred from a settings list. It was proved by taking photographs and reading
+the ISO recorded inside the image files: two frames, one at ISO 400 and one at ISO 200,
+both values sent from the computer, neither reachable from the broken dial.
+
+More came with it, unasked:
+
+| | |
+|---|---|
+| **Shutter speed** | can be set from the computer — so the **stuck aperture-priority problem disappears** when connected. Full manual control. |
+| **Exposure mode** | can be set to manual or aperture-priority at will |
+| **Auto-ISO** | works when the computer asks for it, even though the camera's own menu refuses to offer it |
+| **Remote shutter** | the computer can take the picture |
+| **Live preview** | the computer can see through the lens |
+| **All the "film recipe" settings** | film simulation, highlight, shadow, colour, sharpness, noise reduction, dynamic range, white balance — all settable, all verified in real photographs |
+
+That last row matters more than it looks. Building a film-recipe system was planned as a
+late, maybe-impossible stage of the project. It turns out the camera already accepts every
+one of those settings from outside, today, with its original software.
+
+## 5. What does not work
+
+- **The DRIVE dial has no replacement yet.** The camera accepts the command and then
+  refuses it. We thought we understood why; we found that explanation was wrong, so this
+  is honestly **unexplained** rather than impossible. It is last in priority anyway,
+  because the broken dial happens to be stuck on *single shot* — the setting you would
+  pick if you got to choose.
+- **ISO does not stay.** Unplug, and the camera goes back to its own value. This is not a
+  bug to fix; it is a fact to design around. It means the end product is **"camera plus
+  attached controller"**, not "repaired camera". The controller has to stay connected.
+- **The camera sometimes refuses settings changes.** Intermittent: a change will work,
+  then the camera starts answering "busy" to everything while still happily answering
+  questions. It clears on its own when the cable is re-seated or the camera restarts. This
+  is currently the single biggest practical obstacle, and it is the reason the test in §6
+  has failed three times for reasons that had nothing to do with the question.
+
+## 6. The one thing still unknown — and it decides the product
+
+Every photograph proving ISO works was triggered **by the computer**. Nobody has yet
+established what happens when you **press the camera's own shutter button** while the
+computer has set a different ISO.
+
+- If the camera honours it → outcome 2 above. A camera you take out with a small box on
+  top. **Objective solved.**
+- If only computer-triggered shots honour it → outcome 1. A studio rig. Real, useful, but
+  not a camera you carry.
+
+This has been attempted **four times** and **not once produced a valid answer** — not a
+negative answer, no answer. Each time something unrelated failed first: the frames went to
+the card instead of the computer; the camera's shutter was inhibited by an unrelated menu
+setting; the ISO change was refused. Two of those three obstacles are now fixed and
+verified. The third is the "busy" problem in §5.
+
+It needs about ten minutes with the camera, the cable and you in the room. It is the
+highest-value ten minutes left in the project.
+
+## 7. What else we got along the way
+
+**A backup of the one thing that cannot be replaced.** Every camera leaves the factory
+with adjustment data unique to *its* sensor and *its* shutter. If that is lost, no
+download restores it — not even from Fujifilm. We found an undocumented service mode in
+the camera, confirmed it works on this body, and read that data out: 4.1 MB, verified as
+genuinely from this camera because the serial number inside it matches the one the camera
+reports by a completely different route.
+
+Two honest caveats: it is **a copy that has never been restored**, so it is a very good
+insurance policy and not a proven one — proving it would mean writing to the camera, which
+we will not do. And **it exists on one disk.** Please copy it somewhere else:
+
+```
+~/Projects/XT1-Revival/calibration/cfgdata-20261106-025113.bin
+```
+
+**A map of the camera's own software.** The official firmware was downloaded, taken apart,
+and is now readable as program code rather than as a wall of bytes. This is background
+work toward the DRIVE dial and toward understanding the camera's colour processing. It has
+produced good structural knowledge and **no practical gain for the dials yet**.
+
+## 8. What we have deliberately not done
+
+**We have not modified the camera's software, and are not going to on this body.**
+
+Someone on the internet tried exactly that, on an X-T1, on the same firmware version as
+yours. Their camera has been dead since: black screen, no response, every recovery route
+tried, none worked. The safe way to do this kind of thing — running modified software from
+the memory card while the camera's own copy stays untouched — exists for other Fujifilm
+models but **not for the X-T1**.
+
+Also not done: nothing has been bought, and no wires have been connected to the camera's
+internal contacts.
+
+## 9. Your side of it
+
+Things only you can do, because they involve hands and eyes:
+
+| | Status |
+|---|---|
+| Copy the calibration backup off this machine | **still outstanding** |
+| Set `AUTO POWER OFF` to `OFF` — the camera keeps falling asleep mid-experiment | **worth doing, see below** |
+| Fix the camera's clock — it is 12 hours out, so photo timestamps read as PM | 20 seconds, cosmetic |
+| The ten-minute shutter test in §6 | **the important one** |
+
+The camera also **reset itself to factory defaults** on 5–6 November. That was its backup
+battery going flat with the main battery out — normal for a camera this age, and the
+camera asking you for the date on power-on is the giveaway. It was not caused by anything
+we did. It did cost us a session, because one of the settings it reset was the one that
+lets the shutter fire with a manual lens attached.
+
+## 10. On the connection-mode guide you found
+
+Useful, and it answered a question we had been treating as settled — but it describes the
+**X-T2, X-T3 and X-T4, which have five connection modes. Your X-T1 has three**, and the
+differences matter:
+
+- The **"USB RAW convert / backup restore"** mode — the one that can save and restore your
+  camera settings — **is not on your camera.** It arrived with a later processor
+  generation. So there is no easy official way to back up the settings the factory reset
+  wiped. (The calibration backup in §7 is a different and lower-level thing; it is not a
+  settings backup.)
+- **"Turn off auto power off" is the genuinely useful tip**, and we should have found it
+  ourselves. The camera falling asleep and dropping off the cable has interfered with
+  roughly half the experiments on record.
+- One line in that guide reframes the goal, and not in our favour: in the tethered mode we
+  use, **photographs are saved only to the computer, not to the memory card.** A camera
+  you take out needs its pictures on the card. The other tethered mode saves to the card —
+  and nobody has tested whether settings can be changed in *that* mode. That is now a
+  real, named question, and it came out of your reading rather than ours.
+
+## 11. Short glossary
+
+| Term | What it means here |
+|---|---|
+| **USB / PTP** | the language cameras and computers speak over a cable. How we set ISO. |
+| **Tethering** | camera connected to a computer that is controlling it |
+| **`PC SHOOT FIXED`** | the camera menu setting that opens that control. Without it the camera pretends to be a card reader and nothing works. |
+| **EXIF** | the settings recorded inside every photo file. Our proof — the camera's own account of what it did. |
+| **Service / jig mode** | an undocumented diagnostic mode, the one Fujifilm's repair centres use |
+| **Calibration data** | per-camera factory adjustment numbers. Irreplaceable. |
+| **Firmware** | the camera's own software |
+| **Confirmed / Observed / Inferred / Unknown / Disproved** | how sure we are of a claim. Used strictly throughout. "Confirmed" means it was verified directly and can be reproduced. |
+
+## 12. Where to read next
+
+- **The engineering detail, and the reasoning** → [`RESEARCH.md`](RESEARCH.md)
+- **Every individual investigation, in its own words** → [`findings/`](findings/)
+- **Why the project does things the way it does** → [`../DECISIONS.md`](../DECISIONS.md)
+- **What is left to do** → [`../TASKS.md`](../TASKS.md)

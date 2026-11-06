@@ -1,0 +1,18 @@
+ISO                             : 1600
+Exposure Time                   : 1/250
+F Number                        : undef
+Exposure Program                : Manual
+Camera Model Name               : X-T1
+Software                        : Digital Camera X-T1 Ver5.52
+Film Mode                       : F0/Standard (Provia)
+Lens Model                      : 
+Date/Time Original              : 2026:11:07 03:59:28
+ISO                             : 1600
+Exposure Time                   : 1/250
+F Number                        : undef
+Exposure Program                : Manual
+Camera Model Name               : X-T1
+Software                        : Digital Camera X-T1 Ver5.52
+Film Mode                       : F0/Standard (Provia)
+Lens Model                      : 
+Date/Time Original              : 2026:11:07 03:59:29
