@@ -1,0 +1,11 @@
+=== ff80-guard ===
+when   : 2026-11-06T02:51:14+01:00
+command: ping
+key    : ping
+mode   : reads_only
+device : Bus 003 Device 007: ID 04cb:ff80 Fuji Photo Film Co., Ltd 
+fffw   : ccee949
+===
+ping 5313
+nop 00000000
+=== exit 0 ===

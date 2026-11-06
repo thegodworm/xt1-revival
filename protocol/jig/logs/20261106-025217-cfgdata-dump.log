@@ -1,0 +1,27 @@
+=== ff80-guard ===
+when   : 2026-11-06T02:52:17+01:00
+command: cfgdata dump -o /tmp/cfgdata-verify-2.bin
+key    : cfgdata dump
+mode   : reads_only
+device : Bus 003 Device 007: ID 04cb:ff80 Fuji Photo Film Co., Ltd 
+fffw   : ccee949
+===
+read 262144 bytes in 1.06 seconds 247.62 kB/s
+read 524288 bytes in 2.13 seconds 246.21 kB/s
+read 786432 bytes in 3.19 seconds 246.57 kB/s
+read 1048576 bytes in 4.25 seconds 246.69 kB/s
+read 1310720 bytes in 5.31 seconds 246.73 kB/s
+read 1572864 bytes in 6.38 seconds 246.55 kB/s
+read 1835008 bytes in 7.44 seconds 246.64 kB/s
+read 2097152 bytes in 8.50 seconds 246.86 kB/s
+read 2359296 bytes in 9.56 seconds 246.66 kB/s
+read 2621440 bytes in 10.62 seconds 246.90 kB/s
+read 2883584 bytes in 11.68 seconds 246.83 kB/s
+read 3145728 bytes in 12.74 seconds 246.85 kB/s
+read 3407872 bytes in 13.81 seconds 246.83 kB/s
+read 3670016 bytes in 14.86 seconds 246.92 kB/s
+read 3932160 bytes in 15.92 seconds 246.94 kB/s
+read 4194304 bytes in 16.99 seconds 246.94 kB/s
+read 4325376 bytes in 17.51 seconds 247.0 kB/s
+saved 4325376 bytes [0x0..0x420000] to /tmp/cfgdata-verify-2.bin
+=== exit 0 ===

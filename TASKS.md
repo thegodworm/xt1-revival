@@ -194,14 +194,34 @@ Static, desk-only work. Nothing here touches the camera. See
       `04cb:ff80` only. One `sudo install` for the operator; writes nothing to the camera
 - [ ] Capture this body's **normal-mode** USB descriptor (`lsusb -v -d 04cb:02bf`) so the
       PTP-vs-service interface-class contrast is measured, not cited (F009 limitation)
-- [ ] 🔒 `ff80 info` / `ping` — cheapest proof the transport answers at all. **First**
-      command if step 2 is approved, before anything tries to read megabytes (D032)
-- [ ] 🔒 **Calibration-data backup** (`ff80 cfgdata dump`) — the actually irreplaceable
-      asset (D031). Read-only, but a **separate** approval: vendor service protocol,
-      and needs the udev rule installed. X-T1 is **not** in this command's tested-model
-      list, so treat failure as likely-enough to test cheaply first
-- [ ] 🔒 Boot-ROM dump (`ff80 bootrom -o`) — X-T1 explicitly supported (F008 §7). Same gate
-- [ ] 🔒 Native debug logging (`ff80 syslog -o`) — request (c), no flashing needed. Same gate
+- [x] Udev rule **installed and effective** — confirmed 2026-11-06 02:49 by the ACL
+      `user:thegodworm:rw-` on the device node at a post-install enumeration. F012
+- [x] 🔒 `ff80 info` / `ping` — **CONFIRMED** 2026-11-06 02:50. Transport answers;
+      serial matches PTP's. Jig interface is the project's second working channel. F012
+- [x] 🔒 **Calibration-data backup** (`ff80 cfgdata dump`) — **DONE** 2026-11-06 02:51.
+      4,325,376 bytes `[0x0..0x420000]`, sha256 `0a72d65b…c3ee1`, hash in
+      `protocol/jig/MANIFEST.sha256`, blob gitignored. Verified two ways: a second
+      independent read is byte-identical, and the image carries this body's serial at
+      `0x11b` matching the PTP serial from F004 (D039). The X-T1 was **not** in this
+      command's tested-model list — it is now.
+      [F012](docs/findings/F012-calibration-data-captured.md)
+      ⚠ Still an **unverified copy, not a restore point** (D031) — restoring needs
+      `cfgdata write`, barred by D029
+- [ ] 🖐 **Operator: copy the dump off this machine.** Second copy at
+      `/home/thegodworm/xt1-calibration-backup/`, but both copies are on one disk.
+      The only artifact in this project nobody can re-download
+- [ ] 🔒 Boot-ROM dump (`ff80 bootrom -o`) — X-T1 explicitly supported (F008 §7).
+      **Refused by the guard** pending an explicit answer on the one-byte debug-RAM
+      write (`set_config_usb_debug(1)`, tag `0xf7`, non-persistent, restored on
+      completion). The operator's earlier "all" predates that correction, so it does
+      not cover it
+- [ ] 🔒 Native debug logging (`ff80 syslog -o`) — request (c), no flashing needed.
+      Same one-byte flag, same gate, same reason it is still refused
+- [ ] Resolve `08 FW Version?: 2.39` from jig `info` against the camera's `Ver5.52`
+      — different field, not a contradiction, unexplained (F012 limitation)
+- [ ] Map the dump's populated regions (`0x0–0x80000`, `0x100000–0x140000`,
+      `0x380000–0x420000`) against a published X-T1 `cfgdata` layout if one exists.
+      Offline, needs no camera
 - [ ] Confirm how to **leave** jig mode (presumably a power cycle — untested, F009)
 - [ ] ⛔ **Barred by D029:** `cfgdata write`/`save`, `ram write`, `rtc write`,
       `xe2 firmware`. Not on the table, in the same tool as the items above

@@ -1,0 +1,16 @@
+EXPERIMENT 14 — calibration backup over the jig interface
+Ran: 2026-11-06T02:51:31+01:00
+
+RESULT: a dump file exists.
+  file   : /home/thegodworm/.paperclip/instances/default/projects/bd41c0f3-418f-4f03-b39f-0f371ab8d57c/e64affa3-6bac-456f-8b09-f7f195f1304d/_default/xt1-revival/protocol/jig/cfgdata/cfgdata-20261106-025113.bin
+  size   : 4325376 bytes
+  sha256 : 0a72d65b384e3883392d7a50372115edac7bce69ec00307a4a959c105cfc3ee1
+
+  distinct byte values in the first 64 KiB: 256 of 256
+
+  HONESTY CONSTRAINT (D031): this is an UNVERIFIED COPY of the calibration
+  data, not a restore point. Verifying a restore would need 'cfgdata write',
+  which is barred by D029. Never describe it as a restore point.
+
+  hash appended to protocol/jig/MANIFEST.sha256 (the blob is gitignored)
+  THE FILE ITSELF IS NOT BACKED UP ANYWHERE ELSE. Copy it off this machine.

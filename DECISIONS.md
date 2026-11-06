@@ -4,6 +4,37 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D039 — A bulk read is accepted only on determinism plus an identity anchor from another protocol
+
+**Date:** 2026-11-06 · **Status:** accepted (recording rule)
+
+`cfgdata dump` returned 4.125 MiB on the first attempt with high byte entropy. Size and
+entropy are exactly what a working read and a misaddressed read of unrelated memory have
+in common, and D035 had already established that a failed operation can produce a
+plausible-looking artifact. Neither of the project's existing guards covers it: D019
+compares requested against observed, which a bulk read has no "requested value" for, and
+D037 governs walking a table, not reading a region.
+
+Two checks are now required before any bulk read off the camera is called captured:
+
+1. **Determinism** — read it twice, independently, and compare hashes. Two full reads
+   agreeing bit-for-bit excludes transport noise, short reads and buffer residue.
+2. **An identity anchor obtained through a different interface** — some value inside the
+   image that is already known from elsewhere. For [F012](docs/findings/F012-calibration-data-captured.md)
+   this was the serial at `0x11b`, matching the PTP `DeviceInfo` serial captured a day
+   earlier over a separate protocol stack. This is the check that distinguishes *data
+   from this camera* from *data*.
+
+Anchors that are attempted and fail are reported as failures. F012 looked for this body's
+known shutter count and did not find it; that is recorded in the finding rather than
+dropped, because reporting only the anchor that landed is how a convergence claim gets
+manufactured.
+
+**Reverses if:** a cheaper decisive check appears — e.g. a published reference layout for
+X-T1 `cfgdata`, which would let a region map serve as the anchor instead.
+
+---
+
 ## D038 — Membership in a firmware name table is not evidence the feature exists on this body
 
 **Date:** 2026-11-06 · **Status:** accepted (recording rule)

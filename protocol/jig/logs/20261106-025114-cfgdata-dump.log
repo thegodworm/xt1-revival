@@ -1,0 +1,27 @@
+=== ff80-guard ===
+when   : 2026-11-06T02:51:14+01:00
+command: cfgdata dump -o /home/thegodworm/.paperclip/instances/default/projects/bd41c0f3-418f-4f03-b39f-0f371ab8d57c/e64affa3-6bac-456f-8b09-f7f195f1304d/_default/xt1-revival/protocol/jig/cfgdata/cfgdata-20261106-025113.bin
+key    : cfgdata dump
+mode   : reads_only
+device : Bus 003 Device 007: ID 04cb:ff80 Fuji Photo Film Co., Ltd 
+fffw   : ccee949
+===
+read 262144 bytes in 1.07 seconds 245.79 kB/s
+read 524288 bytes in 2.12 seconds 247.47 kB/s
+read 786432 bytes in 3.18 seconds 247.10 kB/s
+read 1048576 bytes in 4.23 seconds 247.61 kB/s
+read 1310720 bytes in 5.29 seconds 247.62 kB/s
+read 1572864 bytes in 6.36 seconds 247.47 kB/s
+read 1835008 bytes in 7.41 seconds 247.59 kB/s
+read 2097152 bytes in 8.47 seconds 247.61 kB/s
+read 2359296 bytes in 9.52 seconds 247.71 kB/s
+read 2621440 bytes in 10.59 seconds 247.52 kB/s
+read 2883584 bytes in 11.64 seconds 247.64 kB/s
+read 3145728 bytes in 12.71 seconds 247.54 kB/s
+read 3407872 bytes in 13.77 seconds 247.54 kB/s
+read 3670016 bytes in 14.82 seconds 247.64 kB/s
+read 3932160 bytes in 15.89 seconds 247.48 kB/s
+read 4194304 bytes in 16.94 seconds 247.53 kB/s
+read 4325376 bytes in 17.48 seconds 247.5 kB/s
+saved 4325376 bytes [0x0..0x420000] to /home/thegodworm/.paperclip/instances/default/projects/bd41c0f3-418f-4f03-b39f-0f371ab8d57c/e64affa3-6bac-456f-8b09-f7f195f1304d/_default/xt1-revival/protocol/jig/cfgdata/cfgdata-20261106-025113.bin
+=== exit 0 ===
