@@ -1,0 +1,18 @@
+image   : reverse-engineering/firmware/official/module-0x0193ffb8-main-app.bin (4182016 bytes)
+codes   : 168 property codes from the camera's own DeviceInfo
+criteria: >= 24 in-set codes, consecutive gap <= 16 bytes
+
+raw in-set uint16 matches anywhere in image : 11306
+exact-stride runs meeting the criteria      : 1
+
+DISCRIMINATION CHECK (shuffled control sets, same size, same ranges)
+  best run, camera's real code set : 37 distinct codes
+  best run, 5 control sets         : 0 distinct codes  (0 qualifying runs total)
+  real / control = infx  -> the runs below track the CAMERA's list
+
+--- run 1: payload 0x26363c..0x263bdc (vaddr 0x01ba35f4) stride 40, span 1440 bytes
+    slots: 37   DISTINCT codes: 1 / 168 (1% of the camera's list)
+    duplicates: 36 -- a real table lists each code about once
+    of the camera's 168 codes, 167 do NOT appear in this run
+    first codes: 0xd00c, 0xd00c, 0xd00c, 0xd00c, 0xd00c, 0xd00c, 0xd00c, 0xd00c, 0xd00c, 0xd00c, 0xd00c, 0xd00c, 0xd00c, 0xd00c, 0xd00c, 0xd00c ...
+

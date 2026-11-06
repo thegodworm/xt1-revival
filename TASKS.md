@@ -371,6 +371,28 @@ Static, desk-only work. Nothing here touches the camera. See
 - [ ] ⛔ **Barred by D029:** `cfgdata write`/`save`, `ram write`, `rtc write`,
       `xe2 firmware`. Not on the table, in the same tool as the items above
 
+## Firmware route to DRIVE — attempted, negative
+
+Board-selected workstream (`fw-next: drive`). Camera-free throughout.
+
+- [x] **Experiment 21 — locate the PTP property-code table. NEGATIVE** → `F019`.
+      Dense-run scan against the 168 codes the camera itself reported. Main module: one
+      qualifying hit, and it is **one code repeated 37 times**. Full payload: shuffled
+      control sets scored **identically (10498 vs 10498)** and produced *more* qualifying
+      runs than the real set, so the tool **refused to report a location**. Per `D038`
+      this is not evidence the table is absent
+- [x] Built `tools/fw-find-proptable.py` with control sets and measured stride, so a
+      negative is distinguishable from a non-discriminating instrument
+- [ ] Re-run with **uint32 and byte-swapped** encodings — the obvious untested gap
+- [ ] **Add a distinctness floor to the discrimination check.** The main-module run scored
+      `real/control = ∞` on a single repeated code. Named failure to test against: that
+      run must be rejected automatically → `F019` next action 2
+- [ ] **Approach `0xD201` from the values, not the table** — search for the literal
+      `capturemode` enumeration the camera reports. Different camera-supplied ground
+      truth, independent of the table existing as a run. Most promising firmware route
+- [ ] Re-test the six DRIVE write refusals host-side, given that enumerations are now
+      known to be **dynamic** (`F018 §6`, `D043`). Cheaper than the firmware route
+
 ## Documentation — the human/agent split (Milestone 00 + Agent 06)
 
 Requested by the owner 2026-11-06: *"gather all the observations and make an abstract

@@ -1,0 +1,15 @@
+image   : reverse-engineering/firmware/official/FWUP0005-payload-xor.bin (42598940 bytes)
+codes   : 168 property codes from the camera's own DeviceInfo
+criteria: >= 24 in-set codes, consecutive gap <= 16 bytes
+
+raw in-set uint16 matches anywhere in image : 43671
+exact-stride runs meeting the criteria      : 11
+
+DISCRIMINATION CHECK (shuffled control sets, same size, same ranges)
+  best run, camera's real code set : 10498 distinct codes
+  best run, 5 control sets         : 10498 distinct codes  (13 qualifying runs total)
+  VERDICT: NOT DISCRIMINATING. Control sets score as well as the camera's
+  own list, so any run below is a property of the numeric ranges, not of
+  this camera. Do not quote a table location from this run.
+
+[exited with code 0]

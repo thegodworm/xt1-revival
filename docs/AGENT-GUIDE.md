@@ -174,6 +174,19 @@ Hashes: `reverse-engineering/firmware/official/MANIFEST.sha256` (firmware blobs)
 `protocol/jig/MANIFEST.sha256` (the calibration dump and boot ROM). **Re-verify both, plus
 the calibration dump's `sha256 0a72d65b…c3ee1`, before every commit.**
 
+**The two manifests use different path conventions**, which has produced a false
+"file not found" twice. Run each from the right place:
+
+```bash
+( cd reverse-engineering/firmware/official && sha256sum -c MANIFEST.sha256 )  # bare names
+sha256sum -c protocol/jig/MANIFEST.sha256                                     # repo-relative
+sha256sum ~/Projects/XT1-Revival/calibration/*.bin                            # 0a72d65b…c3ee1
+```
+
+And **do not chain a hash check into a commit with `&&` through a `grep -c`** — a count of
+zero exits non-zero, and on this host `grep` on the localised `Réussi`/`Échec` output is
+its own trap. Read the verification, then commit as a separate step.
+
 ## 7. Session checklist
 
 Start:

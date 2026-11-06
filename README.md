@@ -20,7 +20,7 @@ findings; where a synthesis and a finding disagree, the finding wins ([D048](DEC
 | **an agent working on this** | **[`docs/AGENT-GUIDE.md`](docs/AGENT-GUIDE.md)** | the rules, the traps, the tooling invariants, the session checklist. Read it **before** touching anything. |
 
 Primary sources, authoritative over all three: [`docs/findings/`](docs/findings/)
-(F001–F018), [`DECISIONS.md`](DECISIONS.md) (D001–D048),
+(F001–F019), [`DECISIONS.md`](DECISIONS.md) (D001–D048),
 [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md),
 [`protocol/usb-ptp/capability-matrix.md`](protocol/usb-ptp/capability-matrix.md).
 
@@ -40,7 +40,7 @@ Primary sources, authoritative over all three: [`docs/findings/`](docs/findings/
 | Shutter speed, exposure mode, the whole film-recipe surface? | **Confirmed writable** — the stuck-Av fault does not apply when tethered | [F005](docs/findings/F005-iso-write-confirmed.md) |
 | Can DRIVE be written? | **Unknown** — 6 writes refused; the explanation was withdrawn | [F005](docs/findings/F005-iso-write-confirmed.md), [D043](DECISIONS.md) |
 | Do the dead dials report a usable position? | **Disproved** — no zero-hardware fix | [F003](docs/findings/F003-dial-positions.md), [D005](DECISIONS.md) |
-| **Does the camera's own shutter button honour a host-written ISO?** | **Unknown — 3 attempts, no valid answer.** Decides walkaround camera vs tethered rig | [F015](docs/findings/F015-release-inhibited-on-all-paths.md), [F018](docs/findings/F018-connection-modes-and-first-session-writes.md) |
+| **Does the camera's own shutter button honour a host-written ISO?** | **Unknown — 4 runs, no valid answer.** Decides walkaround camera vs tethered rig | [F015](docs/findings/F015-release-inhibited-on-all-paths.md), [F018](docs/findings/F018-connection-modes-and-first-session-writes.md) |
 | Is there a service interface, and is the calibration data safe? | **Confirmed** / **captured** | [F009](docs/findings/F009-jig-mode-confirmed.md), [F012](docs/findings/F012-calibration-data-captured.md) |
 | Firmware: architecture and load base? | **Confirmed** — ARM32, base `0x0193ffb8` | [F013](docs/findings/F013-bootrom-captured-arm32-confirmed.md), [F014](docs/findings/F014-main-module-load-base-solved.md) |
 
@@ -70,7 +70,7 @@ Inside the repo:
 
 ```
 docs/              OVERVIEW · RESEARCH · AGENT-GUIDE · EXPERIMENTS · SAFETY
-docs/findings/     F001-F018, each in the directive's section-8 reporting format
+docs/findings/     F001-F019, each in the directive's section-8 reporting format
 protocol/usb-ptp/  capability matrix, PTP property notes, libgphoto2 reference source
 protocol/jig/      service-protocol logs and the calibration dump's hash
 protocol/wifi/     Fujifilm Camera Remote notes (not started)

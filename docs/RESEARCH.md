@@ -1,14 +1,14 @@
 # XT1 Revival — technical research record
 
 **For:** a technical reader who wants the whole picture and the reasoning behind it,
-without reading seventeen findings end to end. This is a synthesis, not a replacement:
+without reading nineteen findings end to end. This is a synthesis, not a replacement:
 every claim here points at the finding that owns it, and **the finding is authoritative**
 if the two ever disagree.
 
 **For agents:** read [`AGENT-GUIDE.md`](AGENT-GUIDE.md) first. It carries the operating
 rules; this document carries the state of knowledge.
 
-**As of 6 November 2026** — findings F001–F018, decisions D001–D048.
+**As of 6 November 2026** — findings F001–F019, decisions D001–D048.
 
 ---
 
@@ -620,9 +620,22 @@ Worth recording because both looked strong (F017):
 Structurally it has gone well: architecture Confirmed, base Confirmed, code located,
 tooling reusable. **It has produced zero progress on objectives #1 and #2.** Every
 dial-related lead terminates either in "needs a disassembler" (now resolved) or in "zero
-references" (now measured). Two genuinely open leads remain: the `0xD201` DRIVE enumeration
-code, which *is* in addressable territory now; and the uncharacterised 29.6 MiB, where
-film-simulation lookup data plausibly lives.
+references" (now measured).
+
+The DRIVE route was attempted directly and **came back negative** (F019): reaching
+`0xD201`'s handler needs the property-code table, and a dense-run scan against the 168
+codes read off the camera does not locate it — in the main module the single qualifying hit
+is one code repeated 37 times, and across the full payload **shuffled control sets scored
+identically (10498 vs 10498) and produced *more* qualifying runs than the real set**, so
+the tool refused to report a location at all. Per D038 that is not evidence the table is
+absent; the list may be assembled at runtime, stored as uint32 or byte-swapped, or live in
+the head module whose base is unsolvable (§5.5).
+
+Two leads remain, and one is now better than the firmware route: the `capturemode`
+enumeration can be approached **from the values rather than the table** — searching for the
+literal sequence the camera reports, a different camera-supplied ground truth that does not
+depend on the table existing as a run. And the uncharacterised 29.6 MiB, where
+film-simulation lookup data plausibly lives, is entirely unexamined.
 
 ---
 
@@ -777,7 +790,8 @@ Hypothesis, Method, Results, Evidence, Confidence, Limitations, Next action.
 | [F015](findings/F015-release-inhibited-on-all-paths.md) | Release inhibited on every path | Experiment 7 INVALID; D042; DRIVE → Unknown |
 | [F016](findings/F016-release-restored-shoot-without-lens.md) | **Release restored** | `SHOOT WITHOUT LENS`; factory reset attributed to the backup cell |
 | [F017](findings/F017-code-map-and-why-the-head-base-is-unsolvable.md) | Code map; head base unsolvable | 73 % of the image is resources; D046 |
-| [F018](findings/F018-connection-modes-and-first-session-writes.md) | Connection modes; first-session writes | X-T1 has 3 of 5 modes; §7.2 opened; Exp 7 attempt 3 INVALID |
+| [F018](findings/F018-connection-modes-and-first-session-writes.md) | Connection modes; first-session writes | X-T1 has 3 of 5 modes; §7.2 opened; Exp 7 run 4 INVALID |
+| [F019](findings/F019-property-code-table-not-located.md) | Property-code table not located | negative, with the scan refusing to report; no DRIVE progress |
 
 **Decisions** are in [`../DECISIONS.md`](../DECISIONS.md), D001–D048, newest first.
 **Experiment protocols** are in [`EXPERIMENTS.md`](EXPERIMENTS.md).
