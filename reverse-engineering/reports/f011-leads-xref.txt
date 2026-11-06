@@ -1,0 +1,70 @@
+################ ISOMENU ################
+target : payload 0x0082dab0..0x0082dace  vaddr 0x01a6da68..0x01a6da86
+content: b'ISOMENU\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00FL'
+
+== absolute pointers to the target: 0 ==
+
+== PC-relative ADR to the target: 0 ==
+
+== SUMMARY ==
+  absolute refs from inside the main module : 0
+  ADR refs not self-contained in the target : 0
+  -> No reference found from code whose base is known.
+     Read the LIMITS in this file's header before calling it unreferenced.
+
+################ DRVMENU ################
+target : payload 0x0082dc18..0x0082dc36  vaddr 0x01a6dbd0..0x01a6dbee
+content: b'DRVMENU\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00MA'
+
+== absolute pointers to the target: 0 ==
+
+== PC-relative ADR to the target: 0 ==
+
+== SUMMARY ==
+  absolute refs from inside the main module : 0
+  ADR refs not self-contained in the target : 0
+  -> No reference found from code whose base is known.
+     Read the LIMITS in this file's header before calling it unreferenced.
+
+################ RECS1LOCKISO ################
+target : payload 0x0082d9fc..0x0082da1a  vaddr 0x01a6d9b4..0x01a6d9d2
+content: b'RECS1LOCKISO\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00EX'
+
+== absolute pointers to the target: 0 ==
+
+== PC-relative ADR to the target: 0 ==
+
+== SUMMARY ==
+  absolute refs from inside the main module : 0
+  ADR refs not self-contained in the target : 0
+  -> No reference found from code whose base is known.
+     Read the LIMITS in this file's header before calling it unreferenced.
+
+################ ISODIAL ################
+target : payload 0x0082fee6..0x0082ff04  vaddr 0x01a6fe9e..0x01a6febc
+content: b'ISODIAL\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00WL'
+
+== absolute pointers to the target: 0 ==
+
+== PC-relative ADR to the target: 0 ==
+
+== SUMMARY ==
+  absolute refs from inside the main module : 0
+  ADR refs not self-contained in the target : 0
+  -> No reference found from code whose base is known.
+     Read the LIMITS in this file's header before calling it unreferenced.
+
+################ ISOAUTOSET ################
+target : payload 0x0082ff22..0x0082ff40  vaddr 0x01a6feda..0x01a6fef8
+content: b'ISOAUTOSET\t\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00DU'
+
+== absolute pointers to the target: 0 ==
+
+== PC-relative ADR to the target: 0 ==
+
+== SUMMARY ==
+  absolute refs from inside the main module : 0
+  ADR refs not self-contained in the target : 0
+  -> No reference found from code whose base is known.
+     Read the LIMITS in this file's header before calling it unreferenced.
+

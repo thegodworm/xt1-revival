@@ -53,20 +53,39 @@ Currently imported:
 
 | Program | Base | Base is | Processor |
 |---|---|---|---|
-| `carve-0x00700000-0x00840000.bin` (1.25 MiB) | `0x00700000` | a **convention** | — |
+| `module-0x0193ffb8-main-app.bin` (3.99 MiB) | `0x0193ffb8` | a **real address** | `ARM:LE:32:v5t` |
 | `bootrom-20261106-025946.bin` (16 KiB) | `0x80000000` | a **real address** | `ARM:LE:32:v5t` |
+| `carve-0x00700000-0x00840000.bin` (1.25 MiB) | `0x00700000` | a **convention** — superseded | `ARM:LE:32:v5t` |
 
-**Read `tools/fw-carve.py`'s header before quoting any address out of Ghidra.** A carve
-is loaded at base = its payload offset so that Ghidra address == payload file offset.
-That is a *convention for traceability*, not a claim about the firmware's real virtual
-base, which is still unknown.
+**Updated 2026-11-06 by [F014](../../docs/findings/F014-main-module-load-base-solved.md)
+and D041.** The main application's real virtual base is now Confirmed:
 
-The boot ROM is the exception: `0x80000000` is where the jig interface read it from and
-where `fffw`'s `bootrom` command looks for it, so its addresses are real and it is the
-one program here where address-absolute reasoning is currently legitimate. It is also
-where the ARM32 architecture was established — see
-[F013](../../docs/findings/F013-bootrom-captured-arm32-confirmed.md). That result does
-**not** transfer to the carve by itself; the main application's core is still Inferred.
+```
+vaddr = payload_offset + 0x0123ffb8
+```
+
+So address-absolute reasoning is legitimate in the main-app program and absolute pointers
+resolve. The old 1.25 MiB carve is kept only so F013's census stays auditable — **quote
+addresses from the main-app program, not from it.**
+
+```
+ghidra-headless ~/Projects/XT1-Revival/ghidra-projects XT1 \
+  -import .../module-0x0193ffb8-main-app.bin \
+  -processor ARM:LE:32:v5t \
+  -loader BinaryLoader -loader-baseAddr 0193ffb8
+```
+
+The boot ROM is a separate image at its own real address: `0x80000000` is where the jig
+interface read it from and where `fffw`'s `bootrom` command looks for it. It is where
+ARM32 was first established — see
+[F013](../../docs/findings/F013-bootrom-captured-arm32-confirmed.md) — and F014 then
+confirmed the same core across the main module's full 4 MiB, so that is no longer an
+inference carried between images.
+
+**For any OTHER region of the payload the old convention still holds:** load at base =
+payload offset, accept that pointers will not resolve, and solve the region's base with
+`tools/fw-find-base.py` before quoting a virtual address out of it. Payload offsets
+remain this repo's lingua franca because they stay correct either way (D041).
 
 ## Scripting: use `.java`, not `.py`
 

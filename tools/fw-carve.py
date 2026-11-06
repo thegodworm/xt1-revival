@@ -10,29 +10,36 @@ ONLY thing that lets a Ghidra address be translated back to a payload offset,
 and every finding in this repo is written in payload offsets. The name carries
 it so a stray .bin can never become unattributable.
 
-ADDRESSING CONVENTION (read this before quoting any address from Ghidra):
+ADDRESSING (read this before quoting any address from Ghidra):
 
-    The carve is intended to be loaded in Ghidra at base = its payload offset,
-    so that  Ghidra address == payload file offset.
+    UPDATED 2026-11-06 by F014 / D041. The main ARM module's real virtual base
+    is now CONFIRMED:
 
-    That is a DELIBERATE CONVENTION, NOT A CLAIM ABOUT THE REAL LOAD ADDRESS.
-    The firmware's true virtual base is UNKNOWN. Absolute pointers inside the
-    image will therefore NOT resolve under this convention, and Ghidra will show
-    them as unmapped. That is expected and is not evidence of a bad carve.
+        vaddr = payload_offset + 0x0123ffb8
 
-    NOTE (2026-11-06): this file and the carve it produced are the surviving
-    output of a run that was cancelled mid-analysis. Its docstring referred to a
-    finding "F013" on the base-address question. That finding was never written,
-    and the number has since been used for something else entirely -- the boot
-    ROM capture and the ARM32 architecture result. So do not read "F013"
-    anywhere in this repo as being about base addresses: the base address is
-    still an open TASKS item, nothing in the repo depends on it, and no finding
-    currently addresses it.
+    i.e. payload offset 0x00700000 loads at 0x0193ffb8, and the module spans
+    roughly payload 0x00700000..0x00afc140. Two independent anchor types agree
+    at 15.3x and 15.4x separation. Load a carve of THAT region at its real base,
+    not at its payload offset: absolute pointers then resolve, and Ghidra can
+    follow them (192043 instructions / 10455 functions, against 24216 / 1702
+    under the old convention over a region 3.19x smaller).
 
-    What F013 DOES give this tool: a processor setting for the import that is
-    measured rather than guessed -- but measured on the BOOT ROM, which is a
-    separate image at a known real address. Whether the main application shares
-    that core is Inferred, not Confirmed, and the carve load is the test.
+    THE OLD CONVENTION still applies to every OTHER region of the payload, whose
+    bases are NOT solved:
+
+        load at base = payload offset, so Ghidra address == payload file offset.
+
+    That is a DELIBERATE CONVENTION, NOT a claim about a real load address.
+    Absolute pointers will NOT resolve under it and Ghidra will show them as
+    unmapped. That is expected and is not evidence of a bad carve. Run
+    `tools/fw-find-base.py` on the region to solve its base properly.
+
+    Payload offsets remain this repo's lingua franca, because they stay correct
+    regardless of whether a base is known (D041).
+
+    Processor setting: ARM:LE:32:v5t. Measured on the boot ROM in F013 and then
+    confirmed for the main module across its full 4 MiB in F014 -- no longer an
+    inference carried over from a different image.
 
 Read-only by design: cannot write to the payload, and refuses to overwrite.
 """
@@ -101,8 +108,23 @@ def main():
         print("WARNING: fewer than 4 distinct byte values — this range is almost")
         print("         certainly erased flash or padding, not a module.")
     print()
-    print(f"Load in Ghidra at base 0x{a.start:08x} so that address == payload offset.")
-    print("That base is a CONVENTION for traceability. The real load address is UNKNOWN.")
+    # F014/D041: the main ARM module's real base is known. Tell the caller which
+    # regime this particular carve falls under instead of always claiming unknown.
+    MAIN_LO, MAIN_HI, MAIN_DELTA = 0x00700000, 0x00afc140, 0x0123ffb8
+    if MAIN_LO <= a.start and a.end <= MAIN_HI + 0x1000:
+        print(f"This range is inside the MAIN ARM MODULE, whose base is Confirmed (F014).")
+        print(f"Load in Ghidra at base 0x{(a.start + MAIN_DELTA) & 0xFFFFFFFF:08x} "
+              f"— a REAL virtual address, so absolute pointers resolve:")
+        print(f"  -loader BinaryLoader -loader-baseAddr "
+              f"{(a.start + MAIN_DELTA) & 0xFFFFFFFF:08x} -processor ARM:LE:32:v5t")
+        print(f"  vaddr = payload_offset + 0x{MAIN_DELTA:08x}")
+    else:
+        print(f"This range is OUTSIDE the one module whose base is known.")
+        print(f"Load in Ghidra at base 0x{a.start:08x} so that address == payload offset.")
+        print("That base is a CONVENTION for traceability, not a real load address, so")
+        print("absolute pointers will not resolve. Solve this region's base first with")
+        print("  tools/fw-find-base.py <carve> --image-offset "
+              f"0x{a.start:08x} --extent")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,66 @@
+image        : reverse-engineering/firmware/official/module-0x0193ffb8-main-app.bin
+size         : 0x3fd000 (4182016 bytes)
+image offset : 0x00700000  (payload offset of byte 0)
+
+== jump-table scan ==
+  usable tables : 560
+  rejected     24 : entry count out of plausible range
+  rejected      3 : no CMP bound-check on the same register
+
+== ANCHOR 1 (code): base = table_entry - pc_relative_default ==
+  0x0193ffb8   1937 votes
+  0x0193ffa0    127 votes
+  0x0193ff88    121 votes
+  0x0193ff94    115 votes
+  0x0193ffc0     96 votes
+  0x0193ff7c     94 votes
+  0x0193ff98     91 votes
+  0x0193ffac     87 votes
+  peak / next-highest = 1937/127 = 15.3x
+
+== NON-DISCRIMINATING check, reported so it is not mistaken for support ==
+  0x0193ffb8: 560/560 tables have every entry 4-aligned and in-image
+  0x0193ffa0: 560/560 tables have every entry 4-aligned and in-image
+  0x0193ff88: 560/560 tables have every entry 4-aligned and in-image
+  0x0193ff94: 560/560 tables have every entry 4-aligned and in-image
+  Any candidate offset by a multiple of 4 passes this. It confirms the
+  NEIGHBOURHOOD only and cannot choose between nearby candidates.
+
+== ANCHOR 2 (data): do pointer-shaped words land on function prologues? ==
+  independent of jump tables; sensitive to a 4-byte error
+  0x0193ffa8     658 hits      2.2x chance
+  0x0193ffac     296 hits      1.0x chance
+  0x0193ffb0    1062 hits      3.6x chance
+  0x0193ffb4     602 hits      2.1x chance
+  0x0193ffb8    4518 hits     15.4x chance   <- anchor 1's answer
+  0x0193ffbc       6 hits      0.0x chance
+  0x0193ffc0       1 hits      0.0x chance
+  0x0193ffc4       5 hits      0.0x chance
+  0x0193ffc8     155 hits      0.5x chance
+
+== string anchor (reported; it does NOT discriminate on this image) ==
+  0x0193ffb0:    199 words hit a string start
+  0x0193ffb4:    112 words hit a string start
+  0x0193ffb8:    390 words hit a string start
+  0x0193ffbc:     25 words hit a string start
+  0x0193ffc0:    204 words hit a string start
+  Counts are comparable across candidates, i.e. at this image's noise
+  floor. Neighbourhood evidence only.
+
+== RESULT ==
+  anchor 1 (code, jump tables)       : 0x0193ffb8
+  anchor 2 (data, function pointers) : 0x0193ffb8 (15.4x chance)
+  two independent anchors agree      : YES
+
+  vaddr of image byte 0   = 0x0193ffb8
+  payload offset -> vaddr : add 0x0123ffb8
+
+== extent of agreement (D037: say what stopped the walk) ==
+  tables voting for this base : 262/560
+  payload offsets             : 0x00700060 .. 0x00ae1720
+  virtual addresses           : 0x01940018 .. 0x01d216d8
+  This is where code CONTAINING SWITCH TABLES was found. It is a FLOOR
+  on the module's extent, not its boundary: straight-line code or data
+  at either end is invisible to this scan.
+  Tables NOT voting for it    : 298 -- expected, since only
+  a table that aims some slot at its own default label can vote at all.

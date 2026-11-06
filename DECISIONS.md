@@ -4,6 +4,44 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D041 — Addresses in the main module are quoted as real virtual addresses, not carve offsets
+
+**Date:** 2026-11-06 · **Status:** accepted
+
+The main application's virtual base is now **Confirmed** as `0x0193ffb8` at payload
+offset `0x00700000` — two independent anchor types at 15.3× and 15.4× separation
+([F014](docs/findings/F014-main-module-load-base-solved.md)). So the convention that
+`fw-carve.py` established, and that this repo has used since, is **retired for this
+module**:
+
+```
+    vaddr = payload_offset + 0x0123ffb8
+```
+
+New carves of the main module are loaded in Ghidra at their **real** base, so a Ghidra
+address is a firmware address and absolute pointers resolve. The carve filename now
+carries the base rather than the payload offset (`module-0x0193ffb8-main-app.bin`),
+because the base is what a reader needs in order to translate back, and it is no longer
+the same number as the offset.
+
+**Why not re-base everything retroactively:** earlier findings (F008, F010, F011) quote
+payload offsets, and payload offsets remain this repo's lingua franca precisely because
+they survive a base being wrong. They are unchanged and still correct. What is new is
+that a virtual address is now *also* legitimate for this module, where previously only
+the boot ROM had real addresses.
+
+**Scope, deliberately narrow:** this covers the main ARM module, payload
+`0x00700000`–`~0x00afc140`. The other modules in the 42.6 MiB payload have **not** been
+based. A pointer value is only meaningful alongside the module it was read from, so
+`fw-xref.py` reports any hit from outside the known module as probable coincidence
+rather than as a reference.
+
+**Reverses if:** a future anchor contradicts `0x0193ffb8`. Both anchors are recorded with
+their separation ratios so a challenge has something specific to beat, and
+`tools/fw-find-base.py` re-derives the answer from the image in one command.
+
+---
+
 ## D040 — Project files live under `~/Projects/XT1-Revival/`, tooling stays where it is
 
 **Date:** 2026-11-06 · **Status:** accepted

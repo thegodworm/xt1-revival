@@ -209,15 +209,36 @@ Static, desk-only work. Nothing here touches the camera. See
       (`cmp r1,#0x7` / `ldrls pc,[pc,r1,lsl #0x2]`), APCS frame pointers with an offset
       matching the registers pushed, `bx lr`, and a field-by-field struct copy.
       ⚠ Scoped to **this carve**. Other regions of the 42.6 MiB payload are untested
-- [ ] **The F011 leads, now reachable:** find code referencing the `ISOMENU` /
-      `DRVMENU` / `RECS1LOCKISO` slots. First firmware-side work that could say anything
-      about the dead ISO and DRIVE dials. Was blocked on "needs a disassembler"; is not
-      any more.
-      **Expect the base address to be the next real blocker:** the carve base is a
-      traceability convention, not the real virtual base, so absolute pointers do not
-      resolve and "find the string, follow its references" will hit unmapped targets
-- [ ] Carve the regions holding the F010/F011 string tables and check those are ARM32
-      too — F013 §4 licenses nothing beyond the one carve it measured
+- [x] **Virtual load base — CONFIRMED `0x0193ffb8`** (payload `0x00700000`), so
+      `vaddr = payload_offset + 0x0123ffb8`. Two independent anchor types agree:
+      jump-table entries against their PC-relative default label (**1937 votes vs 127**,
+      15.3×) and function pointers landing on function prologues (**15.4× chance**,
+      collapsing to 0.0× at ±4 bytes). Demonstrated at the mechanism level — re-imported
+      at the real base, Ghidra now resolves the indexed jump and reclassifies the jump
+      table as data, both of which it got wrong before, hitting the five targets
+      predicted by hand beforehand.
+      **This was the blocker F013 predicted, and it is gone.**
+      [F014](docs/findings/F014-main-module-load-base-solved.md), D041
+- [x] **Main module re-imported and re-censused at the real base:** 3.99 MiB,
+      **192043 instructions / 10455 functions** against 24216 / 1702 over a region 3.19×
+      smaller — 2.5× better coverage per byte, because pointers now resolve. Also
+      upgrades F013 §4's ARM32 result from one 1.25 MiB carve to the module's full 4 MiB.
+      Module extent ≈ payload `0x700048`–`0x00afc140` (Observed; lower bound from table
+      agreement, upper from where content stops). F014
+- [x] **The F011 leads, checked and weakened.** With references finally resolvable, all
+      five — `ISOMENU`, `DRVMENU`, `RECS1LOCKISO`, `ISODIAL`, `ISOAUTOSET` — have **zero**
+      references, searching both absolute pointers *and* PC-relative ADR so that one
+      addressing mode could not produce a false negative. Observed, not Disproved: see
+      F014's limitations, chiefly that only this module's base is known, so a reference
+      from an unbased module would be invisible. `tools/fw-xref.py`,
+      `reverse-engineering/reports/f011-leads-xref.txt`
+- [ ] **DRIVE from the other side — the real lead now.** `FUJI_ReleaseMode 0xD201`
+      enumerates exactly one legal value on this body (F005). The code building that
+      enumeration is now in addressable, disassembled territory. The operator already
+      chose firmware-RE as DRIVE's route
+- [ ] Solve bases for the **other** modules in the payload with `tools/fw-find-base.py`
+      — same method, no camera, no new technique. Needed before any pointer read out of
+      those regions means anything (D041)
 - [ ] Ask FujiMod / `fffw` about existing X-T1 analysis rather than re-deriving it
 
 ### Needs the board, and needs the camera
