@@ -1,0 +1,5 @@
+[10:48:37] Experiment 16: can the shutter fire at all? (host-side, nobody present)
+[10:48:37] watching for the camera in NORMAL PTP mode for 8s
+[10:48:37] evidence: /home/thegodworm/Projects/XT1-Revival/xt1-revival/protocol/usb-ptp/logs/exp-16-release-unblock-20261106-104837
+[10:48:47] OUTCOME: NO CAMERA. Never answered PTP inside the window.
+[10:48:47]   Not a result about the release. Nothing was tested.

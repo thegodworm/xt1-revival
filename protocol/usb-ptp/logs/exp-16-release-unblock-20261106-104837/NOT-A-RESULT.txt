@@ -1,0 +1,2 @@
+SMOKE TEST ONLY -- 8s no-camera behaviour check of exp-16 on 2026-11-06 10:48.
+Not an experiment run; contains no result.
