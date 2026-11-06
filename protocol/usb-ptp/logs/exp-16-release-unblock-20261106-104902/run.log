@@ -1,3 +1,34 @@
 [10:49:02] Experiment 16: can the shutter fire at all? (host-side, nobody present)
 [10:49:02] watching for the camera in NORMAL PTP mode for 1800s
 [10:49:02] evidence: /home/thegodworm/Projects/XT1-Revival/xt1-revival/protocol/usb-ptp/logs/exp-16-release-unblock-20261106-104902
+[10:57:24] camera answering. shutter counter = 48849
+[10:57:24] state that can inhibit a release:
+Label: Still Capture Mode	Current: Self-timer
+Label: Focus Mode	Current: Manual
+Label: Exposure Program	Current: M
+Label: Capture Delay	Current: 0,000s
+Label: Lens Name	Current: ,,
+[10:57:25] HOST capture attempt, before any tethered window (iso=320)
+[10:57:25] host capture exit=127
+=== EXPERIMENT 16 ===
+
+shutter counter before : 48849
+shutter counter after  : 48849
+iso write readback     : <none> (requested 320)
+frame downloaded       : <none>
+
+OUTCOME: STILL INHIBITED. The host could not fire the shutter either and
+the counter did not move.
+
+This is NOT "capture is unsupported on the X-T1" -- it was Confirmed
+working on 2026-11-05, twice, with EXIF proof (F005). It is NOT a verdict
+about the body shutter button either (D042).
+
+Since a cold boot does not clear it, hypothesis (b) -- a wedged tethering
+sub-state -- is weakened, and camera-side configuration is the remaining
+candidate. Check SHOOT WITHOUT LENS = ON (SET UP menu) with the manual
+adapted lens mounted. See F015.
+
+Caveat this run cannot rule out: if the camera was NOT power-cycled since
+the last killed tether, (b) is still live. Confirm a cold boot happened.
+[10:57:26] evidence: /home/thegodworm/Projects/XT1-Revival/xt1-revival/protocol/usb-ptp/logs/exp-16-release-unblock-20261106-104902

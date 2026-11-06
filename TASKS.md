@@ -72,11 +72,21 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started · `[🖐]` needs t
       two `--trigger-capture` attempts were refused too: **the release is inhibited on
       every path**, so the run says nothing about the body button. Reads, ISO writes and
       live preview all worked in the same session → `F015`, `D042`
-- [ ] 🖐 **Unblock the release.** Leading cause: `SHOOT WITHOUT LENS = OFF`, restored by
-      the camera's factory reset, with a fully manual adapted lens (`Lens Name` empty).
-      Set it to `ON` in the SET UP menu. Then discriminate the alternative (a wedged
-      tethering sub-state) by power-cycling and attempting a **host** capture *before*
-      any tethered window → `F015` next action
+- [x] **Release UNBLOCKED (2026-11-06). Cause confirmed: `SHOOT WITHOUT LENS` was `OFF`.**
+      The operator found it off, set it `ON`, power-cycled — and the body shutter fired
+      on the first press, delivering a 620 KB frame to the host (`X-T1`, `Ver5.52`,
+      ISO 1600, 1/250, **FocalLength 50 mm** — the mount-adaptor setting reached EXIF
+      too). F015's leading hypothesis was right → `F016`
+- [x] **exp-16's 10:57 "STILL INHIBITED" verdict — RETRACTED.** Its capture invocation
+      exited 127 and never reached the camera: `xt1-gphoto2` was a bash function and
+      `timeout` execs directly. Fixed by making it a real executable, and the verdict is
+      now gated on proof the invocation ran → `D044`, `D045`
+- [ ] 🖐 **The write blockade is the LAST obstacle to Experiment 7.** Reads answer fine;
+      every property write refused with `0x2019 PTP Device Busy` at 11:01, though ISO
+      writes worked earlier the same day. On 5 November the identical blockade lifted the
+      moment the camera re-enumerated (F007). `tools/xt1-usb-reset.py` tests that remedy
+      host-side with nobody at the cable — **written, not yet run** (the camera left the
+      bus first) → `F016` next action
 - [x] **Experiment 7, run 2 — INVALID, retracted.** Not a negative result: the ISO 320
       write failed with `PTP Device Busy`, so the camera was never asked the question.
       Script fixed to gate its verdict on write success → `F006 §2`, `D023`

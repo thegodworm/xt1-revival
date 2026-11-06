@@ -1,0 +1,21 @@
+=== EXPERIMENT 16 ===
+
+shutter counter before : 48849
+shutter counter after  : 48849
+iso write readback     : <none> (requested 320)
+frame downloaded       : <none>
+
+OUTCOME: STILL INHIBITED. The host could not fire the shutter either and
+the counter did not move.
+
+This is NOT "capture is unsupported on the X-T1" -- it was Confirmed
+working on 2026-11-05, twice, with EXIF proof (F005). It is NOT a verdict
+about the body shutter button either (D042).
+
+Since a cold boot does not clear it, hypothesis (b) -- a wedged tethering
+sub-state -- is weakened, and camera-side configuration is the remaining
+candidate. Check SHOOT WITHOUT LENS = ON (SET UP menu) with the manual
+adapted lens mounted. See F015.
+
+Caveat this run cannot rule out: if the camera was NOT power-cycled since
+the last killed tether, (b) is still live. Confirm a cold boot happened.

@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+#
+# xt1-gphoto2 — the locked, gvfs-releasing gphoto2 wrapper, as a REAL EXECUTABLE.
+#
+# Why this file exists, and it is not cosmetic:
+#
+# `xt1-gphoto2` was only ever a bash function in tools/xt1-env.sh. A shell function is
+# invisible to any program that execs its argument directly, and `timeout` does exactly
+# that. So every call site of the form
+#
+#     timeout 90 xt1-gphoto2 --capture-image-and-download
+#
+# exited 127 ("command not found") WITHOUT EVER TALKING TO THE CAMERA — while looking,
+# to a script reading only the shutter counter, exactly like a camera that refused to
+# fire. Experiment 16 recorded a full "STILL INHIBITED" verdict that way on 2026-11-06;
+# the verdict was retracted. `export -f` does not help: it populates the environment of
+# bash CHILDREN, and timeout is not bash.
+#
+# Having a real executable on PATH makes `timeout`, `env`, `nohup`, `xargs`, `watch` and
+# sudo behave the same as an interactive shell. See DECISIONS.md D044.
+#
+# Behaviour is identical to the function in xt1-env.sh: take the exclusive camera lock
+# (D024), release the camera from gvfs (D012), then exec the real gphoto2.
+
+set -u
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# xt1-env.sh prints a banner on stdout. That stdout belongs to gphoto2 here — a caller
+# parsing "Current: 320" must not also receive "xt1-env ready" — so the banner is sent
+# to stderr, where it is informative rather than corrupting.
+# shellcheck source=/dev/null
+source "$HERE/../xt1-env.sh" >&2 || exit 1
+
+# Nested locking: if an ancestor already holds the camera lock, taking it again here
+# would block for XT1_LOCK_WAIT seconds and then fail, which would look like a busy
+# camera rather than a bug. Inherit instead.
+if [ "${XT1_LOCK_HELD:-0}" = "1" ]; then
+    xt1-release-camera
+    exec "$XT1_GPHOTO2" "$@"
+fi
+
+exec 9>"$XT1_LOCK"
+if ! flock -w "${XT1_LOCK_WAIT:-900}" 9; then
+    echo "xt1-gphoto2: camera lock busy after ${XT1_LOCK_WAIT:-900}s -- another" >&2
+    echo "  process holds the X-T1. Not running. (D024)" >&2
+    exit 75
+fi
+
+export XT1_LOCK_HELD=1
+xt1-release-camera
+exec "$XT1_GPHOTO2" "$@"

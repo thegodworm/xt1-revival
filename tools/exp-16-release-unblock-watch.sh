@@ -99,21 +99,68 @@ log "HOST capture attempt, before any tethered window (iso=$ISO_TARGET)"
     --set-config "iso=$ISO_TARGET" --get-config iso \
     --capture-image-and-download --filename "exp16-host-%n.%C" \
     > host-capture.txt 2>&1 )
-log "host capture exit=$?"
+CAP_RC=$?
+log "host capture exit=$CAP_RC"
 
 ISO_READBACK="$(awk -F': ' '/^Current:/ {print $2; exit}' "$OUT/host-capture.txt" 2>/dev/null)"
 C1="$(counter)"
 FRAME="$(ls "$OUT"/exp16-host-* 2>/dev/null | head -1)"
+
+# Did the invocation reach the camera AT ALL?
+#
+# This gate exists because its absence already produced a false verdict. On 2026-11-06
+# at 10:57 `timeout 90 xt1-gphoto2 ...` exited 127 -- xt1-gphoto2 was a shell function,
+# invisible to `timeout`, which execs its argument directly -- so gphoto2 never ran and
+# the camera was never addressed. The counter was therefore unchanged for the most
+# trivial possible reason, and the branch below recorded a full "STILL INHIBITED"
+# verdict. See D044 (the wrapper) and D045 (this gate).
+#
+# An exit code alone is not sufficient evidence either way: gphoto2 exits non-zero on a
+# camera-side refusal, which is a REAL result. So the discriminator is positive proof
+# that the tool spoke to the camera -- either a property it read back, or a PTP error
+# code the camera itself raised. Neither present means nothing was measured.
+REACHED=no
+if grep -qE '^(Label|Current|Choice):' "$OUT/host-capture.txt" 2>/dev/null \
+   || grep -qE '0x[0-9a-f]{4}|PTP|gphoto2|camera' "$OUT/host-capture.txt" 2>/dev/null; then
+    REACHED=yes
+fi
+case "$CAP_RC" in
+    127|126) REACHED=no ;;   # command not found / not executable: nothing was exec'd
+    75)      REACHED=no ;;   # our own lock said another process holds the camera (D024)
+esac
 
 {
     printf '=== EXPERIMENT 16 ===\n\n'
     printf 'shutter counter before : %s\n' "${C0:-<unreadable>}"
     printf 'shutter counter after  : %s\n' "${C1:-<unreadable>}"
     printf 'iso write readback     : %s (requested %s)\n' "${ISO_READBACK:-<none>}" "$ISO_TARGET"
-    printf 'frame downloaded       : %s\n\n' "${FRAME:-<none>}"
+    printf 'frame downloaded       : %s\n' "${FRAME:-<none>}"
+    printf 'capture invocation     : exit %s, reached camera: %s\n\n' "$CAP_RC" "$REACHED"
+    # D019: requested and observed side by side, with mismatch as its own outcome --
+    # never left for a reader to notice. The ISO write is not what exp-16 tests, but a
+    # mismatch must not be skimmed as a successful write.
+    if [ -n "$ISO_READBACK" ] && [ "$ISO_READBACK" != "$ISO_TARGET" ]; then
+        printf 'NOTE: the ISO write did NOT land -- requested %s, camera reports %s.\n' \
+            "$ISO_TARGET" "$ISO_READBACK"
+        printf '      The release question below is unaffected (it does not depend on\n'
+        printf '      the ISO value), but no host-set ISO was in effect.\n\n'
+    fi
 } > "$OUT/VERDICT.txt"
 
-if [ -n "$C1" ] && [ "$C1" != "$C0" ]; then
+if [ "$REACHED" != yes ]; then
+    printf 'OUTCOME: INVALID. The capture invocation never reached the camera\n' \
+        >> "$OUT/VERDICT.txt"
+    printf '(exit %s, no camera-produced output in host-capture.txt).\n\n' "$CAP_RC" \
+        >> "$OUT/VERDICT.txt"
+    printf 'NOTHING WAS TESTED. The shutter counter is unchanged for a host-side\n' \
+        >> "$OUT/VERDICT.txt"
+    printf 'reason, so this is NOT evidence that the release is inhibited, NOT a\n' \
+        >> "$OUT/VERDICT.txt"
+    printf 'verdict about the body button, and NOT a result of any kind. Read\n' \
+        >> "$OUT/VERDICT.txt"
+    printf 'host-capture.txt for which step failed, fix it, and re-run. (D045)\n' \
+        >> "$OUT/VERDICT.txt"
+elif [ -n "$C1" ] && [ "$C1" != "$C0" ]; then
     printf 'OUTCOME: RELEASE UNBLOCKED. The counter moved, so the shutter fired.\n\n' \
         >> "$OUT/VERDICT.txt"
     printf 'Experiment 7 is runnable again. Run tools/exp-07-rearm.sh and have the\n' \

@@ -4,6 +4,19 @@
 - **Experiment:** 15 (`protocol/usb-ptp/logs/exp-15-release-block-20261106-104032/`)
 - **Related:** retires the 2026-11-06 attempt at Experiment 7; see F006, F007, D009, D019, D023, D027
 
+> **RESOLVED, same day — see [F016](F016-release-restored-shoot-without-lens.md).**
+> This finding's conclusion stands: the inhibit was real, present on every path, and the
+> body shutter button was not the variable. Its leading hypothesis was also right —
+> `SHOOT WITHOUT LENS` was found **`OFF`**, and setting it `ON` restored the release. A
+> body-triggered frame now reaches the host.
+>
+> One correction to §"Next action" below: it nominated a host capture after a cold boot
+> as the discriminator, and the exp-16 run that attempted it **is retracted** — the
+> invocation never reached the camera (exit 127; D044, D045), so it discriminated
+> nothing. The operator's menu check settled it instead. The five release attempts
+> recorded in this finding are unaffected: each produced the camera's own `0x2019` PTP
+> response, which is a camera-side refusal, not a command that was never sent.
+
 ## Task
 
 The user reported, twice: *"nothing happens when i press the shutter"*, during an open

@@ -4,6 +4,79 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D045 — A verdict is gated on proof the invocation reached the camera
+
+**Date:** 2026-11-06 · **Status:** accepted
+
+Experiment 16 recorded `OUTCOME: STILL INHIBITED` at 10:57 on evidence that the shutter
+counter had not moved. The counter had not moved because **gphoto2 was never started**
+(D044): exit 127, nothing sent, no camera addressed. The script logged that exit code on
+the line above and then branched without consulting it.
+
+So the rule: before any verdict, establish that the measurement **happened**. An exit
+code alone cannot do this, because gphoto2 exits non-zero on a camera-side refusal —
+which is a real and informative result. The discriminator is **positive evidence that
+the tool spoke to the camera**: a property value it read back, or a PTP response code
+the camera itself raised. Absent both, the outcome is `INVALID` — a distinct outcome
+from `STILL INHIBITED`, carrying no information about the camera at all.
+
+Exit 127 (command not found), 126 (not executable) and 75 (our own lock reporting the
+camera busy, D024) force `INVALID` regardless of file contents, because in each the
+camera provably was not addressed.
+
+**This is the fifth instance of one recurring mistake and the existing guards did not
+cover it.** D019 compares requested against observed; D023 checks the action landed;
+D027 fixes read ordering and duration; D042 requires the shutter counter as the witness.
+Every one of them reasons about a measurement that *ran*. None asks whether it ran at
+all. D035 is the nearest relative — the guard logging `tee`'s exit status instead of the
+tool's — and it is the same family: **the plumbing beneath a conclusion is part of the
+conclusion's evidence.**
+
+Verified both directions rather than asserted: replaying the actual 10:57
+`host-capture.txt` yields `INVALID`, and the real 11:01 refusal log — which contains the
+camera's own `0x2019 PTP Device Busy` — still yields a genuine result. A guard that
+turned real refusals into `INVALID` would be worse than the bug.
+
+**Reverses if:** never. Scope may widen — every experiment script that concludes from an
+absence should carry this gate, not just exp-16.
+
+---
+
+## D044 — `xt1-gphoto2` is a real executable on PATH, not only a shell function
+
+**Date:** 2026-11-06 · **Status:** accepted
+
+`xt1-gphoto2` — the wrapper that takes the exclusive camera lock (D024) and releases the
+camera from gvfs (D012) — existed only as a **bash function** in `tools/xt1-env.sh`. A
+shell function is invisible to any program that execs its argument directly, and
+`timeout` does exactly that. So every call site shaped like
+
+```
+timeout 90 xt1-gphoto2 --capture-image-and-download
+```
+
+exited **127** without ever reaching the camera, while looking — to a script reading only
+the shutter counter — identical to a camera refusing to fire. `export -f` does not help:
+it populates the environment of bash *children*, and `timeout` is not bash.
+
+`tools/bin/xt1-gphoto2` is now a real executable with behaviour identical to the
+function, and `xt1-env.sh` prepends `tools/bin` to `PATH`. `timeout`, `env`, `nohup`,
+`xargs`, `watch` and `sudo` now all behave as an interactive shell does.
+
+The function is kept for interactive use. It also gained `XT1_LOCK_HELD=1` so a nested
+invocation inherits an ancestor's lock instead of blocking on it for `XT1_LOCK_WAIT`
+seconds and then failing — which would have presented as a busy camera rather than a
+bug.
+
+**Cost of not noticing:** one retracted verdict ([exp-16 at
+10:57](protocol/usb-ptp/logs/exp-16-release-unblock-20261106-104902/RETRACTED.txt)) and
+one wasted operator shutter press.
+
+**Reverses if:** never. Any camera-touching wrapper this project adds must be an
+executable on PATH, for the same reason.
+
+---
+
 ## D043 — Objective #2's "Disproved" label is downgraded to Unknown
 
 **Date:** 2026-11-06 · **Status:** accepted

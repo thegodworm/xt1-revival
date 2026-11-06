@@ -116,11 +116,19 @@ xt1-gphoto2() {
             echo "  process holds the X-T1. Not running. (D024)" >&2
             exit 75
         fi
+        export XT1_LOCK_HELD=1
         xt1-release-camera
         "$XT1_GPHOTO2" "$@"
     ) 9>"$XT1_LOCK"
 }
 export -f xt1-release-camera xt1-reap-orphans xt1-gphoto2 2>/dev/null || true
+
+# tools/bin holds a REAL EXECUTABLE xt1-gphoto2 with behaviour identical to the
+# function above. It is on PATH because a shell function is invisible to anything that
+# execs its argument directly: `timeout 90 xt1-gphoto2 ...` exited 127 without ever
+# reaching the camera, and a script watching only the shutter counter cannot tell that
+# apart from a camera refusing to fire. See tools/bin/xt1-gphoto2 and D044.
+export PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/bin:$PATH"
 
 # Known USB identity of the X-T1, from libgphoto2's device table.
 # camlibs/ptp2/library.c:2633 -> {"Fuji:Fujifilm X-T1", 0x04cb, 0x02bf, PTP_CAP|PTP_CAP_PREVIEW}

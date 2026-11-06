@@ -1,0 +1,36 @@
+Label: Still Capture Mode
+Readonly: 0
+Type: RADIO
+Current: Self-timer
+Choice: 0 Self-timer
+END
+Label: Focus Mode
+Readonly: 0
+Type: RADIO
+Current: Manual
+Choice: 0 Manual
+Choice: 1 Single-Servo AF
+Choice: 2 Continuous-Servo AF
+END
+Label: Exposure Program
+Readonly: 0
+Type: RADIO
+Current: M
+Choice: 0 M
+Choice: 1 A
+Choice: 2 S
+Choice: 3 Action
+END
+Label: Capture Delay
+Readonly: 0
+Type: RADIO
+Current: 0,000s
+Choice: 0 10,000s
+Choice: 1 2,000s
+Choice: 2 0,000s
+END
+Label: Lens Name
+Readonly: 1
+Type: TEXT
+Current: ,,
+END

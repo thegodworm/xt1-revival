@@ -1,0 +1,49 @@
+=== THIS RUN IS RETRACTED. IT IS NOT A RESULT. ===
+
+Run: exp-16, 2026-11-06 10:49 -> 10:57
+Retracted: 2026-11-06, same day, before the verdict was reported to the operator.
+
+WHAT IT CLAIMED
+
+VERDICT-RETRACTED.txt (kept beside this file so the error is auditable) reads
+"OUTCOME: STILL INHIBITED. The host could not fire the shutter either and the
+counter did not move."
+
+WHY IT IS INVALID
+
+The capture invocation never reached the camera. host-capture.txt contains
+exactly one line, and it is from `timeout`, not from gphoto2:
+
+    timeout: impossible d'executer la commande "xt1-gphoto2":
+             Aucun fichier ou dossier de ce nom
+
+Exit 127. At that moment `xt1-gphoto2` existed only as a bash FUNCTION in
+tools/xt1-env.sh, and `timeout` execs its argument directly, so a shell
+function is invisible to it. gphoto2 was never started and no PTP command was
+ever sent. The shutter counter was unchanged for the most trivial possible
+reason.
+
+The script logged that exit code and then branched without consulting it, so
+"the counter did not move" was read as "the camera refused to fire".
+
+WHAT IS STILL TRUE, AND WHAT IS NOT
+
+Still true: the five release attempts in F015 (two by the operator, three
+host-side) are unaffected. Those produced real PTP responses from the camera
+-- 0x2019 PTP Device Busy -- which is a camera-side refusal, not a missing
+command. F015's conclusion does not rest on this run.
+
+Not true: nothing in THIS run bears on whether the release is inhibited, and
+in particular its claim that "a cold boot does not clear it" is unfounded --
+no cold-booted camera was ever addressed here.
+
+FIXES
+
+  D044  tools/bin/xt1-gphoto2 -- a real executable, so timeout/env/nohup/
+        xargs behave like an interactive shell.
+  D045  the verdict is gated on positive proof that the invocation reached the
+        camera. "Nothing ran" is now OUTCOME: INVALID, a distinct outcome from
+        "the camera refused".
+
+The state-before.txt in this directory IS valid -- those reads succeeded
+before the broken call -- and is cited in D043.
