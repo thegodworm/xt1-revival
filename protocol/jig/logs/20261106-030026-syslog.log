@@ -1,0 +1,9 @@
+=== ff80-guard ===
+when   : 2026-11-06T03:00:26+01:00
+command: syslog -o protocol/jig/syslog/syslog-20261106-030026.bin
+key    : syslog
+mode   : ram_cfg_byte
+device : Bus 003 Device 007: ID 04cb:ff80 Fuji Photo Film Co., Ltd 
+fffw   : ccee949
+===
+=== exit 120 ===

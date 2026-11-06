@@ -22,7 +22,7 @@
 #
 # Or install this file verbatim, comments included:
 #   sudo install -m 644 \
-#     /home/thegodworm/.paperclip/instances/default/projects/bd41c0f3-418f-4f03-b39f-0f371ab8d57c/e64affa3-6bac-456f-8b09-f7f195f1304d/_default/xt1-revival/tools/60-fujifilm-jig.rules \
+#     /home/thegodworm/Projects/XT1-Revival/xt1-revival/tools/60-fujifilm-jig.rules \
 #     /etc/udev/rules.d/60-fujifilm-jig.rules && sudo udevadm control --reload-rules
 #
 # The rule takes effect on the NEXT enumeration, so after installing it the camera

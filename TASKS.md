@@ -181,7 +181,34 @@ Static, desk-only work. Nothing here touches the camera. See
       Only needed for repacking, which is barred anyway
 - [ ] Evaluate `ffun dat2elf` for a Ghidra-ready ELF — needs a per-model manifest and
       `ffun/ports/` has no `xt1` (it has `xe2`, same SoC)
-- [ ] Install Ghidra — required before any disassembly claim
+- [x] Install Ghidra — **12.2 PUBLIC, runs on this host.** Verified by launching
+      `analyzeHeadless`, not by reading the version requirement: Ghidra declares
+      `java.min=25` with no maximum and the host has JDK 26.0.1. One firmware carve is
+      already imported into `~/Projects/XT1-Revival/ghidra-projects/XT1.gpr`.
+      [`reverse-engineering/ghidra/README.md`](reverse-engineering/ghidra/README.md)
+- [x] 🖐 **Ghidra installed to `/opt` — DONE by the operator** 2026-11-06 ~03:24, via
+      `tools/install-ghidra-opt.sh`. Verified afterwards rather than taken on trust:
+      `/opt/ghidra -> /opt/ghidra_12.2_PUBLIC`, `/usr/local/bin/{ghidra,ghidra-headless}`
+      both resolve, the download folder holds no Ghidra copy, and a headless
+      import → analyse → script round-trip completes with a real (unpiped) exit 0
+- [x] Ghidra scripting works on a stock install — **`.java`, not `.py`.** 12.2 ships
+      PyGhidra but no Jython, and PyGhidra needs a pip install before `-postScript
+      foo.py` runs at all. `scripts/DumpDisasm.java` (read-only reporting) and
+      `scripts/ForceDisasm.java` (asserts code, changes the DB) are deliberately
+      separate so the artifact records which addresses Ghidra found unprompted. F013
+- [x] **Processor architecture — ARM32 little-endian, CONFIRMED** from the boot ROM:
+      765 instructions, 23 analyser-found functions, and a reset path that disassembles
+      correctly (`b 0x80000028` → `msr cpsr_c,#0xd3` = SVC with IRQ+FIQ masked →
+      `ldr sp`). **This was the binding constraint on the whole firmware workstream.**
+      ⚠ Applies to the boot ROM. The **main application** core is still *Inferred* —
+      verify on the next carve load, do not assume.
+      [F013](docs/findings/F013-bootrom-captured-arm32-confirmed.md)
+- [ ] **Load the main-app carve as ARM32 and check it holds** — coherent functions and a
+      sensible entry path, or garbage (which is itself the answer). First real test of
+      whether F013's architecture transfers. Needs no camera
+- [ ] **Then the F011 leads:** find code referencing the `ISOMENU` / `DRVMENU` /
+      `RECS1LOCKISO` slots. First firmware-side work that could say anything about the
+      dead ISO and DRIVE dials. Was blocked on "needs a disassembler"; now it is not
 - [ ] Ask FujiMod / `fffw` about existing X-T1 analysis rather than re-deriving it
 
 ### Needs the board, and needs the camera
@@ -208,15 +235,28 @@ Static, desk-only work. Nothing here touches the camera. See
       ⚠ Still an **unverified copy, not a restore point** (D031) — restoring needs
       `cfgdata write`, barred by D029
 - [ ] 🖐 **Operator: copy the dump off this machine.** Second copy at
-      `/home/thegodworm/xt1-calibration-backup/`, but both copies are on one disk.
-      The only artifact in this project nobody can re-download
-- [ ] 🔒 Boot-ROM dump (`ff80 bootrom -o`) — X-T1 explicitly supported (F008 §7).
-      **Refused by the guard** pending an explicit answer on the one-byte debug-RAM
-      write (`set_config_usb_debug(1)`, tag `0xf7`, non-persistent, restored on
-      completion). The operator's earlier "all" predates that correction, so it does
-      not cover it
-- [ ] 🔒 Native debug logging (`ff80 syslog -o`) — request (c), no flashing needed.
-      Same one-byte flag, same gate, same reason it is still refused
+      `~/Projects/XT1-Revival/calibration/` (moved there by D040), but both copies are
+      still on one disk. The only artifact in this project nobody can re-download
+- [x] 🔒 **Boot-ROM dump — DONE** 2026-11-06 02:59, on the operator's explicit answer
+      to the one-byte debug-RAM question (`debugflag: both`, 02:57) *after* that exposure
+      was corrected on the card. 16384 bytes at `0x80000000`; `JASM_A_1` trailer at
+      `0x3ff0` (a **trailer**, not a header — the tool's magic check reads
+      `addr+0x3ff0`). **SHA-1 matches `fffw`'s independently recorded FF4227 value
+      `bed698ed…32cce` exactly**, verified with `sha1sum` rather than trusting the
+      tool's own message; second read byte-identical (D039). The strongest-verified
+      artifact in the project, and anchored differently from F012's — to a third party's
+      hash of the same part rather than to this body's serial. Correspondingly it is
+      **not** per-body and **not** a safety artifact.
+      [F013](docs/findings/F013-bootrom-captured-arm32-confirmed.md)
+- [x] 🔒 Native debug logging (`ff80 syslog`) — **ran, returned 0 bytes.** Twice, once to
+      a file and once to the console. Not refused and not unsupported: the flag write
+      demonstrably worked, since `bootrom` succeeded in the same session by the same
+      mechanism. **Recorded as a null result, explicitly not as "syslog is unsupported
+      on the X-T1"** — an empty buffer is equally consistent with no subsystem, an empty
+      log, and a log needing a trigger we have not found (D023/D027). The 0-byte file is
+      kept so the null is auditable. F013 §3
+- [ ] Leave `syslog` alone until there is a hypothesis that predicts output — chasing an
+      empty buffer with no theory is how the three retracted verdicts happened
 - [ ] Resolve `08 FW Version?: 2.39` from jig `info` against the camera's `Ver5.52`
       — different field, not a contradiction, unexplained (F012 limitation)
 - [ ] Map the dump's populated regions (`0x0–0x80000`, `0x100000–0x140000`,

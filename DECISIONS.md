@@ -4,6 +4,66 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D040 — Project files live under `~/Projects/XT1-Revival/`, tooling stays where it is
+
+**Date:** 2026-11-06 · **Status:** accepted
+
+The operator asked for the project's files to be consolidated under `~/Projects` rather
+than scattered across the top level of their home directory. Three directories had
+accumulated there, two of them within the last hour:
+
+```
+~/xt1-calibration-backup/    the irreplaceable cfgdata dump
+~/xt1-ghidra/                the Ghidra project (18 MiB database)
+~/Téléchargements/ghidra…/   an 885 MiB Ghidra install sitting in the download folder
+```
+
+plus the repo itself, which lived seven directory levels deep inside the Paperclip
+workspace.
+
+**Layout now:**
+
+```
+~/Projects/XT1-Revival/
+├── xt1-revival/      this git repo
+├── calibration/      the cfgdata dump — outside the repo, never committed (D031)
+├── ghidra-projects/  XT1.gpr + XT1.rep — binary DB, deliberately outside the repo
+├── tools -> ~/.local/xt1-tools    symlink; see below
+└── IDEA.md           the operator's own seed note for this project, 3 Nov
+```
+
+`~/Projects` already existed and already held one directory per project in this style,
+including an empty `FujiFilmFirmware/` placeholder containing that seed note — the same
+project under an earlier name. It was folded in and the empty directory removed.
+
+**Three things deliberately *not* under `~/Projects`:**
+
+1. **`~/.local/xt1-tools/`** — the rootless `gphoto2` prefix, the `fffw` clone and its
+   venv. This is third-party tooling, not project material; `~/.local` is its
+   conventional home; it is hidden, so it is not the clutter being complained about; and
+   **D035 exists precisely because these were moved once already**, after evaporating
+   from an ephemeral `$HOME`. Eleven references across the repo resolve to that absolute
+   path. Re-homing it would trade a real breakage risk for no visible gain. A symlink at
+   `~/Projects/XT1-Revival/tools` makes it discoverable without moving it. Say so if you
+   want it moved anyway and the references move with it.
+2. **Ghidra itself** → `/opt/ghidra_12.2_PUBLIC`, per the operator's instruction and
+   normal practice for a system-wide application. See `tools/install-ghidra-opt.sh`.
+3. **The calibration dump and the Ghidra project** are *inside* `~/Projects/XT1-Revival`
+   but *outside* the repo, one level up. Both are large per-body binaries that must never
+   reach a pushable tree. `.gitignore` already excludes them; keeping them out of the
+   working tree entirely means that exclusion is not the only thing protecting them.
+
+**The repo moved out of the Paperclip workspace, not merely sideways.** A symlink is left
+at the old workspace path so prior absolute references still resolve. The move is an
+improvement on its own terms: per D035 the workspace is managed by the host runtime,
+whereas `~/Projects` is the operator's own durable space. It also shortens the path that
+made D034 necessary in the first place.
+
+**Reverses if:** the operator prefers a different root, or wants `~/.local/xt1-tools`
+consolidated too. Both are a `mv` plus a reference sweep.
+
+---
+
 ## D039 — A bulk read is accepted only on determinism plus an identity anchor from another protocol
 
 **Date:** 2026-11-06 · **Status:** accepted (recording rule)
@@ -168,6 +228,11 @@ The repo lives at a path nobody would be sitting in by chance:
 ```
 /home/thegodworm/.paperclip/instances/default/projects/bd41c0f3-418f-4f03-b39f-0f371ab8d57c/e64affa3-6bac-456f-8b09-f7f195f1304d/_default/xt1-revival
 ```
+
+> **2026-11-06 (D040):** the repo now lives at `~/Projects/XT1-Revival/xt1-revival`, with
+> a symlink left at the path above. The rule below is unchanged — a short path is still
+> not a path the operator happens to be sitting in — but the pasted commands are now
+> readable, which is worth something on its own.
 
 A relative path is therefore never a reasonable default for an operator command. Worse,
 the failure is **indistinguishable from a real defect** in our own work, which costs a

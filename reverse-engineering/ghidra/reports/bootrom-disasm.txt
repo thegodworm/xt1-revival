@@ -1,0 +1,100 @@
+program       : bootrom-20261106-025946.bin
+language      : ARM:LE:32:v5t
+compiler spec : default
+image base    : 00000000
+exec format   : Raw Binary
+sha256        : 4ecedfbfc1910bde488d36abe4380621f8845e6afcfc6cf54a49a33ec0abf9be
+
+== memory blocks ==
+  ram              80000000 - 80003fff     16384 bytes  rwx
+
+== census ==
+  instructions : 780
+  functions    : 23
+
+== functions ==
+  8000024c  FUN_8000024c                        4 bytes
+  80000304  FUN_80000304                      724 bytes
+  8000082c  FUN_8000082c                      104 bytes
+  80000938  FUN_80000938                      264 bytes
+  80000b2c  FUN_80000b2c                       16 bytes
+  80000b50  FUN_80000b50                       36 bytes
+  80000b74  FUN_80000b74                       40 bytes
+  80000c2c  FUN_80000c2c                       16 bytes
+  80000d08  FUN_80000d08                       96 bytes
+  800010f4  FUN_800010f4                       60 bytes
+  80001368  FUN_80001368                       44 bytes
+  8000148c  FUN_8000148c                       56 bytes
+  80001678  FUN_80001678                      196 bytes
+  800017d0  FUN_800017d0                       92 bytes
+  8000182c  FUN_8000182c                      324 bytes
+  80001970  FUN_80001970                      340 bytes
+  80001ae0  FUN_80001ae0                       16 bytes
+  80001ba0  FUN_80001ba0                      224 bytes
+  80001dc4  FUN_80001dc4                      120 bytes
+  80001fc4  FUN_80001fc4                       44 bytes
+  80001ff4  FUN_80001ff4                       52 bytes
+  80001ffc  FUN_80001ffc                      152 bytes
+  80002264  FUN_80002264                       40 bytes
+
+== disassembly from 80000000 (60 instructions) ==
+  80000000  080000ea  b 0x80000028   -> 80000028
+  80000004  00f020e3  msr ,#0x0
+  80000008  00f020e3  msr ,#0x0
+  8000000c  00f020e3  msr ,#0x0
+  80000010  00f020e3  msr ,#0x0
+  80000014  00f020e3  msr ,#0x0
+  80000018  00f020e3  msr ,#0x0
+  8000001c  00f020e3  msr ,#0x0
+  80000020  03f020e3  msr ,#0x3
+  80000024  feffffea  b 0x80000024   -> 80000024
+  80000028  d3f021e3  msr cpsr_c,#0xd3
+  8000002c  ecd19fe5  ldr sp,[0x80000220]
+  80000030  0000a0e3  mov r0,#0x0
+  80000034  0010a0e3  mov r1,#0x0
+  80000038  3f20a0e3  mov r2,#0x3f
+  8000024c  03f020e3  msr ,#0x3
+  80000304  f05f2de9  stmdb sp!,{r4,r5,r6,r7,r8,r9,r10,r11,r12,lr}
+  80000308  78179fe5  ldr r1,[0x80000a88]
+  8000030c  0040a0e1  mov r4,r0
+  80000310  58679fe5  ldr r6,[0x80000a70]
+  80000314  4c079fe5  ldr r0,[0x80000a68]
+  80000318  58579fe5  ldr r5,[0x80000a78]
+  8000031c  58879fe5  ldr r8,[0x80000a7c]
+  80000320  58979fe5  ldr r9,[0x80000a80]
+  80000324  58779fe5  ldr r7,[0x80000a84]
+  80000328  102091e5  ldr r2,[r1,#0x10]
+  8000032c  012002e2  and r2,r2,#0x1
+  80000330  842086e5  str r2,[r6,#0x84]
+  80000334  141091e5  ldr r1,[r1,#0x14]
+  80000338  002090e5  ldr r2,[r0,#0x0]
+  8000033c  100011e3  tst r1,#0x10
+  80000340  0328c2e3  bic r2,r2,#0x30000
+  80000344  02288203  orreq r2,r2,#0x20000
+  80000348  03288213  orrne r2,r2,#0x30000
+  8000034c  002080e5  str r2,[r0,#0x0]
+  80000350  081280e5  str r1,[r0,#0x208]
+  80000354  800096e5  ldr r0,[r6,#0x80]
+  80000358  010810e3  tst r0,#0x10000
+  8000035c  fcffff0a  beq 0x80000354   -> 80000354
+  80000360  201094e5  ldr r1,[r4,#0x20]
+  80000364  0600a0e1  mov r0,r6
+  80000368  f80100eb  bl 0x80000b50   -> 80000b50
+  8000036c  241094e5  ldr r1,[r4,#0x24]
+  80000370  040086e2  add r0,r6,#0x4
+  80000374  f50100eb  bl 0x80000b50   -> 80000b50
+  80000378  281094e5  ldr r1,[r4,#0x28]
+  8000037c  080086e2  add r0,r6,#0x8
+  80000380  f20100eb  bl 0x80000b50   -> 80000b50
+  80000384  2c1094e5  ldr r1,[r4,#0x2c]
+  80000388  0c0086e2  add r0,r6,#0xc
+  8000038c  ef0100eb  bl 0x80000b50   -> 80000b50
+  80000390  301094e5  ldr r1,[r4,#0x30]
+  80000394  100086e2  add r0,r6,#0x10
+  80000398  ec0100eb  bl 0x80000b50   -> 80000b50
+  8000039c  341094e5  ldr r1,[r4,#0x34]
+  800003a0  140086e2  add r0,r6,#0x14
+  800003a4  e90100eb  bl 0x80000b50   -> 80000b50
+  800003a8  381094e5  ldr r1,[r4,#0x38]
+  800003ac  180086e2  add r0,r6,#0x18
+  800003b0  e60100eb  bl 0x80000b50   -> 80000b50

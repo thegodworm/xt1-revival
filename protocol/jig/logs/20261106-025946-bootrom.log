@@ -1,0 +1,11 @@
+=== ff80-guard ===
+when   : 2026-11-06T02:59:46+01:00
+command: bootrom -o protocol/jig/bootrom/bootrom-20261106-025946.bin
+key    : bootrom
+mode   : ram_cfg_byte
+device : Bus 003 Device 007: ID 04cb:ff80 Fuji Photo Film Co., Ltd 
+fffw   : ccee949
+===
+Found FF4227 bootrom at 0x80000000
+Saved 16384 bytes to protocol/jig/bootrom/bootrom-20261106-025946.bin
+=== exit 0 ===

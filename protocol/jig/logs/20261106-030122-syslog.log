@@ -1,0 +1,10 @@
+=== ff80-guard ===
+when   : 2026-11-06T03:01:22+01:00
+command: syslog
+key    : syslog
+mode   : ram_cfg_byte
+device : Bus 003 Device 007: ID 04cb:ff80 Fuji Photo Film Co., Ltd 
+fffw   : ccee949
+===
+syslog: got 0 bytes
+=== exit 0 ===

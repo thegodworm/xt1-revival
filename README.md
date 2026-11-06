@@ -31,6 +31,26 @@ that answer.
 
 ## Layout
 
+This repo is one directory inside the project root. The large per-body binaries sit
+*beside* it rather than inside it, so that no `.gitignore` rule is the only thing
+keeping them out of a commit (D040).
+
+```
+~/Projects/XT1-Revival/
+├── xt1-revival/      ← this repo
+├── calibration/      cfgdata-*.bin — this camera's adjustment data. Irreplaceable:
+│                     nobody, Fujifilm included, can re-issue it (D031, F012)
+├── ghidra-projects/  XT1.gpr + XT1.rep — open with `ghidra`
+├── tools ->          symlink to ~/.local/xt1-tools: the rootless gphoto2 prefix,
+│                     the fffw clone, its venv (D035 — do not move without a sweep)
+└── IDEA.md           where this started
+```
+
+Ghidra itself is at `/opt/ghidra`, with `ghidra` and `ghidra-headless` on PATH — see
+[`reverse-engineering/ghidra/README.md`](reverse-engineering/ghidra/README.md).
+
+Inside the repo:
+
 ```
 docs/findings/     numbered findings, each in the section-8 reporting format
 docs/             conventions, safety rules, experiment protocols

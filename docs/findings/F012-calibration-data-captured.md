@@ -178,7 +178,7 @@ interface, not ISO or DRIVE control.
 ## Next action
 
 1. **Operator: copy the file off this machine.** A second copy now exists at
-   `/home/thegodworm/xt1-calibration-backup/`, but two copies on one disk is one disk.
+   `/home/thegodworm/Projects/XT1-Revival/calibration/` (moved there by D040), but two copies on one disk is one disk.
    This is the only artifact in the project nobody can re-download.
 2. Decide the `bootrom` / `syslog` question — both need a **one-byte, non-persistent**
    write to the camera's config RAM copy (`set_config_usb_debug(1)`, tag `0xf7`,
