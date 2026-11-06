@@ -159,7 +159,64 @@ and *a log that needs a trigger or a different page we have not identified*. Not
 here chooses between them. The 0-byte file is kept rather than deleted so the null is
 auditable.
 
-### 4. One thing still unexplained
+### 4. Addendum, same session: the main application is ARM32 too. **Confirmed.**
+
+§2 deliberately scoped its result to the boot ROM and recorded the main application as
+**Inferred**, with the warning that it must be checked rather than assumed. It has now
+been checked, and the inference held.
+
+`carve-0x00700000-0x00840000.bin` (1.25 MiB, from `tools/fw-carve.py`) imported as
+`ARM:LE:32:v5t`:
+
+```
+instructions : 24216
+functions    :  1702      (analyser-found, no symbols, no entry point, no hints)
+```
+
+The count alone would not be enough — a wrong architecture can still manufacture
+functions over data. What settles it is that the recovered code is recognisably
+**compiler output**, in four independent idioms:
+
+```
+00700050  011041e2  sub r1,r1,#0x1
+00700054  04b02de5  str r11,[sp,#-0x4]!     ← APCS frame-pointer prologue
+00700058  00b08de2  add r11,sp,#0x0
+0070005c  070051e3  cmp r1,#0x7             ← switch bounds check
+00700060  01f19f97  ldrls pc,[pc,r1,lsl #0x2]  ← jump table, indexed load into PC
+00700064  0d0000ea  b 0x007000a0            ← default case
+   ...
+007000ac  1eff2fe1  bx lr                   ← ARMv5T interworking return
+```
+
+1. **A compiled `switch`.** `cmp` against a bound, then a *conditional* `ldrls pc` into
+   a jump table, then a branch to the default case. That three-instruction sequence is
+   the standard ARM compiled-switch idiom and it is far too specific to appear by
+   chance in misaligned data.
+2. **Frame pointers.** `str r11,[sp,#-0x4]!` / `add r11,sp,#0x0`, and at `007002d0` the
+   multi-register form `stmdb sp!,{r4,r5,r6,r7,r11,lr}` / `add r11,sp,#0x14` — with the
+   `#0x14` offset *correctly matching* the five registers pushed below `r11`.
+3. **`bx lr`**, the ARMv5T return — which also means the `v5t` variant choice is right,
+   not merely close.
+4. **A struct copy** at `007002f4` onward: loads from `[r5,#0x10/0x14/0x18/0x20]`,
+   stores to `[r4,#0x0/0x4/0x8/0x20]`. Field-by-field, consistent strides, a
+   `cmp`-free straight line. Textbook compiled C.
+
+Conditional suffixes (`ldrls`) on 4-byte instructions also rule out Thumb for this
+region.
+
+**So the main application and the boot ROM share an ARM32 little-endian core**, and the
+thing that made this worth testing separately — that an imaging SoC of this generation
+can carry DSP or coprocessor cores with different ISAs — turns out not to apply to this
+region. Other regions of the 42.6 MiB payload are still untested and may differ.
+
+One number needs stating honestly rather than buried: 24216 instructions × 4 bytes is
+**~7.4% of the carve's bytes**. That is *not* a sign of a bad load. In a raw binary with
+no symbols, no entry point and no relocations, the analyser only disassembles outward
+from entry points it can discover for itself; the rest stays undefined whether it is
+data or merely unreached code. 7.4% is a **floor on what is there, not a measure of how
+well it worked** — the same caveat as §2's "23 functions is a first pass".
+
+### 5. One thing still unexplained
 
 F012's open question stands: jig `info` reports `08 FW Version?: 2.39`, while the
 camera reports `Ver5.52` over PTP and the official image decodes to 5.52. Different
@@ -176,6 +233,7 @@ would be unsurprising and is still only a guess. Left open.
 | `protocol/jig/logs/20261106-030026-syslog.log`, `…-030122-syslog.log` | both null attempts |
 | `protocol/jig/MANIFEST.sha256` | hashes; the blobs are gitignored (D031) |
 | `reverse-engineering/ghidra/reports/bootrom-disasm.txt` | census, functions, reset path |
+| `reverse-engineering/ghidra/reports/carve-0x00700000-arm32.txt` | §4: the main-app carve census and the compiler idioms |
 | `reverse-engineering/ghidra/scripts/DumpDisasm.java` | regenerates the above |
 | `reverse-engineering/ghidra/scripts/ForceDisasm.java` | the vector-table assertion, kept separate on purpose |
 
@@ -185,7 +243,7 @@ would be unsurprising and is still only a guess. Left open.
 |---|---|
 | 16 KiB at `0x80000000` is the FF4227 boot ROM, and this is a faithful read of it | **Confirmed** — third-party SHA-1 match + determinism + `JASM_A_1` |
 | The boot ROM is ARM32 little-endian; reset enters SVC with interrupts masked | **Confirmed** — reset path disassembles correctly and coherently |
-| The **main application** is also ARM32 | **Inferred** — strong, and the right default, but *not* established. A boot ROM shares a core with the application only if there is one core. "EXR Processor II" is a marketing name covering an unknown arrangement, and this generation of imaging SoC commonly carries DSP or coprocessor cores with different ISAs. The next carve load must be checked, not assumed. |
+| The **main application** is also ARM32 little-endian (`v5t`) | **Confirmed** — §4. Upgraded from Inferred *within this finding*: it was recorded as Inferred in §2 with "must be checked, not assumed", then checked in the same session. 1702 analyser-found functions plus four independent compiler idioms — jump-table switch, APCS frame pointers with a matching offset, `bx lr`, field-by-field struct copy. Scope: **this carve** (`0x00700000–0x00840000`). Other regions of the 42.6 MiB payload are untested and may use a different core. |
 | `syslog` returns no data on this body in this state | **Observed** — twice |
 | `syslog` is unsupported on the X-T1 | **Unknown** — see §3 |
 | The one-byte debug flag is non-persistent | **Inferred** from source (`write_config_data` → RAM, restored on exit) and consistent with observation; not independently verified, and `cfgdata save` stays barred |
@@ -205,16 +263,22 @@ would be unsurprising and is still only a guess. Left open.
 
 ## Next action
 
-1. **Load the main-application carve with the processor setting this finding
-   established — and verify it rather than assuming it.** The honest test is the same
-   one used here: does the analyser recover coherent functions, and does a reset or
-   entry path disassemble sensibly? If the main app is a different core, that shows up
-   immediately as garbage, which is itself the answer. Note the carve's base is a
-   traceability convention, not a real virtual base (`tools/fw-carve.py` header), so
-   address-absolute reasoning is not yet available there.
-2. **Then, and only then, the F011 leads:** `ISOMENU`, `DRVMENU`, `RECS1LOCKISO` —
-   find the code that references those table slots. That is the first firmware-side
-   work capable of saying anything about the dead ISO and DRIVE dials.
+1. ~~Load the main-application carve and verify the architecture transfers.~~
+   **Done in this session — see §4. Confirmed.**
+2. **The F011 leads are now reachable:** `ISOMENU`, `DRVMENU`, `RECS1LOCKISO` — find the
+   code that references those table slots, in a carve that now disassembles properly.
+   This is the first firmware-side work capable of saying anything about the dead ISO
+   and DRIVE dials, and it was blocked on exactly the constraint this finding removed.
+
+   **One obstacle to expect, and it is structural, not incidental:** the carve's base is
+   a *traceability convention*, not the real virtual base (`tools/fw-carve.py` header).
+   Absolute pointers inside the image therefore do not resolve, so the usual route —
+   find the string, follow references to it — will show unmapped targets. Establishing
+   the real load address is still an open TASKS item and is likely the next genuine
+   blocker. Worth saying now rather than rediscovering it as a surprise.
+3. **Carve the regions the string tables live in** and check whether they are also
+   ARM32. §4's result is scoped to `0x00700000–0x00840000`; nothing licenses extending
+   it across 42.6 MiB.
 3. Leave `syslog` alone until there is a reason to expect output; chasing an empty
    buffer with no hypothesis is how the retracted verdicts happened.
 4. Still owed to the operator from F005: reset the camera's image settings

@@ -200,15 +200,24 @@ Static, desk-only work. Nothing here touches the camera. See
       765 instructions, 23 analyser-found functions, and a reset path that disassembles
       correctly (`b 0x80000028` → `msr cpsr_c,#0xd3` = SVC with IRQ+FIQ masked →
       `ldr sp`). **This was the binding constraint on the whole firmware workstream.**
-      ⚠ Applies to the boot ROM. The **main application** core is still *Inferred* —
-      verify on the next carve load, do not assume.
       [F013](docs/findings/F013-bootrom-captured-arm32-confirmed.md)
-- [ ] **Load the main-app carve as ARM32 and check it holds** — coherent functions and a
-      sensible entry path, or garbage (which is itself the answer). First real test of
-      whether F013's architecture transfers. Needs no camera
-- [ ] **Then the F011 leads:** find code referencing the `ISOMENU` / `DRVMENU` /
-      `RECS1LOCKISO` slots. First firmware-side work that could say anything about the
-      dead ISO and DRIVE dials. Was blocked on "needs a disassembler"; now it is not
+- [x] **Main application is ARM32 too — CONFIRMED** same session, F013 §4. Recorded as
+      *Inferred* first with "check it, do not assume", then checked. Carve
+      `0x00700000–0x00840000` as `ARM:LE:32:v5t`: **24216 instructions, 1702
+      analyser-found functions**, and — the part that actually settles it — four
+      compiler idioms a wrong architecture cannot fake: a jump-table switch
+      (`cmp r1,#0x7` / `ldrls pc,[pc,r1,lsl #0x2]`), APCS frame pointers with an offset
+      matching the registers pushed, `bx lr`, and a field-by-field struct copy.
+      ⚠ Scoped to **this carve**. Other regions of the 42.6 MiB payload are untested
+- [ ] **The F011 leads, now reachable:** find code referencing the `ISOMENU` /
+      `DRVMENU` / `RECS1LOCKISO` slots. First firmware-side work that could say anything
+      about the dead ISO and DRIVE dials. Was blocked on "needs a disassembler"; is not
+      any more.
+      **Expect the base address to be the next real blocker:** the carve base is a
+      traceability convention, not the real virtual base, so absolute pointers do not
+      resolve and "find the string, follow its references" will hit unmapped targets
+- [ ] Carve the regions holding the F010/F011 string tables and check those are ARM32
+      too — F013 §4 licenses nothing beyond the one carve it measured
 - [ ] Ask FujiMod / `fffw` about existing X-T1 analysis rather than re-deriving it
 
 ### Needs the board, and needs the camera

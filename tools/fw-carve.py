@@ -22,9 +22,17 @@ ADDRESSING CONVENTION (read this before quoting any address from Ghidra):
 
     NOTE (2026-11-06): this file and the carve it produced are the surviving
     output of a run that was cancelled mid-analysis. Its docstring referred to a
-    finding "F013" on the base-address question; that finding was never written,
-    so the reference is removed rather than left pointing at nothing. The base
-    address remains an open TASKS item, and nothing in the repo depends on it.
+    finding "F013" on the base-address question. That finding was never written,
+    and the number has since been used for something else entirely -- the boot
+    ROM capture and the ARM32 architecture result. So do not read "F013"
+    anywhere in this repo as being about base addresses: the base address is
+    still an open TASKS item, nothing in the repo depends on it, and no finding
+    currently addresses it.
+
+    What F013 DOES give this tool: a processor setting for the import that is
+    measured rather than guessed -- but measured on the BOOT ROM, which is a
+    separate image at a known real address. Whether the main application shares
+    that core is Inferred, not Confirmed, and the carve load is the test.
 
 Read-only by design: cannot write to the payload, and refuses to overwrite.
 """
