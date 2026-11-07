@@ -1,0 +1,4 @@
+Label: ISO Speed
+Current: 2000
+Label: Shutter Counter
+Current: 48859

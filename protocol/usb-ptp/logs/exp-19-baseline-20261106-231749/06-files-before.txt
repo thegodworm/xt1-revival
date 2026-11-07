@@ -1,0 +1,4 @@
+=== store_10000001
+There is no file in folder '/store_10000001'.
+=== store_10000002
+There is no file in folder '/store_10000002'.

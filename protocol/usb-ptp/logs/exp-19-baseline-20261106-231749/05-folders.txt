@@ -1,0 +1,5 @@
+There are 2 folders in folder '/'.
+ - store_10000001
+ - store_10000002
+There are 0 folders in folder '/store_10000001'.
+There are 0 folders in folder '/store_10000002'.

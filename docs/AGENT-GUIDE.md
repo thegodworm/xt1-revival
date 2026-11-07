@@ -9,7 +9,7 @@ Read in this order, then stop and plan:
 
 1. **this file**, all of it — it is short on purpose
 2. [`RESEARCH.md`](RESEARCH.md) §6 **the error record**, before anything else in that file
-3. [`../DECISIONS.md`](../DECISIONS.md) — newest first; D042–D048 are the live tripwires
+3. [`../DECISIONS.md`](../DECISIONS.md) — newest first; D042–D050 are the live tripwires
 4. the findings you actually need, from `RESEARCH.md` §8's index
 
 ---
@@ -22,7 +22,7 @@ corrected in four days (`RESEARCH.md` §6). Every one of the three retractions h
 shape: *a downstream observation read as evidence about an upstream action that never
 happened.*
 
-So before printing any verdict, answer all four in writing:
+So before printing any verdict, answer all six in writing:
 
 | | Guard |
 |---|---|
@@ -30,6 +30,8 @@ So before printing any verdict, answer all four in writing:
 | Did the **action under test land**? A refused write means `INVALID`, which is **not** `NEGATIVE`. | **D023** |
 | Does the **observed value match the requested** one? Presence is not agreement; mismatch is a third outcome. | **D019** |
 | Does the observation **postdate the perturbation**, and by enough time? | **D027** |
+| If it failed — **which machine refused?** Attribute to the camera only on a response code the camera raised (`0x2019`, `0x200a`, …). gphoto2's `Failed to set new configuration value …` names neither machine, and on `capturemode` it means libgphoto2 never sent the write at all. | **D049** |
+| If the result depends on `PC CONNECTION MODE`, is the mode **recorded in the log**? Pass it as a required argument — an unrecorded mode makes otherwise-good evidence inadmissible. | **D050**, D009 |
 
 For a release specifically: **`shuttercounter` is the independent witness.** "I pressed it"
 is an attempt; a counter increment is an actuation (**D021**, **D042**).

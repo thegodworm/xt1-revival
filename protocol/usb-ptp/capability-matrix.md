@@ -50,7 +50,7 @@ Ordered by [D007](../../DECISIONS.md)'s revised objective ranking.
 | `shutterspeed` | `0x500D` `ExposureTime` | **no** (hidden, works anyway) | **read-write** | **yes** | **YES — `1/500`** | not tested | **Confirmed** |
 | `expprogram` | `0x500E` `ExposureProgramMode` | **yes** | **read-write** | **yes** (`M`, `A`, `S`; `P` refused) | **YES — `Manual`** | not tested | **Confirmed** |
 | `prioritymode` | `0xD207` `FUJI_PriorityMode` | **yes** | **read-write** | **yes** | n/a | holds at `USB` | **Confirmed — and already `USB` on entry** |
-| `capturemode` (DRIVE) | `0xD201` `FUJI_ReleaseMode` | **yes** | **read-write** | **NO** — 6 attempts refused | — | — | **Unknown** (was Disproved; see D043) |
+| `capturemode` (DRIVE) | `0xD201` `FUJI_ReleaseMode` | **yes** | **read-write** | **NEVER ASKED** — 10 attempts, 0 `0x1016` sent; libgphoto2 aborted host-side | — | — | **Unknown** (D043, **D049**, F020) |
 | — | `0xD219` `FUJI_ShutterSpeed` | **yes** | **rejects `GetDevicePropDesc` `0x200A`** | — | — | — | **Disproved** — unusable; `0x500D` is the working route |
 | — | `0xD02A` `FUJI_ExposureIndex` | **no** | — | — | — | — | moot; `0x500F` works |
 | — | `0xD38C` *PC Mode* | **no** (hidden, readable) | read-write | not attempted | — | — | unnecessary — `PC SHOOT FIXED` asserts handover itself |
@@ -92,7 +92,25 @@ exactly **one** (`M`). `focusmode` and `capturemode` did the same in that sessio
 properties report what the body will accept *right now*, mirroring its current physical
 or derived state. The DRIVE refusals above really happened, but a one-member enumeration
 is evidence about the camera's state at the time, not about the property's reachability.
-Objective #2 is therefore **Unknown**, not Disproved. (Today's `capturedelay: 0,000s`
+Objective #2 is therefore **Unknown**, not Disproved.
+
+**Second correction, 2026-11-07 ([D049](../../DECISIONS.md),
+[F020](../../docs/findings/F020-drive-refusal-was-host-side.md)): "the camera is declaring
+one legal release mode, not losing a fight with the dial" is withdrawn — the camera was
+never asked.** A debug trace of four further attempts contains **zero**
+`0x1016 SetDevicePropValue` requests for `0xD201`. libgphoto2 fetched the enumeration with
+`0x1014`, failed to find the requested value in its own copy of that list
+(`_put_Genericu16Table [config.c:874]: failed to find value Single in list`), and aborted
+host-side. The printed `Failed to set new configuration value …` names neither machine.
+
+So **no DRIVE write has ever reached this camera.** The refusals are real events on *this
+host*. Whether the body would accept a non-enumerated release mode is untested — reachable
+by `--set-config-index`, or by issuing `0x1016` through `/main/actions/opcode`, which
+bypasses the library's table validation and would put the question to the camera. The
+`0x2019 PTP Device Busy` refusals elsewhere in this matrix are unaffected: `0x2019` is a
+code the camera itself raised.
+
+(Today's `capturedelay: 0,000s`
 does independently corroborate the `Self-timer`-is-a-mis-mapping reading above.)
 
 Remaining DRIVE routes: `0xD101 FUJI_SerialMode` is advertised but rejects

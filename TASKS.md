@@ -5,6 +5,35 @@ USB/PTP investigation. Wi-Fi and firmware RE are in the roadmap, not started.
 
 Legend: `[x]` done · `[~]` in progress · `[ ]` not started · `[🖐]` needs the user's hands
 
+## The live queue — as of 2026-11-07
+
+Everything below this section is the full historical record. These five are what is
+actually next, in order. The rest of the file is reference.
+
+1. [🖐] **Experiment 7, run 5** — does the camera's own shutter button honour a
+   host-written ISO? Five runs, no valid answer. Decides walkaround camera vs tethered
+   rig, and the ESP32 build's shape depends on it. ~10 min with the owner in the room.
+   Protocol: re-enumerate, then spend the **first** session on the write (the
+   first-session effect in `F018`), an ISO value off the dial detents,
+   `shuttercounter` as witness, EXIF as proof.
+2. [ ] **Ask the camera about DRIVE for the first time** — `--set-config-index`, or
+   `0x1016` on `0xD201` via `/main/actions/opcode`, bypassing libgphoto2's table
+   validation. Read the camera's own response code. → `F020`, `D049`
+3. [🖐] **Experiment 19 properly** — do writes land in `PC SHOOT AUTO`, the mode that
+   still saves frames to the card? Needs the mode label recorded (`D050`). One write, one
+   read-back, no press.
+4. [ ] **Audit the capability matrix for unattributed refusals** — any row whose only
+   evidence is gphoto2's `Failed to set new configuration value …` line. → `D049`
+5. [🖐] **Copy the calibration dump off this machine** —
+   `~/Projects/XT1-Revival/calibration/cfgdata-20261106-025113.bin`, sha256
+   `0a72d65b…c3ee1`. An unverified copy, **not** a restore point. Still on one disk.
+
+Not in the queue on purpose: the firmware workstream. Its three live leads
+(`ISOMENU` / `DRVMENU` / `RECS1LOCKISO`) all came back with zero references, the head
+module's base is unsolvable by the existing tools (`F017`), and two sessions there
+produced no advance on the dials. It is a background read-only workstream, not a route to
+objective #1.
+
 ## Milestone 00 — initialization
 
 - [x] Create repo with the directive's directory structure

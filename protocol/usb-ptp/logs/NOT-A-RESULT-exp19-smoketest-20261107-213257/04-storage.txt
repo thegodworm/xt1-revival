@@ -1,0 +1,24 @@
+xt1-env ready
+  gphoto2 : /home/thegodworm/.local/xt1-tools/usr/bin/gphoto2 (user-local prefix /home/thegodworm/.local/xt1-tools)
+  camera  : Fujifilm X-T1, USB 04cb:02bf
+  logs    : /home/thegodworm/Projects/XT1-Revival/xt1-revival/protocol/usb-ptp/logs
+  use     : xt1-gphoto2 --auto-detect
+xt1-gphoto2: pinned to usb:003,006 (D047)
+[Storage 0]
+label=159333130303415111953B03021E39A
+description=Still
+basedir=/store_10000001
+access=2 Read-only with delete
+type=3 Fixed RAM
+fstype=3 Generic Hierarchical
+totalcapacity=18014398509481983 KB
+free=18014398509481983 KB
+[Storage 1]
+label=259333130303415111953B03021E39A
+description=Live
+basedir=/store_10000002
+access=2 Read-only with delete
+type=3 Fixed RAM
+fstype=3 Generic Hierarchical
+totalcapacity=18014398509481983 KB
+free=18014398509481983 KB

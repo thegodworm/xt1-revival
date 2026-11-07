@@ -1,0 +1,18 @@
+[Storage 0]
+label=159333130303415111953B03021E39A
+description=Still
+basedir=/store_10000001
+access=2 Read-only with delete
+type=3 Fixed RAM
+fstype=3 Generic Hierarchical
+totalcapacity=18014398509481983 KB
+free=18014398509481983 KB
+[Storage 1]
+label=259333130303415111953B03021E39A
+description=Live
+basedir=/store_10000002
+access=2 Read-only with delete
+type=3 Fixed RAM
+fstype=3 Generic Hierarchical
+totalcapacity=18014398509481983 KB
+free=18014398509481983 KB

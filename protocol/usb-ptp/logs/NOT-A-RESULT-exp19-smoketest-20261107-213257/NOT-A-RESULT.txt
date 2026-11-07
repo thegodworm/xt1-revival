@@ -1,0 +1,21 @@
+THIS IS NOT AN EXPERIMENT RESULT. DO NOT CITE IT.
+
+This directory was produced by a SMOKE TEST of tools/exp-19-mode-write.sh on
+2026-11-07 21:32. The camera was expected to be absent from the USB bus; it was
+not, so the script ran a full, real session against the live body.
+
+The mode label "PC SHOOT AUTO" in this run was a STRING INVENTED FOR THE TEST.
+The operator was never asked. The camera's actual connection mode during this
+session is UNKNOWN, which is precisely the defect D050 exists to prevent — and
+the guard's own smoke test is what committed it.
+
+What this run DID legitimately demonstrate (mode-independent):
+  - the script completes end to end against a live X-T1
+  - an ISO write LANDED: requested 500, camera reported 500 (from 25600)
+  - the ISO restore to 25600 verified by read-back, so the camera was left as found
+  - capturemode=Single was HOST-REJECTED by libgphoto2, no 0x1016 sent (F020)
+  - shutter counter 48859, unchanged: nothing was photographed
+
+What it CANNOT support:
+  - any claim about writability in PC SHOOT AUTO specifically
+  - any entry in the capability matrix (D009: mode unrecorded => inadmissible)

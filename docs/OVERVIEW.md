@@ -7,9 +7,24 @@ If you want the engineering detail, read [`RESEARCH.md`](RESEARCH.md) afterwards
 *are* an agent picking this project up, read [`AGENT-GUIDE.md`](AGENT-GUIDE.md) instead —
 this document is deliberately not precise enough to work from.
 
-**As of 6 November 2026.** Written after 17 investigations over four days.
+**As of 7 November 2026.** Written after 20 investigations over five days.
 
 ---
+
+## 0. The whole project in six lines
+
+- **The problem.** An X-T1 whose ISO dial, DRIVE dial and shutter-speed dial no longer
+  report anything. Replacing the top plate costs more than the camera.
+- **The plan.** Give the camera its controls back from *outside*, electronically, without
+  touching its own software.
+- **What is settled.** A computer can set this camera's ISO over the USB cable and the
+  camera really shoots at that value. Proved from the photographs themselves.
+- **What is not.** Whether a picture taken by pressing **the camera's own shutter button**
+  honours that ISO. Five attempts, no valid answer yet — each time something unrelated
+  broke first.
+- **Why that one question matters.** Yes → a camera you carry, with a small box on top.
+  No → a camera that only works tethered to a desk.
+- **What it needs.** Ten minutes, the cable, and you in the room.
 
 ## 1. What is broken
 
@@ -80,11 +95,15 @@ one of those settings from outside, today, with its original software.
 
 ## 5. What does not work
 
-- **The DRIVE dial has no replacement yet.** The camera accepts the command and then
-  refuses it. We thought we understood why; we found that explanation was wrong, so this
-  is honestly **unexplained** rather than impossible. It is last in priority anyway,
-  because the broken dial happens to be stuck on *single shot* — the setting you would
-  pick if you got to choose.
+- **The DRIVE dial has no replacement yet — and we have been blaming the wrong machine.**
+  Ten attempts to change it were recorded as "the camera refused". On 7 November we read
+  the raw conversation between computer and camera and found that **the request was never
+  sent.** The software on the computer checked the value against its own list, didn't find
+  it, and gave up before saying anything to the camera. The camera has never actually been
+  asked. That is not good news — it may still say no — but it turns a closed door back
+  into an untried one, and there is a way to ask it directly. It stays last in priority,
+  because the broken dial happens to be stuck on *single shot*, the setting you would pick
+  if you got to choose.
 - **ISO does not stay.** Unplug, and the camera goes back to its own value. This is not a
   bug to fix; it is a fact to design around. It means the end product is **"camera plus
   attached controller"**, not "repaired camera". The controller has to stay connected.
@@ -105,11 +124,20 @@ computer has set a different ISO.
 - If only computer-triggered shots honour it → outcome 1. A studio rig. Real, useful, but
   not a camera you carry.
 
-This has been attempted **four times** and **not once produced a valid answer** — not a
+This has been attempted **five times** and **not once produced a valid answer** — not a
 negative answer, no answer. Each time something unrelated failed first: the frames went to
 the card instead of the computer; the camera's shutter was inhibited by an unrelated menu
-setting; the ISO change was refused. Two of those three obstacles are now fixed and
-verified. The third is the "busy" problem in §5.
+setting; the ISO change was refused; and on the fifth, the attempt was set up and the
+session running it died before the camera was touched. Two of those obstacles are now
+fixed and verified. The remaining one is the "busy" problem in §5 — and that is now the
+*only* thing in the way.
+
+Worth knowing, because it is the nearest thing to a cure: the ISO change is **refused by
+the camera, not always**. It worked at 15:54 on 6 November and was refused seventy seconds
+later; it worked again at 23:18 that night. The pattern across every session is that the
+**first** request after the camera appears on the cable tends to succeed. So the next
+attempt spends that first request on the thing that matters instead of on checking that
+requests work.
 
 It needs about ten minutes with the camera, the cable and you in the room. It is the
 highest-value ten minutes left in the project.
@@ -156,9 +184,14 @@ Things only you can do, because they involve hands and eyes:
 | | Status |
 |---|---|
 | Copy the calibration backup off this machine | **still outstanding** |
-| Set `AUTO POWER OFF` to `OFF` — the camera keeps falling asleep mid-experiment | **worth doing, see below** |
+| Set `AUTO POWER OFF` to `OFF` — the camera keeps falling asleep mid-experiment | **done**, reported 6 Nov |
 | Fix the camera's clock — it is 12 hours out, so photo timestamps read as PM | 20 seconds, cosmetic |
 | The ten-minute shutter test in §6 | **the important one** |
+
+One thing that costs you nothing and keeps saving sessions: when you put the camera on the
+cable, **say which `PC CONNECTION MODE` it is in**. Half of the invalid results in this
+project trace back to that one unrecorded detail, including a whole session on 6 November
+whose evidence is otherwise perfectly good and permanently unusable.
 
 The camera also **reset itself to factory defaults** on 5–6 November. That was its backup
 battery going flat with the main battery out — normal for a camera this age, and the

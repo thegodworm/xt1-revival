@@ -1,0 +1,17 @@
+Experiment 19 — write admissibility by connection mode
+timestamp            : 20261107-213257
+MODE (operator)      : PC SHOOT AUTO
+config entries       : 119
+DCIM volume exposed  : no
+
+ISO   requested 500 -> observed 500 : LANDED
+DRIVE requested Single -> observed Self-timer : HOST-REJECTED
+  (capturemode enumerated: 1 value(s), was 'Self-timer')
+restore              : verified by read-back (25600)
+
+Verdict names WHO refused, never just THAT it failed (D049).
+  LANDED         the camera was asked and complied
+  CAMERA-REFUSED the camera was asked and declined
+  HOST-REJECTED  libgphoto2 declined locally; the camera never saw it
+  MISMATCH       accepted, then reported a different value
+  INVALID        the property was never round-tripped; no information

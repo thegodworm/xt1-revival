@@ -1,0 +1,3 @@
+requested : Single
+observed  : Self-timer
+verdict   : HOST-REJECTED

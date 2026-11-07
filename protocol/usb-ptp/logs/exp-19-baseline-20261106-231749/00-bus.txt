@@ -1,0 +1,1 @@
+Bus 003 Device 011: ID 04cb:02bf Fuji Photo Film Co., Ltd USB PTP Camera

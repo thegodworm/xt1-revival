@@ -1,0 +1,16 @@
+### requested capturemode=Single
+Failed to set new configuration value Single for configuration entry capturemode.
+Current: Self-timer
+
+### requested capturemode=Continuous low
+Failed to set new configuration value Continuous low for configuration entry capturemode.
+Current: Self-timer
+
+### requested capturemode=1
+Failed to set new configuration value 1 for configuration entry capturemode.
+Current: Self-timer
+
+### requested capturemode=Mirror-up
+Failed to set new configuration value Mirror-up for configuration entry capturemode.
+Current: Self-timer
+

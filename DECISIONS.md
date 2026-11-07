@@ -4,6 +4,62 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D050 — A mode-dependent verdict requires the mode label in the log, as an argument
+
+**Date:** 2026-11-07 · **Status:** accepted
+
+The 2026-11-06 23:17 session produced clean write evidence and **cannot answer the
+question it was run for**, because nobody recorded which `PC CONNECTION MODE` the camera
+was in ([F020](docs/findings/F020-drive-refusal-was-host-side.md) §4). The mode was the
+entire variable.
+
+This is [D009](DECISIONS.md) — "draw no verdict on a property from a session whose mode is
+unknown" — re-learned at the cost of a session. D009 stated the rule; it did not make the
+rule unfailable. The difference now: `tools/exp-19-mode-write.sh` takes the mode label as
+a **required positional argument** and exits with usage text if it is missing. A mode-
+dependent experiment cannot run without recording its own independent variable.
+
+**Reversed by:** a reliable way to read the connection mode over PTP, which would make the
+operator-supplied label redundant. No such property is known on this body.
+
+---
+
+## D049 — "The write failed" is not a finding until the refusing machine is named
+
+**Date:** 2026-11-07 · **Status:** accepted
+
+gphoto2 prints the same sentence whether the camera rejected a write or libgphoto2 never
+sent one:
+
+```
+Failed to set new configuration value Single for configuration entry capturemode.
+```
+
+Six DRIVE refusals were recorded as camera behaviour on the strength of that line. A debug
+trace shows `0x1016 SetDevicePropValue` was **never issued** — libgphoto2's own table
+lookup failed first ([F020](docs/findings/F020-drive-refusal-was-host-side.md)). The camera
+has never been asked.
+
+**The rule:** a refusal is attributed to the camera only on a response code the camera
+raised — `0x2019`, `0x200a`, `0x2006` — read out of an opcode trace or an error string
+that carries it. Absent that, the finding is *"the host did not send it"*, which is a
+statement about this machine and not about the X-T1.
+
+This is the sixth instance of the project's recurring error class, and the first on the
+**attribution** axis rather than the ordering, action, result or invocation axes that
+[D019](DECISIONS.md), [D023](DECISIONS.md), [D027](DECISIONS.md), [D042](DECISIONS.md) and
+[D045](DECISIONS.md) cover. All of those guards passed on the DRIVE refusals: a write was
+requested, a read-back was compared, the invocation demonstrably reached the camera. None
+of them asked *who said no*.
+
+**Consequence:** any capability-matrix row whose only evidence is that printed sentence is
+unattributed and must be re-tested or re-labelled.
+
+**Reversed by:** nothing foreseeable. Distinguishing host behaviour from camera behaviour
+is load-bearing for every conclusion this project draws.
+
+---
+
 ## D048 — Human-facing and agent-facing documentation are separate artifacts
 
 **Date:** 2026-11-06 · **Status:** accepted

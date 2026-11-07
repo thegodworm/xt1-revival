@@ -1,0 +1,6 @@
+UNKNOWN — NOT REPORTED BY THE OPERATOR.
+
+The label originally written here ("PC SHOOT AUTO") was a smoke-test string, not an
+operator reading. See NOT-A-RESULT.txt. The camera's mode during this session is
+unknown and unrecoverable from the log: the 119-property profile and the Still/Live
+RAM storage layout are identical in PC SHOOT AUTO and PC SHOOT FIXED.
