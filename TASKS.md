@@ -31,6 +31,21 @@ next, in order. The rest of the file is reference.
 5. [🖐] **Copy the calibration dump off this machine** —
    `~/Projects/XT1-Revival/calibration/cfgdata-20261106-025113.bin`, sha256
    `0a72d65b…c3ee1`. An unverified copy, **not** a restore point. Still on one disk.
+6. [🖐] **Ask the owner how they exit Toy Camera** — one sentence, and it sets the severity
+   of `F022` §4. ADV filter selection normally runs through the dead DRIVE dial. Power
+   cycle clears it → design around it. Nothing clears it → the accessory must never
+   disconnect while in charge. → `F022`, `D052`
+7. [ ] **Replace album/delete, desk version** — tell the owner that `MTP(PTP)` + the file
+   manager already does this (storage is `External Memory`, `File Deletion` advertised).
+   Costs nothing, improves their week. The *field* version needs the accessory, and
+   whether `DeleteObject` reaches card objects from a **tethered** session is untested
+   (storage is `Still` there). → `F022` §1
+8. [ ] **Read `expprogram`'s enumeration from whatever state the camera is in**, before
+   writing anything, next time it is on the bus. Free, piggybacks on item 1, and it is the
+   only way `F022` §5's Toy-Camera remedy gets checked from the state that matters. The
+   enumeration is dynamic (`D043`), so checking it from a healthy state proves nothing.
+9. [ ] **Record shooting mode at session start**, alongside the connection-mode label
+   `D050` already requires. No experiment ever logged it. → `D052`
 
 Not in the queue on purpose: the firmware workstream. Its three live leads
 (`ISOMENU` / `DRVMENU` / `RECS1LOCKISO`) all came back with zero references, the head

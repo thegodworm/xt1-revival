@@ -7,7 +7,7 @@ If you want the engineering detail, read [`RESEARCH.md`](RESEARCH.md) afterwards
 *are* an agent picking this project up, read [`AGENT-GUIDE.md`](AGENT-GUIDE.md) instead —
 this document is deliberately not precise enough to work from.
 
-**As of 7 November 2026.** Written after 20 investigations over five days.
+**As of 7 November 2026.** Written after 22 investigations over five days.
 
 ---
 
@@ -43,12 +43,38 @@ A third dial, on the **top right**, is also not reporting: the shutter-speed dia
 priority** — you choose the aperture, the camera chooses the shutter speed, and you cannot
 override it.
 
-What still works: the aperture ring on the lens, the exposure-compensation dial, every
-button on the back, the screen, the card, and the shutter button (which was already
-repaired by hand).
+**Added 7 November:** the **album (playback) and delete buttons** are on the left of the
+back panel, and they are dead too. So you cannot review a picture on the camera, and you
+cannot delete one. That brings it to **five dead controls in three places** — the two
+top-left dials, the top-right shutter dial, and these two rear buttons.
+
+That one has a silver lining and a sting.
+
+- **The silver lining: reviewing and deleting already work on a computer, today, with
+  nothing built.** Connect the camera, set `PC CONNECTION MODE` to `MTP(PTP)`, and the SD
+  card appears in your file manager like a memory stick. The camera itself reports that it
+  supports both download *and* deletion in that mode. Of everything found this week, this
+  is the only item that improves things for you immediately.
+- **The sting:** with no playback button you cannot check, on the camera, how a picture
+  actually came out. That makes the problem in §5 considerably worse than it would
+  otherwise be.
+
+What still works: the aperture ring on the lens, the exposure-compensation dial, the other
+rear buttons, the screen, the card, and the shutter button (which was already repaired by
+hand).
 
 So the camera takes pictures today. It just takes them at **one fixed ISO you cannot
-change**, in **one exposure mode you cannot leave**.
+change**, in **one exposure mode you cannot leave**, and you cannot look at them
+afterwards without a computer.
+
+One more thing the five dead controls tell us, and it is not good. The hope has been that
+the fault might be a single worn-through track under the ISO dial — in which case a
+careful solder bridge could make the camera think that dial was set to `A`, switching on
+automatic ISO for the price of a few minutes' work and no electronics at all. Five dead
+controls spread across three different places looks much more like **one shared part
+failing further upstream** than like one worn track. If that is right, bridging the dial's
+contacts would achieve nothing, because the break is not there. Nobody has looked inside,
+so this is a reasonable reading rather than a fact — but the cheap fix got less likely.
 
 ## 2. Why not just fix it
 
@@ -107,6 +133,30 @@ one of those settings from outside, today, with its original software.
 - **ISO does not stay.** Unplug, and the camera goes back to its own value. This is not a
   bug to fix; it is a fact to design around. It means the end product is **"camera plus
   attached controller"**, not "repaired camera". The controller has to stay connected.
+- **Unplugging leaves the camera in a silly mode — and this is the worst news of the
+  week.** You noticed on 7 November that disconnecting while in one of the PC modes leaves
+  the camera set to **Toy Camera**, one of the novelty filter effects, at a random ISO.
+
+  Why that is worse than it sounds: you cannot get out of it with the DRIVE dial, because
+  the DRIVE dial is dead — and you cannot *notice* it by reviewing a shot, because the
+  playback button is dead too. So the way the little controller fails is not "the camera
+  stops working". It is **"the camera quietly takes filtered photographs at an ISO nobody
+  chose, and nothing on the camera tells you"**.
+
+  This is now a hard requirement on the thing we build rather than a nicety: it has to put
+  the camera back into a known state when it disconnects, and its own little screen has to
+  show you what the camera is set to. That also settles a question that had been open —
+  whether that screen was redundant with the camera's own display. It is not, because the
+  camera's display is the thing you can no longer navigate.
+
+  There is a likely fix for getting out of Toy Camera: the exposure-mode setting we can
+  already change from the computer should be able to put it back to manual. Untested from
+  that state, which is the only state where testing it would mean anything.
+
+  **The question I need from you:** how do *you* currently get the camera out of Toy
+  Camera? If switching it off and on again clears it, this is something to design around.
+  If nothing reliably clears it, it is a trap, and the rule becomes "never let the
+  controller disconnect while it is in charge".
 - **The camera sometimes refuses settings changes.** Intermittent: a change will work,
   then the camera starts answering "busy" to everything while still happily answering
   questions. It clears on its own when the cable is re-seated or the camera restarts. This
@@ -187,6 +237,8 @@ Things only you can do, because they involve hands and eyes:
 | Set `AUTO POWER OFF` to `OFF` — the camera keeps falling asleep mid-experiment | **done**, reported 6 Nov |
 | Fix the camera's clock — it is 12 hours out, so photo timestamps read as PM | 20 seconds, cosmetic |
 | The ten-minute shutter test in §6 | **the important one** |
+| **Try reviewing and deleting photos on the computer** — `MTP(PTP)` mode, then open the card in Files | worth five minutes; replaces the dead album and delete buttons when you are at a desk |
+| **Tell me how you get the camera out of Toy Camera** — see §5 | one sentence, and it sets how serious that problem is |
 
 One thing that costs you nothing and keeps saving sessions: when you put the camera on the
 cable, **say which `PC CONNECTION MODE` it is in**. Half of the invalid results in this

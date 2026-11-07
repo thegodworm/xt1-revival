@@ -20,7 +20,7 @@ findings; where a synthesis and a finding disagree, the finding wins ([D048](DEC
 | **an agent working on this** | **[`docs/AGENT-GUIDE.md`](docs/AGENT-GUIDE.md)** | the rules, the traps, the tooling invariants, the session checklist. Read it **before** touching anything. |
 
 Primary sources, authoritative over all three: [`docs/findings/`](docs/findings/)
-(F001–F021), [`DECISIONS.md`](DECISIONS.md) (D001–D051),
+(F001–F022), [`DECISIONS.md`](DECISIONS.md) (D001–D052),
 [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md),
 [`protocol/usb-ptp/capability-matrix.md`](protocol/usb-ptp/capability-matrix.md).
 
@@ -43,6 +43,10 @@ Primary sources, authoritative over all three: [`docs/findings/`](docs/findings/
 | **Does the camera's own shutter button honour a host-written ISO?** | **Unknown — 5 runs, no valid answer.** Decides walkaround camera vs tethered rig | [F015](docs/findings/F015-release-inhibited-on-all-paths.md), [F018](docs/findings/F018-connection-modes-and-first-session-writes.md) |
 | Is there a service interface, and is the calibration data safe? | **Confirmed** / **captured** | [F009](docs/findings/F009-jig-mode-confirmed.md), [F012](docs/findings/F012-calibration-data-captured.md) |
 | Firmware: architecture and load base? | **Confirmed** — ARM32, base `0x0193ffb8` | [F013](docs/findings/F013-bootrom-captured-arm32-confirmed.md), [F014](docs/findings/F014-main-module-load-base-solved.md) |
+| How many controls are dead? | **Five, in three locations** — +album/delete (rear-left), 7 Nov. Weakens [D011](DECISIONS.md)'s solder-bridge route | [F022](docs/findings/F022-wider-damage-map-and-the-disconnect-state.md) |
+| Can playback/delete be replaced? | **Advertised in both modes** (`File Download, File Deletion`); download exercised, **deletion never**. Card is reachable as a volume in `MTP(PTP)` today | [F022](docs/findings/F022-wider-damage-map-and-the-disconnect-state.md) §1 |
+| What state does the camera land in after a disconnect? | **Toy Camera + random ISO** — owner-observed. Accessory failure mode is *silently wrong pictures*; now a design requirement | [F022](docs/findings/F022-wider-damage-map-and-the-disconnect-state.md), [D052](DECISIONS.md) |
+| Is release/shooting mode stored state, or a bare dial read? | **Observed: stored.** Three distinct values on a body whose DRIVE dial is dead — retires [D010](DECISIONS.md)'s "nothing to write to" worry | [F022](docs/findings/F022-wider-damage-map-and-the-disconnect-state.md) §3 |
 
 **Milestones 00 and 01 are closed.** The ESP32 build is recommended
 ([D018](DECISIONS.md)) with the product shape still open on the bolded row above.
@@ -70,7 +74,7 @@ Inside the repo:
 
 ```
 docs/              OVERVIEW · RESEARCH · AGENT-GUIDE · EXPERIMENTS · SAFETY
-docs/findings/     F001-F021, each in the directive's section-8 reporting format
+docs/findings/     F001-F022, each in the directive's section-8 reporting format
 protocol/usb-ptp/  capability matrix, PTP property notes, libgphoto2 reference source
 protocol/jig/      service-protocol logs and the calibration dump's hash
 protocol/wifi/     Fujifilm Camera Remote notes (not started)

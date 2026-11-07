@@ -4,6 +4,42 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D052 — The controller owns camera state across disconnects, and the shooting mode goes in the log
+
+**Date:** 2026-11-07 · **Status:** accepted
+
+[F022](docs/findings/F022-wider-damage-map-and-the-disconnect-state.md): the owner reports
+that **disconnecting while in a PC connection mode leaves the camera in Toy Camera at a
+random ISO** — and that the **album and delete buttons are dead too**, so they cannot even
+review a frame to discover a filter was applied.
+
+That combination changes the accessory's failure mode. A controller that loses power does
+not leave the camera inert; it leaves it **shooting filtered JPEGs at an ISO nobody chose**,
+with no way for the owner to see it from the camera. Silently wrong pictures, not no
+pictures.
+
+So, as a **Milestone 03/04 acceptance requirement rather than a polish item**:
+
+1. The controller **restores a known shooting mode and ISO on disconnect**, or refuses to
+   release the session without doing so.
+2. The controller **displays the state it believes the camera is in**. This settles the
+   open Milestone 03 question of whether its screen duplicates the camera's readout: it
+   does not — the camera's readout is what the owner can no longer navigate to.
+3. **Shooting mode is recorded at session start**, as an argument, alongside the
+   connection-mode label [D050](#d050) already requires. No experiment in this project
+   ever recorded it, so any session begun after a disconnect began from an unrecorded
+   state (F022 §6). A gap in the record, closed prospectively.
+
+**Not yet decided:** the mechanism. `expprogram` (`0x500E`) is Confirmed writable for
+`M`/`A`/`S` and is the likely lever, but it is untested from the toy-camera state and its
+enumeration is dynamic (D043). Checking it from a healthy state would prove nothing.
+
+**Reversed by:** the disconnect behaviour failing to reproduce under logging — it is
+currently a single owner observation (F022 limitations) — or a camera-side setting that
+makes the revert not happen.
+
+---
+
 ## D051 — A proposed next action is a hypothesis until the mechanism is checked; and confidence labels are per-clause, not per-row
 
 **Date:** 2026-11-07 · **Status:** accepted

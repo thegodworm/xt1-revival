@@ -326,6 +326,29 @@ safety rule 10, not an opportunistic probe.
 `0x902B FUJI_GetDeviceInfo` is absent, so libgphoto2 never discards its injected list.
 That is why the two-directional unreliability above applies at all.
 
+## File operations — the replacement for the dead album and delete buttons
+
+Added 2026-11-07 after the owner reported the **album (playback) and delete buttons are
+also dead** ([F022](../../docs/findings/F022-wider-damage-map-and-the-disconnect-state.md)).
+These are not properties, so they were never in this matrix; they are now objective-bearing.
+
+Both lines are from the camera's own `DeviceInfo`, not from the driver's injected list:
+
+| mode | capability line | storage described as | confidence |
+|---|---|---|---|
+| `MTP(PTP)` | `File Download, File Deletion, File Upload` | **`External Memory`** — the SD card | **Confirmed** (advertised) |
+| `PC SHOOT FIXED` | `File Download, File Deletion, No File Upload` | **`Still`** | **Confirmed** (advertised) |
+
+| operation | status |
+|---|---|
+| **Download** | **Confirmed exercised** — every proof frame in F005/F016 arrived this way |
+| **Deletion** | **advertised in both modes, never exercised.** Destructive; gate it, and only against a frame the owner nominates |
+| **Deletion of card-resident objects from a *tethered* session** | **Unknown** — tether storage is `Still`, not `External Memory`. This is the version the accessory needs |
+| Review/delete on a host via `MTP(PTP)` + file manager | **Inferred available today** — capability and storage both advertised, and the host already auto-mounts the volume ([D012](../../DECISIONS.md)). Untried by the owner |
+
+The storage-description difference is the load-bearing detail: the desk workflow and the
+field workflow may not use the same mode, and only the desk one is cheap.
+
 ## Recording rules
 
 1. A property is `Camera advertises? = yes` only on the strength of a successful
