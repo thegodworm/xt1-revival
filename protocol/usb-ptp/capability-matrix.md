@@ -48,7 +48,7 @@ Ordered by [D007](../../DECISIONS.md)'s revised objective ranking.
 |---|---|---|---|---|---|---|---|
 | `iso` | `0x500F` `ExposureIndex` | **yes** | **read-write** | **yes** | **YES — `400` and `200`, two separate frames** | **no** — reverts to `1600` | **Confirmed, session-scoped** |
 | `shutterspeed` | `0x500D` `ExposureTime` | **no** (hidden, works anyway) | **read-write** | **yes** | **YES — `1/500`** | not tested | **Confirmed** |
-| `expprogram` | `0x500E` `ExposureProgramMode` | **yes** | **read-write** | **yes** (`M`, `A`, `S`; `P` refused) | **YES — `Manual`** | not tested | **Confirmed** |
+| `expprogram` | `0x500E` `ExposureProgramMode` | **yes** | **read-write** | **yes** — `M`, `A`, `S` landed. Enumeration is **dynamic**: 1 member on 6 Nov, 4 (`M`/`A`/`S`/`Action`) on 7 Nov | **YES — `Manual`** | not tested | **Confirmed** for `M`/`A`/`S` |
 | `prioritymode` | `0xD207` `FUJI_PriorityMode` | **yes** | **read-write** | **yes** | n/a | holds at `USB` | **Confirmed — and already `USB` on entry** |
 | `capturemode` (DRIVE) | `0xD201` `FUJI_ReleaseMode` | **yes** | **read-write** | **NEVER ASKED** — 10 attempts, 0 `0x1016` sent; libgphoto2 aborted host-side | — | — | **Unknown** (D043, **D049**, F020) |
 | — | `0xD219` `FUJI_ShutterSpeed` | **yes** | **rejects `GetDevicePropDesc` `0x200A`** | — | — | — | **Disproved** — unusable; `0x500D` is the working route |
@@ -104,11 +104,38 @@ never asked.** A debug trace of four further attempts contains **zero**
 host-side. The printed `Failed to set new configuration value …` names neither machine.
 
 So **no DRIVE write has ever reached this camera.** The refusals are real events on *this
-host*. Whether the body would accept a non-enumerated release mode is untested — reachable
-by `--set-config-index`, or by issuing `0x1016` through `/main/actions/opcode`, which
-bypasses the library's table validation and would put the question to the camera. The
+host*. Whether the body would accept a non-enumerated release mode is untested. The
 `0x2019 PTP Device Busy` refusals elsewhere in this matrix are unaffected: `0x2019` is a
 code the camera itself raised.
+
+**Third correction, 2026-11-07
+([F021](../../docs/findings/F021-no-cli-route-can-ask-the-camera-about-drive.md),
+[D051](../../DECISIONS.md)): the two escape routes named above are closed, and the
+sentence proposing them is withdrawn.** Checked against the installed sources rather than
+assumed:
+
+- **`--set-config-index`** validates the index against `gp_widget_count_choices` and then
+  resolves it **back into the same choice string** (`actions.c:2023`, gphoto2 2.5.28).
+  With a one-member enumeration only index 0 is legal, and index 0 is the current value.
+  Same gate, different argument.
+- **`/main/actions/opcode`** has no data-OUT phase. `_put_Generic_OPCode` calls
+  `ptp_transaction(..., PTP_DP_GETDATA, ...)` under an explicit `/* FIXME: handle in
+  data */` (`config.c:8409–8450`, libgphoto2 2.5.31). `0x1016` needs to *send* the value;
+  there is nowhere to put it.
+
+**So no gphoto2 route can put the DRIVE question to this camera.** That is also the full
+explanation of F020: every CLI path into a RADIO property is gated on the camera-supplied
+enumeration, and the single escape hatch is unimplemented in the required direction. A
+direct PTP client issuing `0x1016` with a data-OUT phase remains possible — new code, not
+a flag.
+
+**Audit result, same date (D049 next action, F021 §3):** the host-side defect is
+**confined to `capturemode`**. A mechanical sweep of every log on disk shows all four
+unattributed refusals are DRIVE; every other refusal — `iso`, `prioritymode`,
+`shutterspeed` — co-occurs with a camera-raised `0x2019`. No other verdict in this matrix
+rests on an unattributed refusal. The sweep did find one *unsourced* clause, since
+removed: the `expprogram` row claimed "`P` refused" with no log and no finding behind it
+(F021 §4).
 
 (Today's `capturedelay: 0,000s`
 does independently corroborate the `Self-timer`-is-a-mis-mapping reading above.)

@@ -4,6 +4,45 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D051 — A proposed next action is a hypothesis until the mechanism is checked; and confidence labels are per-clause, not per-row
+
+**Date:** 2026-11-07 · **Status:** accepted
+
+Two defects, found in the same session, both about claims that were never checked.
+
+**1. A named route is not an available route.**
+[F020](docs/findings/F020-drive-refusal-was-host-side.md) wrote down two ways to ask the
+camera about `0xD201` — `--set-config-index`, and `0x1016` via `/main/actions/opcode` —
+and both went into the matrix and the task queue as the next DRIVE test. Neither was
+checked. **Both are closed**
+([F021](docs/findings/F021-no-cli-route-can-ask-the-camera-about-drive.md)): the first is
+bounded by the same enumeration it was supposed to bypass, and the second has no data-OUT
+phase, under an explicit `FIXME` in the driver. Had this run with the owner in the room it
+would have failed in front of them, and the stall would have looked like the camera's
+fault — a fifth way to manufacture an unattributed failure, which is exactly what D049
+exists to prevent.
+
+So: **a next action that depends on a tool capability names the function or flag that
+provides it, verified in the installed version, or it is labelled Unknown.** Costs minutes
+against a source tree; costs a session when skipped.
+
+**2. Confidence labels are per-clause.**
+The `expprogram` row read *"yes (`M`, `A`, `S`; `P` refused)"* and was labelled
+**Confirmed**. `M`/`A`/`S` are properly sourced to F005. The `P` clause has **no evidence
+anywhere** — no log, no finding, no attempt. It rode the row's label without earning it,
+and it sat in the Milestone 01 deliverable.
+
+This is not [D049](DECISIONS.md). D049 is evidence that names the wrong machine; this is a
+claim with no evidence at all, protected by its neighbours. **Every clause carrying its own
+assertion needs its own support, or it is split out and labelled separately.** The
+parenthetical is the dangerous shape — it reads as a detail and asserts a result.
+
+**Reversed by:** nothing for (2). For (1), a toolchain whose capabilities are documented
+reliably enough that reading them is redundant — not this one, which documents a data-OUT
+gap as a `FIXME`.
+
+---
+
 ## D050 — A mode-dependent verdict requires the mode label in the log, as an argument
 
 **Date:** 2026-11-07 · **Status:** accepted

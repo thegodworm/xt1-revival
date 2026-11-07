@@ -7,8 +7,8 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started · `[🖐]` needs t
 
 ## The live queue — as of 2026-11-07
 
-Everything below this section is the full historical record. These five are what is
-actually next, in order. The rest of the file is reference.
+Everything below this section is the full historical record. These are what is actually
+next, in order. The rest of the file is reference.
 
 1. [🖐] **Experiment 7, run 5** — does the camera's own shutter button honour a
    host-written ISO? Five runs, no valid answer. Decides walkaround camera vs tethered
@@ -16,14 +16,18 @@ actually next, in order. The rest of the file is reference.
    Protocol: re-enumerate, then spend the **first** session on the write (the
    first-session effect in `F018`), an ISO value off the dial detents,
    `shuttercounter` as witness, EXIF as proof.
-2. [ ] **Ask the camera about DRIVE for the first time** — `--set-config-index`, or
-   `0x1016` on `0xD201` via `/main/actions/opcode`, bypassing libgphoto2's table
-   validation. Read the camera's own response code. → `F020`, `D049`
-3. [🖐] **Experiment 19 properly** — do writes land in `PC SHOOT AUTO`, the mode that
+2. [🖐] **Experiment 19 properly** — do writes land in `PC SHOOT AUTO`, the mode that
    still saves frames to the card? Needs the mode label recorded (`D050`). One write, one
-   read-back, no press.
-4. [ ] **Audit the capability matrix for unattributed refusals** — any row whose only
-   evidence is gphoto2's `Failed to set new configuration value …` line. → `D049`
+   read-back, no press. The only thing it needs from the owner is the label.
+3. [ ] **DRIVE — re-scoped, and no longer cheap.** Both routes named in `F020` are
+   **closed**: `--set-config-index` is bounded by the same enumeration, and
+   `/main/actions/opcode` has no data-OUT phase (`F021`, `D051`). Asking the camera now
+   means a minimal PTP client issuing `0x1016` on `0xD201` with a data-OUT phase — new
+   code against a live camera, gated like any write. Not worth starting before item 1.
+4. [x] ~~**Audit the capability matrix for unattributed refusals**~~ — **done, clean.**
+   The `D049` defect is confined to `capturemode`; every other refusal carries a
+   camera-raised `0x2019`. Found and removed one *unsourced* clause (`expprogram`'s
+   "`P` refused"). → `F021` §3–4, `D051`
 5. [🖐] **Copy the calibration dump off this machine** —
    `~/Projects/XT1-Revival/calibration/cfgdata-20261106-025113.bin`, sha256
    `0a72d65b…c3ee1`. An unverified copy, **not** a restore point. Still on one disk.
