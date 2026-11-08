@@ -10,6 +10,17 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started · `[🖐]` needs t
 Everything below this section is the full historical record. These are what is actually
 next, in order. The rest of the file is reference.
 
+00. [🖐] **Power. Ahead of every other item, including the ones below that claim to be
+   first.** As of 8 November the body **has not appeared on the USB bus at all** — zero
+   enumerations since 22:03 on 7 November, established by three independent instruments
+   against a calibrated kernel log (`F024`). Both of its working states announce themselves
+   on USB (normal `04cb:02bf`, service `04cb:ff80`), so a plugged-in body showing nothing
+   is running **neither**. Every item below presumes a body that responds to something.
+   Put a **known-charged battery** in it. → `docs/RECOVERY.md` Step 0a, `F024`, `D058`
+   *And there is no window to coordinate any more:* presence is read after the fact from
+   the kernel log (`tools/xt1-bus-history.sh`), so the owner plugs in whenever and is told
+   what happened. Detection only — an open PTP session still needs a live script.
+
 0. [🖐] **Get the camera healthy again — ahead of everything else.** Firing twice from one
    press, the second frame stranded on a black screen, the power switch ignored, persisting
    across a battery change — and as of 8 November **the menu is unreachable**, so the
@@ -17,12 +28,17 @@ next, in order. The rest of the file is reference.
    state: [`docs/RECOVERY.md`](docs/RECOVERY.md). No experiment runs until the body is
    behaving; a fault of unknown origin contaminates every measurement taken through it.
    → `F023` + addendum, `D053`, `D054`, `D055`
-0a. [🖐] **Rule out service mode first — free, and it may not be a fault at all.** A blank
-   screen with inert controls is service mode's *designed* appearance
+0a. [🖐] **Service mode — now ruled out by the bus, not by a question.** A blank screen with
+   inert controls is service mode's *designed* appearance
    (`tools/exp-13-jigmode-probe.sh:67`), and the owner entered it deliberately on 7
-   November. Out: battery out, cable out, power on holding **nothing**. Discriminator: in
-   service mode the shutter cannot fire, so "does it still take photographs while black?"
-   separates it from causes (a)/(b)/(d) at zero cost. → `F023` addendum
+   November — the last personality the bus ever saw was `04cb:ff80` at 22:00:05. Out:
+   battery out, cable out, power on holding **nothing**.
+   ⚠️ **The discriminator this item used to rely on is withdrawn.** "Does it still take
+   photographs while black?" has only one informative branch, and on 8 November the answer
+   was the other one ("nothing fires"), which is equally consistent with service mode, a
+   hung body and a flat cell. It discriminated nothing and cost a trip to the camera.
+   Replaced by reading the USB personality, which both working states announce.
+   → `F024`, `D057`
 0b. [🖐] **Experiment 21 — the one remedy that needs no menu: plug the camera in.** In
    `PC SHOOT FIXED` a frame is withheld from the card and written only to a host, so a
    frame taken with no computer attached has nowhere to go — a sufficient account of an

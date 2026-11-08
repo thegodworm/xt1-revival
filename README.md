@@ -15,7 +15,7 @@ findings; where a synthesis and a finding disagree, the finding wins ([D048](DEC
 
 | You are | Read | It gives you |
 |---|---|---|
-| **the owner, with a misbehaving camera right now** | **[`docs/RECOVERY.md`](docs/RECOVERY.md)** | how to put the camera back to normal, in order. Rear buttons only, no computer, no service mode. |
+| **the owner, with a misbehaving camera right now** | **[`docs/RECOVERY.md`](docs/RECOVERY.md)** | how to put the camera back to normal, in order. **Start at Step 0a — power.** Mostly rear buttons; two steps use the USB cable; never service mode. |
 | **anyone — the owner, a newcomer, a non-engineer** | **[`docs/OVERVIEW.md`](docs/OVERVIEW.md)** | what is broken, what works today, what is still unknown. Plain language, no jargon. |
 | **a technical reader** | **[`docs/RESEARCH.md`](docs/RESEARCH.md)** | the whole investigation with its reasoning and measurements, synthesised |
 | **an agent working on this** | **[`docs/AGENT-GUIDE.md`](docs/AGENT-GUIDE.md)** | the rules, the traps, the tooling invariants, the session checklist. Read it **before** touching anything. |

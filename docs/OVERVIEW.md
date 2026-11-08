@@ -7,7 +7,37 @@ If you want the engineering detail, read [`RESEARCH.md`](RESEARCH.md) afterwards
 *are* an agent picking this project up, read [`AGENT-GUIDE.md`](AGENT-GUIDE.md) instead —
 this document is deliberately not precise enough to work from.
 
-**As of 7 November 2026.** Written after 22 investigations over five days.
+**As of 8 November 2026.** Written after 24 investigations over six days.
+
+---
+
+## 0a. Right now, the camera itself is the blocker
+
+Read this before section 0, because it changes what the next step is.
+
+Since the evening of 7 November the camera has been **unresponsive** — black screen, the
+shutter does not fire, the power switch is not honoured, and the menu cannot be navigated.
+As of the morning of 8 November it also **does not appear on the computer at all** when
+plugged in.
+
+That last part is more informative than it sounds. The camera has two ways of introducing
+itself over USB — its normal one, and the service mode used for the calibration backup.
+**Both of them announce themselves.** So a camera that is plugged in and shows nothing is
+running neither of them, which means it is not meaningfully switched on.
+
+**The first thing to try is a known-charged battery**, before any menu procedure. The X-T1
+draws no working power from the USB socket, and service mode — which the camera was last
+seen in, at 22:00 on 7 November — does not respond to the power switch, so a camera left in
+it stays awake until the battery is empty.
+
+Everything in section 0 below is still true about the *project*. It just cannot be moved
+forward until the camera answers the cable again. Procedure:
+[`RECOVERY.md`](RECOVERY.md), starting at Step 0a.
+
+**One thing has got easier.** You no longer have to plug in at an agreed moment. The
+computer keeps a timestamped record of every USB appearance, so you can plug in whenever
+suits you and I can establish afterwards whether the camera came up, and in which mode.
+No window to hit.
 
 ---
 
@@ -24,7 +54,8 @@ this document is deliberately not precise enough to work from.
   broke first.
 - **Why that one question matters.** Yes → a camera you carry, with a small box on top.
   No → a camera that only works tethered to a desk.
-- **What it needs.** Ten minutes, the cable, and you in the room.
+- **What it needs.** Ten minutes, the cable, and you in the room — **once the camera is
+  responding again.** See 0a above; that is the actual next step.
 
 ## 1. What is broken
 

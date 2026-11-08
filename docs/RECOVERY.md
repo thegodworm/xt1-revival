@@ -27,11 +27,38 @@ that fires. Everything below wants the camera in its **normal** USB personality.
 
 ---
 
+## Step 0a — power, before anything else on this page
+
+**Start here.** Every other step assumes a body that responds to something. On 8 November
+this one did not respond on any channel — see F024 — and no amount of menu procedure helps
+with that.
+
+Put a **known-charged battery** in the body. Not the one that has been in it; a charged
+one, or that one after a spell on the charger.
+
+Two reasons this is first rather than a footnote:
+
+* The X-T1 takes **no operating power from the USB port**. A flat cell means there is
+  nothing to switch on and nothing to enumerate with, however good the cable is.
+* **Service mode does not honour the power switch** — it runs no camera application to
+  handle it. A body left in service mode stays powered until the cell is empty. This body
+  entered service mode at 22:00 on 7 November and was last seen at 22:03.
+
+**How to tell whether it worked, with no timing to coordinate:** plug the camera in and
+tell me, whenever suits you. The computer's kernel log records every USB appearance with a
+timestamp, so I can establish afterwards whether the body came up, and in which
+personality, long after the fact. There is **no window to hit** (D058).
+
+If it still shows nothing on the bus after a charged battery, say so — that is a real
+result and narrows things considerably.
+
+---
+
 ## Step 0 — if the screen is black and no button does anything
 
-Start here, not at Step 1, if the camera is unresponsive. **The rest of this page assumes
-you can reach the menu, and that assumption was wrong on 8 November** — this step exists
-because of that.
+Come here **after Step 0a**, once the body is known to have power. **The rest of this page
+assumes you can reach the menu, and that assumption was wrong on 8 November** — this step
+exists because of that.
 
 **Rule out service mode first.** This project's own probe script says, in the instructions
 it prints to you: *"The screen may stay blank — that is expected in service mode, not a
@@ -47,10 +74,26 @@ To leave it:
    the four-way pad. Service mode is entered by holding Shutter + Up *at power-on*, so the
    way out is a power-on with nothing held.
 
-**The check that tells the two apart, and it costs nothing:** in service mode **the shutter
-cannot fire** — there is no camera application to fire it. So if the camera is still taking
-photographs while the screen is black, it is **not** in service mode and this step is not
-your answer. Say which one it is; it genuinely narrows things down.
+**A check I offered here was half useless, and it is worth saying why.** It was: in service
+mode the shutter cannot fire, so if the camera still takes photographs while the screen is
+black, it is not in service mode. True — but **only the "yes" branch tells you anything.**
+On 8 November the answer was "no, nothing fires", which is equally consistent with service
+mode, a hung body, and a flat battery. It discriminated nothing, and it cost a trip to the
+camera to find that out (D057).
+
+**The check that actually works, and needs nothing from you but the cable:** plug the body
+in. **Both** of its working states announce themselves on USB — the normal one as
+`04cb:02bf`, service mode as `04cb:ff80`, which is exactly how service mode was discovered
+in the first place. So:
+
+| what the computer sees | what the body is doing |
+|---|---|
+| `04cb:ff80` | in service mode — not broken, see the exit steps above |
+| `04cb:02bf` | running normally, whatever the screen shows |
+| **nothing** | running **neither** — go back to Step 0a, this is a power question |
+
+This reads the body's own behaviour instead of asking you to infer a state from a blank
+screen, and there is no window to hit.
 
 If the screen comes back, carry on at Step 2.
 

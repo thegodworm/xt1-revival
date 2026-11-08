@@ -4,6 +4,72 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D058 — Detection of camera presence is read from the kernel log, not from a live window
+
+**Date:** 2026-11-08 · **Status:** accepted
+
+**Decision.** Whether the camera appeared, when, and in which personality is established
+from `journalctl -k` rather than from a script that must be running at the time. The owner
+is never asked to hit a window merely so presence can be *detected*.
+
+**Why.** The kernel log records every enumeration with vendor id, product id and
+`bcdDevice`, timestamped to the second, and it survives the session. F024 reconstructed the
+body's entire 7 November history — four enumerations, four disconnects, and the fact that
+the last personality presented was service mode — hours after the fact, with no watcher
+running at the time.
+
+Nearly every camera session in this project has asked the owner to coordinate with a live
+script, and windows missed for unrelated reasons have cost whole sessions (Experiment 7
+runs 1–4). That cost was avoidable for the detection step.
+
+**Scope, and this is the limit that keeps it honest.** This covers *presence*. It does not
+cover anything requiring an open PTP session — a property write, a held tether, a frame
+delivery. Those still need the body on the bus while a script runs. What changes is that
+the owner can now plug in on their own schedule and be told afterwards what happened,
+instead of being asked to be present for a probe.
+
+**Calibration is still required.** A log's silence counts only once the log is shown to
+record the thing being looked for and to be live at the time of reading (D038). F024 does
+both before drawing its negative.
+
+**What would reverse it.** A kernel configuration that stops logging USB enumerations, or
+log retention shorter than the gap between sessions.
+
+---
+
+## D057 — A diagnostic question gets both of its branches costed before it is asked
+
+**Date:** 2026-11-08 · **Status:** accepted
+
+**Decision.** Before asking the owner a question about the camera, state what each possible
+answer would establish. If any answer leaves the situation unchanged, the question is not
+asked, or it is asked alongside something that does discriminate.
+
+**Why.** `docs/RECOVERY.md` Step 0 offered a check described as closing a question "for
+free": in service mode the shutter cannot fire, so if the body still takes photographs
+while the screen is black, it is not in service mode. The "yes" branch is decisive. The
+"no" branch is consistent with service mode, a hung body and a flat cell alike — it
+discriminates nothing. On 8 November the answer was "no, nothing fires", and the question
+returned no information while consuming a trip to the camera.
+
+The owner has a small number of trips to the body per day, and each is the project's
+scarcest resource. A question that cannot move the diagnosis spends one for nothing.
+
+**How it differs from the guards already in place.** D019, D023, D027, D042 and D045 all
+examine a measurement that ran, and ask whether its result supports the verdict drawn from
+it. This one applies *before* anything runs, to a question's information content. The
+existing guards could not have caught it: the check was correctly reported, correctly
+labelled, and genuinely useless.
+
+**Also: prefer questions answerable from the body's own behaviour.** The replacement check
+in Step 0 reads the USB personality, which both working states announce, instead of asking
+the owner to infer a state from a blank screen. A question put to the hardware beats a
+question put to a person looking at an unresponsive object.
+
+**What would reverse it.** Nothing foreseen; it costs one sentence per question.
+
+---
+
 ## D056 — When a remedy and its measurement need the same setup, they are one session, not an ordering question
 
 **Date:** 2026-11-08 · **Status:** accepted
