@@ -93,6 +93,30 @@ which a possible off-by-one does not touch.
 recorded numbers with no inference step — the property this project's retractions have all
 lacked. What it does *not* settle is interpretation, below.
 
+> ### AMENDED 2026-11-09 00:20 — this null has no positive control yet, and it should have
+>
+> Three identical readings are consistent with *a camera that took no photographs* and
+> equally with *a counter that has stopped working*. **This finding did not test the second
+> one**, which is the same defect `F019` and `F020` exist to prevent: a null quoted without a
+> control for the instrument that produced it.
+>
+> The control was attempted immediately afterwards — one host-triggered capture, which should
+> have taken the counter to 48860. **It could not run: the camera refuses to fire** (`0x2019`,
+> three attempts). So the control is **INVALID, not passed**, and the frozen-counter
+> alternative stays **open**. → `F033`
+>
+> Two things partly offset it, and neither is a substitute:
+>
+> - The counter was demonstrably live on 6 November (48851 → 48854 → 48859), so a frozen
+>   reading needs it to have stopped between 23:18 that day and now, at that exact value.
+> - `F033` found the release **gated shut camera-side** while property writes land. A gated
+>   release means the body **physically cannot expose** — an independent mechanical reason for
+>   a zero count that does not rely on the counter at all, and it converges with reading (a)
+>   below rather than restating it. What is *not* established is when that gate closed.
+>
+> The control is blocked on one menu item (`SHOOT WITHOUT LENS` → `ON`) and should be the
+> first thing re-run after it.
+
 ## Two readings, and I am not choosing between them
 
 **(a) The "two shoots" were not exposures.** Whatever the owner saw and heard, the camera

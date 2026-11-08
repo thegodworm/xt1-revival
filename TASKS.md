@@ -5,10 +5,30 @@ USB/PTP investigation. Wi-Fi and firmware RE are in the roadmap, not started.
 
 Legend: `[x]` done · `[~]` in progress · `[ ]` not started · `[🖐]` needs the user's hands
 
-## The live queue — as of 2026-11-08
+## The live queue — as of 2026-11-09
 
 Everything below this section is the full historical record. These are what is actually
 next, in order. The rest of the file is reference.
+
+000. [🖐] **`MENU` → `SET UP` → `SHOOT WITHOUT LENS` → `ON`. Twenty seconds, and it is
+   ahead of everything.** Measured 9 November 00:13–00:20: the body is on the cable in
+   `PC SHOOT FIXED` (confirmed, 168 properties), **property writes land** (ISO 1250 → 320 →
+   1250, restore verified), and **the shutter release is refused on every attempt** with the
+   camera's own `0x2019`. That selectivity is the exact `F016` signature — the release is
+   gated camera-side on this setting because the lens is manual with no electronic contacts,
+   and the default is `OFF`. A factory reset reverts it; this body has reset itself at least
+   once since the owner last set it. **Inferred from signature, not read from the menu.**
+   → `F033`
+   **Three measurements currently cannot run and would all return refusals that look like
+   results:** the `F032` counter control, Experiment 7, and `exp-20`. Fixing one menu item
+   unblocks all three.
+   Also Disproved tonight: **`tools/xt1-usb-reset.py` does not clear this.** Run against a
+   live blockade for the first time since it was written on 6 November — the reset succeeded,
+   the body re-enumerated, the capture was refused again including in the first post-reset
+   session. The standing "try re-enumeration first" advice is withdrawn for the release.
+   While in the menu, finish `docs/RECOVERY.md` Step 4: `AUTO POWER OFF` → `OFF` (owner
+   reports done 23:08, which accounts for the 00:06:53 disconnect) and `MOUNT ADAPTOR
+   SETTING` → 50 mm.
 
 00. [🖐] **Power. Ahead of every other item, including the ones below that claim to be
    first.** As of 8 November the body **has not appeared on the USB bus at all** — zero

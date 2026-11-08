@@ -283,7 +283,7 @@ camera look completely broken, so the checklist stays — only its stated reason
 
 | setting | set it to | why |
 |---|---|---|
-| `SET UP → SHOOT WITHOUT LENS` | **ON** | Default is `OFF`, and with `OFF` **the shutter will not fire at all** on your manual lens. This cost a whole session to work out on 6 November. |
+| `SET UP → SHOOT WITHOUT LENS` | **ON** | Default is `OFF`, and with `OFF` **the shutter will not fire at all** on your manual lens. This cost a whole session to work out on 6 November — **and as of 9 November 00:20 it appears to be `OFF` again.** The camera is on the cable, property writes land, and every attempt to fire is refused: the exact same signature (`F033`). It is almost certainly this, and it is currently blocking three measurements. Do this one first. |
 | `SET UP → POWER MANAGEMENT → AUTO POWER OFF` | **OFF** | Otherwise the camera drops off the cable mid-experiment. It has interfered with a large share of the sessions on record. |
 | `SET UP → MOUNT ADAPTOR SETTING` | focal length (50 mm) | Puts a focal length in the photograph's EXIF, which is otherwise blank. |
 
