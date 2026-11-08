@@ -5,22 +5,37 @@ USB/PTP investigation. Wi-Fi and firmware RE are in the roadmap, not started.
 
 Legend: `[x]` done · `[~]` in progress · `[ ]` not started · `[🖐]` needs the user's hands
 
-## The live queue — as of 2026-11-07
+## The live queue — as of 2026-11-08
 
 Everything below this section is the full historical record. These are what is actually
 next, in order. The rest of the file is reference.
 
-0. [🖐] **Get the camera healthy again — ahead of everything else.** The owner reports it
-   firing twice from one press, the second frame stranded on a black screen, and the power
-   switch ignored, persisting across a battery change. Procedure for the owner:
-   [`docs/RECOVERY.md`](docs/RECOVERY.md). No experiment runs until the body is behaving;
-   a fault of unknown origin contaminates every measurement taken through it.
-   → `F023`, `D053`, `D054`
+0. [🖐] **Get the camera healthy again — ahead of everything else.** Firing twice from one
+   press, the second frame stranded on a black screen, the power switch ignored, persisting
+   across a battery change — and as of 8 November **the menu is unreachable**, so the
+   procedure could not be entered at all. Procedure, now with a `Step 0` for exactly that
+   state: [`docs/RECOVERY.md`](docs/RECOVERY.md). No experiment runs until the body is
+   behaving; a fault of unknown origin contaminates every measurement taken through it.
+   → `F023` + addendum, `D053`, `D054`, `D055`
+0a. [🖐] **Rule out service mode first — free, and it may not be a fault at all.** A blank
+   screen with inert controls is service mode's *designed* appearance
+   (`tools/exp-13-jigmode-probe.sh:67`), and the owner entered it deliberately on 7
+   November. Out: battery out, cable out, power on holding **nothing**. Discriminator: in
+   service mode the shutter cannot fire, so "does it still take photographs while black?"
+   separates it from causes (a)/(b)/(d) at zero cost. → `F023` addendum
 0b. [🖐] **Experiment 20** — one press, how many actuations? Decides between a failed
    shutter-button contact and a camera-side two-frame state by comparing
-   actuations-per-button-press with actuations-per-host-trigger. Needs `PC SHOOT AUTO`,
-   the mode label, and a few presses whenever the owner likes. Writes nothing.
-   `tools/exp-20-double-actuation.sh`, built and smoke-tested, not yet run.
+   actuations-per-button-press with actuations-per-host-trigger. **Needs no menu** — the
+   script accepts `PC SHOOT FIXED`, which this body has been in since 4 November; `AUTO`
+   is preferred, not required (`D055`). Needs the mode label and a few presses whenever the
+   owner likes. Writes nothing. `tools/exp-20-double-actuation.sh`, built and
+   smoke-tested, not yet run. **Gated on an explicit go**: the owner's standing answer is
+   *"only if the recovery steps do not fix it"*, and a procedure that could not be entered
+   has not yet been tried.
+0c. [x] ~~**Bright-light check** — does the double shot survive a short exposure?~~
+   **Done, 8 November: it happens just as much.** `LONG EXPOSURE NR` — cause (c), and the
+   only candidate that was one menu item from fixed — is **excluded**. Three remain, (a)
+   the repaired shutter button still the leader. → `F023` addendum
 
 1. [🖐] **Experiment 7, run 5** — does the camera's own shutter button honour a
    host-written ISO? Five runs, no valid answer. Decides walkaround camera vs tethered

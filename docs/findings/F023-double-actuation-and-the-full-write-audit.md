@@ -203,6 +203,76 @@ F016. No discriminator was run, so no attribution is claimed.
 | The body was left in a mode its documentation warns against | **Observed** |
 | The backup cell no longer holds | **Confirmed** — two occurrences |
 
+## Addendum, 8 November — the owner's two answers
+
+Both answers landed at 07:53. The camera was off the bus throughout; nothing was
+connected, read or written.
+
+### Cause (c) is excluded. **Observed.**
+
+> *Does the double shot still happen in bright light?* — **"Happens just as much in bright
+> light."**
+
+The long-exposure-NR mechanism requires a long exposure. Pointed at a lamp, with the
+shutter-speed dial reporting `A`, the body meters a short one. Same fault at a short
+exposure removes the mechanism's precondition, so **(c) is out.**
+
+Worth noting what was lost with it: (c) was the only candidate on the list that was one
+menu item from fixed. The three survivors are (a) the repaired button, (b) a two-frame
+DRIVE state, (d) the tether strand — and **(a) remains the only one that covers all three
+symptoms with a single mechanism**, which is the prediction §4 put on the record before the
+measurement rather than after.
+
+This is the ranking being *scored*, not revised: §4 nominated (a) first and (c) third, and
+the free check removed the third. D054's purpose is served.
+
+### The recovery procedure was unreachable. **Observed — and it is a defect in the procedure.**
+
+> *How far did you get?* — **"cant navigate menu, actions arent coming through the black
+> screen."**
+
+`docs/RECOVERY.md` opened with *"work down this page in order"* and its first actionable
+step after the battery pull was a four-level menu navigation. **It assumed menu access on a
+body whose reported symptom is an unresponsive screen.** The owner was stopped at Step 2
+and the document offered no entry point for the state they were actually in.
+
+Two consequences, both now fixed in the document:
+
+1. **A `Step 0` for the unresponsive state**, placed before the battery pull, because the
+   first thing to rule out costs nothing and is not a fault at all — see below.
+2. **Step 5's dependency was wrong.** The procedure told the owner Experiment 20 *"needs
+   the camera on the cable in `PC SHOOT AUTO`"*, which is a menu change, which is the thing
+   they cannot do. The script itself accepts `PC SHOOT FIXED` explicitly
+   (`exp-20-double-actuation.sh:5,67`) — the mode this body has been in since 4 November.
+   **So the one measurement that separates the surviving causes was available the whole
+   time and the document said it was blocked.** `AUTO` is preferred, not required.
+
+### A fifth candidate, and it is the cheapest: the body may still be in service mode
+
+Not in §4's list, because when §4 was written the reported symptom was a camera that
+*shoots twice* — and a camera that shoots is a camera running its application. The 8
+November answer describes something different: a screen that is black with **no action
+coming through at all.**
+
+This project's own probe script prints, to the operator, as instruction
+(`tools/exp-13-jigmode-probe.sh:67`):
+
+> The screen may stay blank — that is expected in service mode, not a fault.
+
+Service mode runs no camera application. A blank screen and inert controls are its
+**designed** appearance, and the owner entered it deliberately on 7 November at 22:02.
+A power switch that does not switch off is consistent: there is no application to handle it.
+
+**Status: Inferred, and it has a free discriminator that needs no instrument.** In service
+mode the shutter cannot fire. So:
+
+- **still takes photographs while black** → not service mode; (a)/(b)/(d) stand
+- **does nothing at all** → service mode is live, and the remedy is a power-on with
+  **nothing held** and the cable out, which is not a repair because nothing is broken
+
+That discriminator is now Step 0 of the recovery document. It is listed first on cost, not
+on likelihood — the §4 ranking is unchanged and (a) is still the leader.
+
 ## Limitations
 
 - **Nothing was measured this session.** The camera was absent; every statement about the
@@ -218,6 +288,22 @@ F016. No discriminator was run, so no attribution is claimed.
   report of the fault is in prose. That is precisely the gap Experiment 20 exists to close.
 
 ## Next action
+
+**Revised 8 November, after the owner's answers.** The order below is superseded by:
+
+0. **Rule out service mode** — free, needs no instrument, and if it is the answer then
+   nothing is broken. `RECOVERY.md` Step 0. The discriminator is whether the shutter still
+   fires.
+1. **If the screen comes back:** `PC CONNECTION MODE` → `MTP(PTP)`, then
+   `SHOOTING MENU RESET`, as originally written below.
+2. **If the screen does not come back: Experiment 20 is still runnable.** It accepts
+   `PC SHOOT FIXED` and needs no menu. The owner's standing answer gates it on *"only if the
+   recovery steps do not fix it"* — a blocked procedure is not a procedure that did not work,
+   so this is held for an explicit go rather than treated as satisfied.
+3. **Stop advising repeated battery pulls.** Each one costs the clock and the three Step-3
+   settings (this body's backup cell is dead, §6) and buys nothing after the first.
+
+Original ordering, still correct where the menu is reachable:
 
 1. **Recover the body first, before diagnosing it.** Battery out to clear the held frame,
    then `PC CONNECTION MODE` → `MTP(PTP)`, which is the mode the camera is documented to

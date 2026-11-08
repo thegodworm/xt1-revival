@@ -4,6 +4,48 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D055 — An owner-facing procedure states its own preconditions, and has an entry point for the broken state
+
+**Date:** 2026-11-08 · **Status:** accepted
+
+`docs/RECOVERY.md` was written on 7 November for an owner whose camera was misbehaving. It
+opened with *"work down this page in order"* and its first real step was a four-level menu
+navigation. The owner's answer on 8 November: *"cant navigate menu, actions arent coming
+through the black screen."*
+
+**The document assumed the one capability the reported fault takes away.** It was written
+from the diagnosis outward — here are the four causes, here are their remedies — rather
+than from the owner's situation inward, which is *the screen is black and nothing works*.
+A recovery procedure whose first instruction requires the camera to be working is not a
+recovery procedure.
+
+Worse, it misstated a dependency in the direction that blocks the owner. Step 5 said
+Experiment 20 *"needs the camera on the cable in `PC SHOOT AUTO`"* — a menu change. The
+script accepts `PC SHOOT FIXED` by explicit argument and had done since it was written
+(`exp-20-double-actuation.sh:5,67`). **The one measurement that could separate the
+surviving causes was available throughout, and the document told the owner it was
+blocked.** That is the same class of error as [D051](#d051): a next step was assigned a
+prerequisite without the prerequisite being checked against the tool. D051 made that a rule
+for *agent* next-actions; it did not cover prose written for the owner.
+
+So, for any procedure written for the owner to execute:
+
+1. **State the preconditions at the top**, and give a path for the case where they do not
+   hold. The unresponsive state gets the *first* step, not an appendix.
+2. **Order the first steps by cost, not by likelihood**, when a zero-cost check exists —
+   and say which it is, so the ranking is not mistaken for a diagnosis. Ruling out service
+   mode costs one power-cycle and, if it is the answer, nothing was ever broken.
+3. **Every required mode, setting or capability is verified against the tool that needs
+   it** before it is written down as a requirement.
+4. **A step that costs the owner something irreversible-ish gets a stop condition.** Each
+   battery pull on this body wipes the clock and three set-up settings (F023 §6), so
+   "try it again" is not free and is capped at once.
+
+**Reversed by:** nothing. A procedure that cannot be entered from the failure state it
+addresses is not shortened by this rule, it is unfinished.
+
+---
+
 ## D054 — A symptom reported in prose gets measured before it gets a cause
 
 **Date:** 2026-11-08 · **Status:** accepted

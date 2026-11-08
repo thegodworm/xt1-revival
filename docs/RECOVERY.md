@@ -21,6 +21,40 @@ camera on 6 November.
 
 ---
 
+## Step 0 — if the screen is black and no button does anything
+
+Start here, not at Step 1, if the camera is unresponsive. **The rest of this page assumes
+you can reach the menu, and that assumption was wrong on 8 November** — this step exists
+because of that.
+
+**Rule out service mode first.** This project's own probe script says, in the instructions
+it prints to you: *"The screen may stay blank — that is expected in service mode, not a
+fault."* Service mode runs no camera application at all, so a blank screen and buttons
+that do nothing are what it is **supposed** to look like. If the camera is still in it, it
+is not broken and nothing needs fixing.
+
+To leave it:
+
+1. **Battery out, five seconds, back in.**
+2. **Unplug the USB cable.**
+3. **Power on touching nothing else.** No shutter button, no arrows, no thumb resting on
+   the four-way pad. Service mode is entered by holding Shutter + Up *at power-on*, so the
+   way out is a power-on with nothing held.
+
+**The check that tells the two apart, and it costs nothing:** in service mode **the shutter
+cannot fire** — there is no camera application to fire it. So if the camera is still taking
+photographs while the screen is black, it is **not** in service mode and this step is not
+your answer. Say which one it is; it genuinely narrows things down.
+
+If the screen comes back, carry on at Step 2.
+
+**If the screen is still black after that, stop power-cycling it.** Repeated battery pulls
+cost you the clock and the three settings in Step 3 every time and buy no new information.
+Go to Step 5 instead — the measurement there needs the cable and a few shutter presses, and
+**it does not need the menu.**
+
+---
+
 ## Step 1 — if the camera will not switch off
 
 Take the battery out. Wait five seconds. Put it back.
@@ -104,13 +138,20 @@ The camera counts its own shutter actuations, and I can read that count. Compari
 separates all four causes in one reading, because the camera cannot tell the two apart
 anywhere except at the button itself.
 
-That is `tools/exp-20-double-actuation.sh`. It needs the camera on the cable in
-`PC SHOOT AUTO`, it needs you to press the shutter a few times whenever you feel like it,
-and it writes nothing to the camera. Then back to Step 2.
+That is `tools/exp-20-double-actuation.sh`. It needs the camera on the cable, it needs you
+to press the shutter a few times whenever you feel like it, and it writes nothing to the
+camera. Then back to Step 2.
+
+**It does not need the menu.** The script takes the connection mode as an argument and
+accepts `PC SHOOT FIXED` — the mode this body has been in since 4 November — so it runs
+without you changing anything on the camera. `PC SHOOT AUTO` is *preferred*, because in
+`AUTO` frames still reach the card and that keeps cause 4 out of the picture; `FIXED` is
+accepted and the script records which mode you reported. So if the screen is black and
+Step 2 is unreachable, this measurement is still available to you.
 
 ---
 
-## One quick sanity check, free
+## One quick sanity check — done, 8 November, and it came back negative
 
 Try it **in bright light, pointed at a lamp or out of a window.**
 
@@ -119,4 +160,7 @@ taking a matching dark frame for noise reduction on a long exposure, which looks
 sounds exactly like a second shot and locks the controls while it processes. That is one
 menu item: `SHOOTING MENU → LONG EXPOSURE NR → OFF`.
 
-If it happens just as much in bright light, that cause is out, which is equally useful.
+**Result: it happens just as much in bright light.** So long-exposure noise reduction is
+**excluded**, and with it the only cause on the list that was one menu item away from
+fixed. Three candidates remain, and the one that now fits best is the repaired shutter
+button itself — which is why Step 5 is worth the ten minutes.
