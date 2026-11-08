@@ -126,21 +126,43 @@ Two of the four things I claimed in support of the stuck-button story were simpl
 power-cycling the camera could have freed it, with the `MENU` press a coincidence. I can't
 rule that out — it just no longer explains more than the alternatives.
 
-**What I think is worth checking first, and it is one look at a menu.** If the camera takes
-pictures with nobody touching it, there is a setting whose whole job is to do exactly that:
-**interval-timer shooting** — it fires a set number of frames, by itself, with no press, and
-blanks the screen between them. It is a menu setting, so it survives battery changes. A
-frame count of two is a legal value.
+**Your camera did not take any photographs.** This is the thing worth knowing, and it is
+measured rather than argued.
 
-**`MENU` → `SHOOTING MENU` → `INTERVAL TIMER SHOOTING`.** If it is switched on, that is your
-fault and `SHOOTING MENU RESET` clears it. If your camera has no such item, the idea is
-dead. Either answer settles something, and it costs you one look.
+Your camera keeps its own count of how many times the shutter has ever fired. That count
+only ever goes up, and a factory reset does not clear it — both checked against this
+project's own five days of readings, not assumed. So a single reading taken now tells you
+about every hour since the last one, even the hours when nothing was watching.
 
-Being straight about how strong that is: it explains four of the five things you've
-described but not the power switch being ignored, and the firmware evidence I have for it is
-weak on purpose — the camera's own screen list mentions interval shooting, but that same
-list mentions infrared transfer on a camera with no infrared port, so it proves nothing by
-itself. Your eyes on the menu beat all of it.
+| | |
+|---|---|
+| 6 November, 23:18 — *before you first reported the fault* | **48859** |
+| 9 November, 00:04 — *after you cleared it* | **48859** |
+
+**Zero.** Not one exposure, across 49 hours that contain every occurrence you described —
+including the fresh-battery one on 8 November, and the one where it fired with nobody
+touching it.
+
+So whatever those "two shoots" were, **the camera was not photographing.** That is good
+news in the obvious ways: no shutter wear, no pictures taken, nothing filling up. And it
+moves the suspicion to a different kind of fault — not the shutter going off, but the
+camera **failing to finish starting up**, with the mechanical shutter cycling as part of
+that and the body never reaching the point where it answers the power switch. That fits the
+screen staying black and the buttons not responding better than anything previously on the
+list.
+
+The honest alternative, which I can't yet rule out: if the count is only taken when a
+photograph is *finished*, then frames that finish nowhere would never be counted, and the
+old explanations survive. There's a ten-minute test that separates those two, and it needs
+nothing from you but the cable.
+
+**And I have to withdraw what I told you last time.** I said the thing worth checking first
+was `INTERVAL TIMER SHOOTING` — the setting whose whole job is firing the shutter by itself
+— and called it the candidate I should have thought of first. **An interval timer takes real
+photographs.** Your camera took none. The number that settles it was already readable, I'd
+read it nine times before, and I proposed the idea without checking it against the evidence
+I already had. It's not impossible, but it no longer leads, and it isn't worth your trip to
+the menu.
 
 **And no, the scrolling USB logo wasn't me.** Nothing of this project's was running while
 your camera was connected — I checked the process list and the fact that not one file was

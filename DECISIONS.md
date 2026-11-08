@@ -4,6 +4,63 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D072 — No DRIVE write while the owner is away, authorisation notwithstanding
+
+**Date:** 2026-11-09 · **Status:** accepted
+
+**Decision.** `tools/xt1-ptp.py ask-drive` is not to be run unless the owner is present and
+has said so for that session. Being built, tested and selected as a workstream does not
+authorise an unattended run. The read-only descriptor path (`desc 0xd201`) stays free.
+
+**Why.** The hazard is specific to this body and it is asymmetric. `0xD201` is the drive
+mode, and **this camera's drive dial is dead** — so a value that lands cannot be turned back
+by hand. The owner's only remedy is `SHOOTING MENU RESET`, a menu they have twice reported
+as unreachable while the body was faulting. And one of that property's plausible values is
+the **multiple-exposure** mode that sits at the centre of the two-frame story in `F029`.
+
+So the downside of an unattended run is re-creating, with no supervision, the fault the owner
+spent two days clearing — and leaving them without the control that would undo it. The upside
+is arriving at an answer a few hours earlier. That trade is not close.
+
+This is not a retreat from the experiment. It is the whole remaining route to objective #2
+and it should run. It needs a person in the room, which is a scheduling constraint rather
+than a technical one.
+
+**Reverses when:** the owner is present for a session, or the drive dial is repaired, or a
+reliable non-menu route out of an arbitrary drive mode is established.
+
+---
+
+## D071 — Before naming a cause, ask what it predicts for every quantity already measurable
+
+**Date:** 2026-11-09 · **Status:** accepted
+
+**Decision.** A candidate cause may not be offered to the owner until it has been checked
+against the instruments already in hand. For each quantity this project can already read,
+state what the hypothesis predicts, then go and read it. A candidate that contradicts an
+existing measurement is reported as contradicted, or not reported.
+
+**Why.** `F031` proposed the **interval timer** as the leading cause of the self-firing
+body, and called it *"the candidate I should have thought of first"*. An interval timer takes
+real exposures. The camera keeps its own actuation count, this project had already read that
+count nine times and trusted it enough to build two experiments on it — and it had **not
+moved** across the entire fault episode (`F032`). The hypothesis predicted a number that was
+already obtainable, and the number came back against it.
+
+Nothing was published wrongly to the owner's cost here: the message that proposed it also
+asked them to go and look at the menu, which is cheap. But the ranking handed to them was
+built without consulting evidence already on disk.
+
+**Distinct from `D070`.** That one is about re-deriving a *recorded fact* less accurately
+than the record holds it. This one is about a *new* hypothesis never being costed against
+existing measurements before it is ranked. `D070` is a memory failure; this is a missing
+step in forming the hypothesis.
+
+**Distinct from `D033`/`D038`** too — those govern what an absence in a derived scan means.
+This governs what a proposed mechanism owes the data before it is allowed to lead.
+
+---
+
 ## D070 — "It survives a battery pull" excludes volatile state only, never a stored setting
 
 **Date:** 2026-11-08 · **Status:** accepted

@@ -59,19 +59,30 @@ next, in order. The rest of the file is reference.
    **did** come through, and *"survives a battery pull → physical"* is invalid on this body
    because settings live in flash — established in `D059` six hours before it was argued
    against (`D070`). An **intermittent** contact survives as **Unknown**.
-   **New leading candidate: interval-timer shooting** — fires N frames with no press, is a
-   flash-stored menu setting, blanks the display between frames. Fits 4 of 5 symptoms; does
-   not explain the ignored power switch. **Inferred, weak** — the three interval screens in
-   the firmware's screen-name table are explicitly discounted by `D038` (that table carries
-   infrared screens on a body with no infrared port). Settled by one look at `SHOOTING MENU`
-   → `INTERVAL TIMER SHOOTING`. → `F031`
+   **Narrowed hard on 9 November, and it reframes the fault: the camera recorded ZERO
+   shutter actuations across the entire episode.** Its own count read **48859 on 6 Nov 23:18**
+   — before the first report — and **48859 on 9 Nov 00:04**, after the clearance. The counter
+   is monotonic over nine readings and **rose through** the 6 November factory reset
+   (48825 → 48849), so it is reset-proof and one reading bounds the whole unwatched window.
+   **49 hours, every reported occurrence, zero exposures.** → `F032`
+   Two readings, not separated: **(a)** the "two shoots" were never exposures, which puts a
+   **startup/initialisation fault** on the list for the first time and accounts for the black
+   screen and the ignored power switch; or **(b)** stranded captures go uncounted, under which
+   every old candidate survives. The separating test is a host-triggered capture in
+   `PC SHOOT FIXED` with the download declined, then a counter read — ten minutes, writes no
+   setting.
+   **Interval-timer shooting is argued strongly against** and is withdrawn as the lead: it
+   predicts real exposures and there were none. Proposed in `F031` without checking the
+   hypothesis against an instrument already in hand and already trusted — `D071`.
    And **(d)'s premise is withdrawn**: the body was found in **`MTP(PTP)`**, not
    `PC SHOOT FIXED`, so "it has been in FIXED since 4 November" is retracted. That does not
    exclude (d) — the mode at the time of the fault is unknown — but (d) drops from leading to
-   **Unknown**. The body is now in **`PC SHOOT FIXED`** by the owner's own hand (20:44,
-   reported not measured), which **unblocks `exp-21`, `exp-20` and the `0xD201` write** — all
-   three need only the cable now. → `F031`, `F029`, `F023` + addendum, `F028`, `D053`,
-   `D054`, `D055`, `D070`
+   **Unknown**. The body is now **CONFIRMED in `PC SHOOT FIXED` from the camera** (168
+   properties vs `MTP(PTP)`'s 4, measured 9 Nov 00:02), which **unblocks `exp-21`, `exp-20`
+   and the `0xD201` write** — all three need only the cable. `exp-21` ran and returned
+   **INCONCLUSIVE**: zero frames in 238 s but the body left the bus mid-wait, so the closing
+   counter read failed and nothing is attributable. → `F032`, `F031`, `F029`, `F023` +
+   addendum, `F028`, `D053`, `D054`, `D055`, `D070`, `D071`
 0a. [x] ~~**Service mode — is the body still in it?**~~ ✅ **CLOSED 8 November 14:19, by
    mechanism.** The body **fires the shutter**, and service mode runs no camera application —
    which is why its screen is blank and its controls inert

@@ -1,0 +1,5 @@
+INCONCLUSIVE — frames 0, counter 48859 -> unreadable (movement: unknown).
+mode reported : PC SHOOT FIXED
+
+The counter could not be re-read, so nothing can be attributed. Read /home/thegodworm/Projects/XT1-Revival/xt1-revival/protocol/usb-ptp/logs/exp-21-pc-shoot-fixed-20261109-000450/05-drain.txt
+for what the camera said. Not a result about the camera.

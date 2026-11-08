@@ -139,8 +139,10 @@ persistent is re-creating it — which keeps all three remaining causes in Step 
 > being incidental. One occurrence, no mechanism (`F031`). It may not work next time — but
 > it is still the cheapest thing on this page by a wide margin.
 >
-> If it works, carry on at **Step 2**. If the fault comes back, look at `SHOOTING MENU` →
-> `INTERVAL TIMER SHOOTING` before anything else: see Step 5.
+> If it works, carry on at **Step 2**. If the fault comes back, read **Step 5** first — the
+> camera recorded **no exposures at all** across the whole episode (`F032`), which points at
+> a failed start-up rather than unwanted pictures, and retires the menu check that used to
+> be recommended here.
 
 Come here **after Step 0a**, once the body is known to have power. **The rest of this page
 assumes you can reach the menu, and that assumption was wrong on 8 November** — this step
@@ -312,25 +314,28 @@ it narrows things down.
 
 ## Step 5 — if it still fires twice
 
-**First, one look at a menu, because it can close this outright.**
+**First, know this: as of 9 November the camera had recorded no exposures at all.**
 
-**`MENU` → `SHOOTING MENU` → `INTERVAL TIMER SHOOTING`.**
+Its own shutter count read **48859** before the fault was first reported (6 Nov 23:18) and
+**48859** after it was cleared (9 Nov 00:04). That count only rises and a factory reset does
+not clear it — both checked against the record. **Zero actuations across 49 hours containing
+every reported occurrence**, including the fresh-battery one. → `F032`
 
-If the camera takes pictures with nobody touching it, there is a setting whose entire job is
-to do exactly that: it fires a configured number of frames, by itself, with no press, and
-blanks the screen between them. It is a menu setting, so it lives in flash and survives
-every battery change — which is the symptom that was wrongly used to argue the fault must be
-physical (`D070`). A frame count of two is a legal value.
+So the body was very probably **not photographing**. Treat this as a camera failing to finish
+**starting up** — shutter cycling as part of a boot sequence that then halts — rather than a
+camera taking unwanted pictures. Nothing here wears the shutter out, and there are no stray
+frames to find.
 
-If it is on, that is your fault, and `SHOOTING MENU RESET` (Step 4) clears it. If this body
-has no such item, the idea is dead and you have lost twenty seconds.
+The alternative that survives: if the count is only taken when a photograph *finishes*, then
+frames that finish nowhere go uncounted and the older explanations are untouched. A
+ten-minute test separates them and needs only the cable.
 
-How strong is it? It explains four of the five things you've described — fires with no
-press, a fixed count then stops, blank screen, survives battery changes — but **not** the
-power switch being ignored. The firmware evidence is deliberately discounted: the camera's
-own screen-name table mentions interval shooting, but that same table mentions infrared
-transfer on a body with no infrared port, so it proves nothing (`D038`). Your eyes on the
-menu outrank all of it. **Inferred, weak** — `F031`.
+> **Withdrawn — do not spend a trip to the menu on this.** An earlier version of this step
+> sent you to `MENU` → `SHOOTING MENU` → `INTERVAL TIMER SHOOTING` as the first thing to
+> check. An interval timer takes **real photographs**, and the count above says there were
+> none. The number was already readable and had been read nine times before that advice was
+> written (`D071`). Not impossible — under the "uncounted" reading above it would hide the
+> same way — but it no longer leads and it is not worth the trip.
 
 **Then, if it still fires twice:** stop guessing; it is measurable. Four different things
 produce "two shots", and they have four different fixes — one of them is your repaired

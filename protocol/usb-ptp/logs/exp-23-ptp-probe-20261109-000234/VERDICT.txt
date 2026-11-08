@@ -1,0 +1,4 @@
+INVALID — the transport failed, so nothing was measured about the camera.
+
+could not claim interface 0: LIBUSB_ERROR_BUSY [-6]
+Something else holds it — almost always GNOME's gvfs gphoto2 backend (D012). Release it with `tools/xt1-env.sh`'s xt1-reap-orphans, or `gio mount -u gphoto2://...`, then retry.
