@@ -52,6 +52,41 @@ personality, long after the fact. There is **no window to hit** (D058).
 If it still shows nothing on the bus after a charged battery, say so — that is a real
 result and narrows things considerably.
 
+### What taking the battery out does and does not clear
+
+Asked on 8 November: does pulling the battery clear the camera the way clearing a
+motherboard's CMOS resets its BIOS? **Partly — and the half it does not clear is the half
+that matters here.**
+
+There is a CMOS-battery analogue. A small backup cell holds the clock while the main
+battery is out, and on this body it is **failing**: the clock and language have now reset
+twice across battery removals (6 and 7 November). Two occurrences makes that a property of
+the camera, not an event.
+
+But the analogy breaks at the important point. On a motherboard the BIOS *settings* live in
+the cell-backed RAM, so cutting the cell resets them. On this camera the settings live in
+**non-volatile flash**, which no power interruption touches. The camera demonstrates the
+split itself:
+
+| what | where it lives | survives a battery pull? |
+|---|---|---|
+| clock, language | backup cell | **no** — lost twice, observed |
+| `PC CONNECTION MODE`, drive mode, shooting menu | flash | **yes** |
+
+The second row is measured, not assumed: the body sat in `PC SHOOT FIXED` from 6 to 7
+November *across a battery change*, and the owner reported losing "time and language" on 7
+November — not the shooting settings.
+
+**So the practical consequence, which is the reason this section exists:** a battery pull
+**cannot** get the camera out of `PC SHOOT FIXED`, cannot clear a stuck drive mode, and
+cannot fix a double release. Those need Step 2 and Step 4, which need the menu. What a
+battery pull *does* clear is volatile state — a hung capture, and service mode.
+
+That cuts one way worth knowing: the double release **persisted across battery changes**.
+Had it been a transient hang, the first pull would have ended it. It did not, so something
+persistent is re-creating it — which keeps all three remaining causes in Step 5 alive
+(hardware, stuck drive mode, `PC SHOOT FIXED`) and rules out only "it hung once".
+
 ---
 
 ## Step 0 — if the screen is black and no button does anything
@@ -164,10 +199,17 @@ desk use today, with nothing built.
 
 ---
 
-## Step 3 — the three settings to restore after any battery change
+## Step 3 — the three settings to check after a settings loss
 
-These revert to factory defaults whenever the battery comes out, and the first one makes
-the camera look completely broken:
+⚠️ **Corrected 8 November.** This step used to say these revert *"whenever the battery
+comes out"*. **That is not supported**, and the section above sets out why: setup and
+shooting settings live in flash and survive power interruption — this body held
+`PC SHOOT FIXED` across a battery change. The claim generalised a single event (the 6
+November settings loss, which came with a date/time prompt) into a rule about every
+battery change.
+
+They are still worth **checking** after any settings loss, and the first one makes the
+camera look completely broken, so the checklist stays — only its stated reason was wrong:
 
 | setting | set it to | why |
 |---|---|---|

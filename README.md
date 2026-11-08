@@ -19,9 +19,10 @@ findings; where a synthesis and a finding disagree, the finding wins ([D048](DEC
 | **anyone — the owner, a newcomer, a non-engineer** | **[`docs/OVERVIEW.md`](docs/OVERVIEW.md)** | what is broken, what works today, what is still unknown. Plain language, no jargon. |
 | **a technical reader** | **[`docs/RESEARCH.md`](docs/RESEARCH.md)** | the whole investigation with its reasoning and measurements, synthesised |
 | **an agent working on this** | **[`docs/AGENT-GUIDE.md`](docs/AGENT-GUIDE.md)** | the rules, the traps, the tooling invariants, the session checklist. Read it **before** touching anything. |
+| **anyone driving the camera from this computer** | **[`host/python/README.md`](host/python/README.md)** | the control bridge: commands, the eight write outcomes, the exit codes the experiment scripts branch on |
 
 Primary sources, authoritative over all four: [`docs/findings/`](docs/findings/)
-(F001–F023), [`DECISIONS.md`](DECISIONS.md) (D001–D054),
+(F001–F025), [`DECISIONS.md`](DECISIONS.md) (D001–D060),
 [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md),
 [`protocol/usb-ptp/capability-matrix.md`](protocol/usb-ptp/capability-matrix.md).
 
@@ -75,11 +76,11 @@ Inside the repo:
 
 ```
 docs/              OVERVIEW · RECOVERY · RESEARCH · AGENT-GUIDE · EXPERIMENTS · SAFETY
-docs/findings/     F001-F023, each in the directive's section-8 reporting format
+docs/findings/     F001-F025, each in the directive's section-8 reporting format
 protocol/usb-ptp/  capability matrix, PTP property notes, libgphoto2 reference source
 protocol/jig/      service-protocol logs and the calibration dump's hash
 protocol/wifi/     Fujifilm Camera Remote notes (not started)
-host/python/       the control bridge (Milestone 02, not started)
+host/python/       the control bridge (Milestone 02, first increment built — F025)
 esp32/             controller firmware (Milestone 03, not started)
 reverse-engineering/  static firmware analysis — read-only workstream
 tools/             reproducible experiment scripts and analysis tools

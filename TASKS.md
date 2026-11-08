@@ -66,6 +66,14 @@ next, in order. The rest of the file is reference.
    only candidate that was one menu item from fixed — is **excluded**. Three remain, (a)
    the repaired shutter button still the leader. → `F023` addendum
 
+0e. [~] **The Python control bridge (Milestone 02)** — selected by the owner as the
+   meanwhile item while the body is out of action, and the only queue item that needs no
+   camera. **First increment delivered 8 November:** `host/python/xt1bridge`, 11 modules,
+   5 commands, 86 tests passing, no stubs. Writes return an eight-member outcome rather
+   than a boolean, so `MISMATCH` and `UNVERIFIED` cannot be reported as success and host
+   refusal cannot be reported as the camera's (`D060`). The `F020` defect is structurally
+   unavailable here. **Unverified against hardware** — that is all that remains of this
+   increment, and it is one read-only command. → `F025`, `D060`
 1. [🖐] **Experiment 7, run 5** — does the camera's own shutter button honour a
    host-written ISO? Five runs, no valid answer. Decides walkaround camera vs tethered
    rig, and the ESP32 build's shape depends on it. ~10 min with the owner in the room.
@@ -84,13 +92,16 @@ next, in order. The rest of the file is reference.
    The `D049` defect is confined to `capturemode`; every other refusal carries a
    camera-raised `0x2019`. Found and removed one *unsourced* clause (`expprogram`'s
    "`P` refused"). → `F021` §3–4, `D051`
-5. [🖐] **Copy the calibration dump off this machine** —
-   `~/Projects/XT1-Revival/calibration/cfgdata-20261106-025113.bin`, sha256
-   `0a72d65b…c3ee1`. An unverified copy, **not** a restore point. Still on one disk.
-6. [🖐] **Ask the owner how they exit Toy Camera** — one sentence, and it sets the severity
-   of `F022` §4. ADV filter selection normally runs through the dead DRIVE dial. Power
-   cycle clears it → design around it. Nothing clears it → the accessory must never
-   disconnect while in charge. → `F022`, `D052`
+5. [x] ~~**Copy the calibration dump off this machine**~~ — **done, 8 November**, owner
+   confirmed it is on a second disk. `cfgdata-20261106-025113.bin`, sha256
+   `0a72d65b…c3ee1`, re-verified. Still an unverified copy, **not** a restore point.
+6. [x] ~~**Ask the owner how they exit Toy Camera**~~ — **answered, 7 November, and it is
+   the bad branch: _"nothing I have found reliably clears it."_** So this is a trap, not
+   something to design around, and `D052` hardens accordingly: the accessory must hand the
+   camera back to a known state on disconnect and must never disconnect while in charge.
+   The remedy to test is `expprogram` → `M` from inside the toy-camera state (item 8 —
+   free, and only meaningful from that state since the enumeration is dynamic, `D043`).
+   → `F022` §4–5, `D052`
 7. [ ] **Replace album/delete, desk version** — tell the owner that `MTP(PTP)` + the file
    manager already does this (storage is `External Memory`, `File Deletion` advertised).
    Costs nothing, improves their week. The *field* version needs the accessory, and

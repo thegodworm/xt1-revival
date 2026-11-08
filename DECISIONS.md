@@ -4,6 +4,70 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D060 — A write API returns an outcome, never a boolean
+
+**Date:** 2026-11-08 · **Status:** accepted
+
+**Decision.** No function in `host/python/xt1bridge` returns `bool` for a write. Every
+write returns a `WriteResult` carrying one of eight `Outcome` members, and `CONFIRMED` —
+the camera reads back the requested value — is the only one that means the setting took
+effect. The CLI's exit code 0 is reachable only from `CONFIRMED`; there is deliberately no
+code meaning "probably fine".
+
+**Why.** Milestone 02's acceptance criteria require "no false success reporting", and this
+project has retracted three verdicts and corrected nine claims, every one of the same
+shape: *a downstream observation read as evidence about an upstream action that never
+happened*. A boolean cannot carry that distinction. Of the eight outcomes, three would have
+been reported as a bare `False` and two as a bare `True` — `MISMATCH` (the camera accepted
+a value and holds a different one, which is how the noise-reduction error in F005 got into
+a table of matches) and `UNVERIFIED` (sent, nothing contradicted it, read-back never
+arrived).
+
+The six guards in `docs/AGENT-GUIDE.md` §1 map onto the enum one-to-one, so the guards are
+enforced by the type rather than by the caller remembering them.
+
+**What would reverse it.** Nothing foreseeable. If a caller wants a boolean it can write
+`result.outcome is Outcome.CONFIRMED` and the narrowing is then visible at the call site.
+
+---
+
+## D059 — What a power interruption clears is stated by storage class, not by anecdote
+
+**Date:** 2026-11-08 · **Status:** accepted
+
+**Decision.** Claims about what the camera loses across a battery change name the storage
+class and the measurement behind them. A single settings-loss event is not evidence that
+settings are lost on every power interruption.
+
+**Why.** `docs/RECOVERY.md` Step 3 asserted that three setup settings "revert to factory
+defaults whenever the battery comes out". **Unsupported.** It generalised one event — the 6
+November settings loss, which arrived with a date/time prompt — into a rule, and the
+project's own record contradicts the rule: the body held `PC SHOOT FIXED` from 6 to 7
+November across a battery change, and the owner reported losing "time and language" on 7
+November, not the shooting settings.
+
+The correct split, which the camera demonstrates itself:
+
+* **backup cell** — clock, language. Lost on battery removal; observed twice (6, 7 Nov).
+  The cell is failing, which is ordinary on a body this age.
+* **flash** — `PC CONNECTION MODE`, drive mode, shooting menu. Survive power interruption.
+
+This is not pedantry about a doc. The owner asked whether pulling the battery clears the
+camera as clearing CMOS resets a BIOS, and the wrong rule gives the wrong answer: it
+implies the body could be freed from `PC SHOOT FIXED` by a power cycle. It cannot. The
+reachable remedies are in Step 2 and Step 4 and both need the menu — which is precisely
+the state the body is currently in and cannot get out of.
+
+**The useful negative it yields.** The double release persisted across battery changes. A
+transient hang would not have. So something persistent re-creates it, which keeps all three
+Step 5 causes alive and excludes only "it hung once".
+
+**What would reverse it.** A measured instance of a flash-stored setting reverting across a
+battery change with no reset invoked. That would be a finding about the body's NVRAM, and
+worth having.
+
+---
+
 ## D058 — Detection of camera presence is read from the kernel log, not from a live window
 
 **Date:** 2026-11-08 · **Status:** accepted
