@@ -4,6 +4,56 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D070 — "It survives a battery pull" excludes volatile state only, never a stored setting
+
+**Date:** 2026-11-08 · **Status:** accepted
+
+**Decision.** Persistence across a battery removal may **not** be offered as evidence that a
+fault is physical, or as evidence against a settings-based cause. On this body it excludes
+exactly one thing: state held in volatile memory. Any claim of the form *"it survived a
+battery change, therefore hardware"* must either name the storage it is excluding, or be
+labelled Unknown.
+
+Where a cause is being ranked, the symptom is to be scored against **flash-stored settings**
+as well as hardware, because on this camera they are indistinguishable by this test.
+
+**Why.** `F029` ranked the already-repaired shutter button as the leading cause of the
+double release, and listed among its supporting rows: *"survives battery changes — it's a
+physical fault, not a setting."*
+
+That inference was already contradicted by this project's own record, published **six hours
+earlier the same day**. `D059` establishes the split on this body by measurement: the clock
+and language live on a failing backup cell and are lost on every battery pull, while
+`PC CONNECTION MODE`, the drive mode and the shooting menu live in flash and survive one —
+observed directly when the body held `PC SHOOT FIXED` across the 6–7 November battery change
+while losing time and language.
+
+So a *setting* that fires the shutter by itself would survive every battery change too. The
+symptom discriminated nothing, and it was being counted as support for one side of the very
+question it cannot answer. The practical cost: it argued the owner's problem onto a
+workbench, when the owner then cleared it from the camera's own buttons (`F031`).
+
+**The pattern this is the third instance of.** Not a new error class so much as a habit with
+an identifiable mechanism: re-deriving a fact the repository already holds, from a tool's
+current output or from my own most recent message, and getting it less right than the
+recorded version. The other two were the self-timer delay (the capability matrix had already
+flagged that label as a libgphoto2 mis-mapping) and the battery level reported as `100%`
+when `F004` had recorded a 0-to-3 scale (`D068`). In all three the authoritative statement
+was already on disk and was not consulted.
+
+**What follows from it, procedurally:** before a symptom is used to rank a cause, grep the
+decision log for that symptom. The guards this project already has (`D019`, `D023`, `D027`,
+`D042`, `D045`, `D067`) all police whether a *measurement* supports its verdict. None of
+them police whether an inference contradicts an earlier finding, which is what happened
+here and what `D048` only half covers.
+
+**Reverses if:** this body is shown to have no flash-stored shooting state — which `D059`'s
+measurement already contradicts — or if a cause is found whose persistence genuinely cannot
+be explained by a stored setting, in which case the argument may be made explicitly for that
+cause rather than from the symptom alone.
+
+---
+
 ## D069 — A verdict branch is re-labelled when evidence makes its ambiguity false
 
 **Date:** 2026-11-08 · **Status:** accepted

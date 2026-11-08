@@ -33,8 +33,11 @@ next, in order. The rest of the file is reference.
    normal**. → `F026`, `D061`
 
 0. [🖐] **Get the camera healthy again — ahead of everything else.** Firing twice from one
-   press, the second frame stranded on a black screen, the power switch ignored — and as of
-   8 November **the menu is unreachable**, so the procedure could not be entered at all.
+   press, the second frame stranded on a black screen, the power switch ignored, and for most
+   of 8 November **the menu unreachable**, so the procedure could not be entered at all.
+   **As of 20:44 on 8 November the body is cleared and the menu responds** — the owner's own
+   fix, now the starred first step of the procedure. The task stays open because the *cause*
+   is unidentified and the fault may recur.
    Procedure, now with a `Step 0` for exactly that state:
    [`docs/RECOVERY.md`](docs/RECOVERY.md). No experiment runs until the body is behaving; a
    fault of unknown origin contaminates every measurement taken through it.
@@ -44,17 +47,31 @@ next, in order. The rest of the file is reference.
    **Re-ranked 8 November evening, and the description of the fault itself changed.** The
    owner: *"no pressing it does it 'automatically' once turned on"*. There is **no press**.
    A release that produces an actuation with nothing touching it is a contact closed when it
-   should be open — so **(a), the already-repaired shutter button, is now the leading cause**,
-   and it is the only one that accounts for the ignored power switch and the unreachable menu
-   without a second assumption. The count of two also gains a mechanism for the first time:
-   the dead DRIVE dial carries a **multiple-exposure** position, which takes exactly two
-   frames and then holds a confirmation screen. Both halves are faults this body already has.
-   **Inferred** — nobody has established which position that dial reports, and the `0xD201`
-   value→label map is untrustworthy on this body (`F015`).
+   should be open — so **(a), the already-repaired shutter button**, was ranked leading, as
+   the only candidate accounting for the ignored power switch and the unreachable menu without
+   a second assumption. The count of two also gained a mechanism: the dead DRIVE dial carries
+   a **multiple-exposure** position, two frames then a confirmation screen.
+   **Re-ranked again 8 November 20:44 — and (a) is Disproved in its permanent form.** The
+   owner cleared the fault from the camera's own buttons — `MENU` pressed repeatedly at
+   power-on — after which the body ran for an hour on the cable without faulting. A button
+   press cannot un-stick a shorted contact, so the state that produced the fault was
+   **clearable software state**. Two of (a)'s supporting rows are contradicted: menu presses
+   **did** come through, and *"survives a battery pull → physical"* is invalid on this body
+   because settings live in flash — established in `D059` six hours before it was argued
+   against (`D070`). An **intermittent** contact survives as **Unknown**.
+   **New leading candidate: interval-timer shooting** — fires N frames with no press, is a
+   flash-stored menu setting, blanks the display between frames. Fits 4 of 5 symptoms; does
+   not explain the ignored power switch. **Inferred, weak** — the three interval screens in
+   the firmware's screen-name table are explicitly discounted by `D038` (that table carries
+   infrared screens on a body with no infrared port). Settled by one look at `SHOOTING MENU`
+   → `INTERVAL TIMER SHOOTING`. → `F031`
    And **(d)'s premise is withdrawn**: the body was found in **`MTP(PTP)`**, not
    `PC SHOOT FIXED`, so "it has been in FIXED since 4 November" is retracted. That does not
    exclude (d) — the mode at the time of the fault is unknown — but (d) drops from leading to
-   **Unknown**. → `F029`, `F023` + addendum, `F028`, `D053`, `D054`, `D055`
+   **Unknown**. The body is now in **`PC SHOOT FIXED`** by the owner's own hand (20:44,
+   reported not measured), which **unblocks `exp-21`, `exp-20` and the `0xD201` write** — all
+   three need only the cable now. → `F031`, `F029`, `F023` + addendum, `F028`, `D053`,
+   `D054`, `D055`, `D070`
 0a. [x] ~~**Service mode — is the body still in it?**~~ ✅ **CLOSED 8 November 14:19, by
    mechanism.** The body **fires the shutter**, and service mode runs no camera application —
    which is why its screen is blank and its controls inert

@@ -44,7 +44,14 @@ repair anything.
 plugged into the very same port at midday on 8 November and worked normally. That port and
 the computer's end are proven fine by a device that isn't the camera.
 
-### Updated 8 November, evening — the suspect has changed, and it is the shutter button
+### Updated 8 November, evening — the suspect changed to the shutter button *(and then you disproved it — read the next section too)*
+
+> **Superseded later the same evening.** You cleared the fault yourself by pressing `MENU`
+> repeatedly while switching the camera on. A button press cannot un-stick a stuck
+> electrical contact, so the explanation below is **no longer the leading one**. It is left
+> here because the reasoning that replaced it only makes sense next to it. Jump to
+> *"You fixed it, and that changes the diagnosis"* below if you only want the current
+> picture.
 
 Two things happened on the evening of the 8th, and between them they turned the
 explanation around.
@@ -93,6 +100,53 @@ Two other things measured off the camera while it was connected:
   audited every command ever issued and there is no delete, no format and no upload
   anywhere in them. If you formatted it, that closes the question; if you didn't, it's
   worth knowing.
+
+### Updated 8 November, late — you fixed it, and that changes the diagnosis
+
+You pressed `MENU` repeatedly while turning the camera on, and the camera came back: screen
+alive, menu working, and you set it to `PC SHOOT FIXED`. It then stayed on the cable for
+an hour without faulting.
+
+**That rules out the explanation directly above.** A shutter button that is electrically
+stuck closed cannot be un-stuck by pressing a different button. So whatever was wrong was a
+**state the camera was in**, not a broken part — and states can be cleared, which is
+exactly what you did.
+
+Two of the four things I claimed in support of the stuck-button story were simply wrong:
+
+* I said menu presses *"don't come through"*. They did come through — that is what fixed it.
+* I said it *"survives battery changes, so it's physical, not a setting"*. **That argument
+  does not work on this camera, and I had already written down why.** Settings on this body
+  live in flash memory, which a battery pull does not touch; only the clock and language sit
+  on the little backup cell. I established that at lunchtime on the 8th and then argued the
+  opposite of it that evening. A setting that fires the shutter by itself would survive every
+  battery change too, so the symptom proves nothing either way.
+
+**What is still possible:** a contact that sticks *intermittently*. Handling and
+power-cycling the camera could have freed it, with the `MENU` press a coincidence. I can't
+rule that out — it just no longer explains more than the alternatives.
+
+**What I think is worth checking first, and it is one look at a menu.** If the camera takes
+pictures with nobody touching it, there is a setting whose whole job is to do exactly that:
+**interval-timer shooting** — it fires a set number of frames, by itself, with no press, and
+blanks the screen between them. It is a menu setting, so it survives battery changes. A
+frame count of two is a legal value.
+
+**`MENU` → `SHOOTING MENU` → `INTERVAL TIMER SHOOTING`.** If it is switched on, that is your
+fault and `SHOOTING MENU RESET` clears it. If your camera has no such item, the idea is
+dead. Either answer settles something, and it costs you one look.
+
+Being straight about how strong that is: it explains four of the five things you've
+described but not the power switch being ignored, and the firmware evidence I have for it is
+weak on purpose — the camera's own screen list mentions interval shooting, but that same
+list mentions infrared transfer on a camera with no infrared port, so it proves nothing by
+itself. Your eyes on the menu beat all of it.
+
+**And no, the scrolling USB logo wasn't me.** Nothing of this project's was running while
+your camera was connected — I checked the process list and the fact that not one file was
+written in those three hours. That animation is the camera's own "connected" screen. The
+only thing that spoke to it was Pop!\_OS's own photo service, which probes any camera that
+appears.
 
 Procedure written down, if you want it: [`RECOVERY.md`](RECOVERY.md).
 

@@ -121,6 +121,27 @@ persistent is re-creating it — which keeps all three remaining causes in Step 
 
 ## Step 0 — if the screen is black and no button does anything
 
+> ### ⭐ Try this first — it is the only thing on this page that has actually worked
+>
+> **Power the camera on while pressing `MENU` repeatedly.**
+>
+> The owner found this on 8 November at 20:44, after everything else on this page had
+> failed. It brought the body back completely: screen alive, menu navigable, connection
+> mode changeable, and it then sat on the cable for an hour without faulting.
+>
+> It is first because it is the **only** step here with a demonstrated success, it needs no
+> computer, no cable and no menu, and it costs one power cycle. Repeat it a few times before
+> concluding it hasn't worked — the owner's word was *"bruteforced"*, and nobody knows the
+> timing that matters.
+>
+> **Nobody knows why it works.** It may back out of a modal screen the body was stuck on, it
+> may interrupt a sequence, or the handling may have freed a sticking contact with the press
+> being incidental. One occurrence, no mechanism (`F031`). It may not work next time — but
+> it is still the cheapest thing on this page by a wide margin.
+>
+> If it works, carry on at **Step 2**. If the fault comes back, look at `SHOOTING MENU` →
+> `INTERVAL TIMER SHOOTING` before anything else: see Step 5.
+
 Come here **after Step 0a**, once the body is known to have power. **The rest of this page
 assumes you can reach the menu, and that assumption was wrong on 8 November** — this step
 exists because of that.
@@ -181,9 +202,14 @@ frame without you reaching a menu, and it costs nothing.
 > `PC SHOOT FIXED` first. If you can't, run it anyway: it costs nothing and it establishes
 > whether the body is reachable, which Step 5 needs regardless.
 >
-> The leading suspect has also changed. It is now the **repaired shutter button, stuck
-> closed** — because the body fires with no press at all. See `F029` and `OVERVIEW.md` §0a.
-> Nothing on this page fixes that one; it is a workbench job.
+> **Second correction, 8 November late.** This block used to say the leading suspect was the
+> **repaired shutter button, stuck closed**, and that nothing on this page could fix it
+> because it was a workbench job. **Both halves are withdrawn.** The owner cleared the fault
+> from the camera's own buttons (Step 0, starred), and a button press cannot un-stick a
+> shorted contact — so the permanently-stuck reading is **Disproved** and the fix was on this
+> page after all. An *intermittent* contact is still possible but no longer leads. The mode
+> is now **`PC SHOOT FIXED`** by the owner's own hand, so the mechanism below applies again
+> as written. See `F031` and `D070`.
 
 The mechanism, where it applies. In `PC SHOOT FIXED` a photograph is written **only to the
 computer, never to the memory card** — so a frame taken with no computer attached has
@@ -286,10 +312,30 @@ it narrows things down.
 
 ## Step 5 — if it still fires twice
 
-Stop guessing at this point; it is measurable. Four different things produce "two shots
-from one press", and they have four different fixes — one of them is your repaired
-shutter button having failed, which is worth knowing for certain before anything else is
-tried.
+**First, one look at a menu, because it can close this outright.**
+
+**`MENU` → `SHOOTING MENU` → `INTERVAL TIMER SHOOTING`.**
+
+If the camera takes pictures with nobody touching it, there is a setting whose entire job is
+to do exactly that: it fires a configured number of frames, by itself, with no press, and
+blanks the screen between them. It is a menu setting, so it lives in flash and survives
+every battery change — which is the symptom that was wrongly used to argue the fault must be
+physical (`D070`). A frame count of two is a legal value.
+
+If it is on, that is your fault, and `SHOOTING MENU RESET` (Step 4) clears it. If this body
+has no such item, the idea is dead and you have lost twenty seconds.
+
+How strong is it? It explains four of the five things you've described — fires with no
+press, a fixed count then stops, blank screen, survives battery changes — but **not** the
+power switch being ignored. The firmware evidence is deliberately discounted: the camera's
+own screen-name table mentions interval shooting, but that same table mentions infrared
+transfer on a body with no infrared port, so it proves nothing (`D038`). Your eyes on the
+menu outrank all of it. **Inferred, weak** — `F031`.
+
+**Then, if it still fires twice:** stop guessing; it is measurable. Four different things
+produce "two shots", and they have four different fixes — one of them is your repaired
+shutter button having failed intermittently, which is worth knowing for certain before
+anything else is tried.
 
 The camera counts its own shutter actuations, and I can read that count. Comparing
 *actuations per button press* against *actuations per press triggered from the computer*
@@ -311,8 +357,18 @@ that are now wrong:
 
 So: **`PC CONNECTION MODE` → `PC SHOOT FIXED` or `PC SHOOT AUTO`** before either runs.
 `AUTO` is preferred, because in `AUTO` frames still reach the card and that keeps cause 4
-out of the picture. If the menu is unreachable, say so — these two measurements are then
-blocked, and that is worth knowing rather than discovering mid-run.
+out of the picture.
+
+> **Done, 8 November 20:44.** The owner set **`PC SHOOT FIXED`** after clearing the fault at
+> Step 0. So this is no longer a blocker: all three queued measurements — the Step 0b drain,
+> this one, and the `0xD201` DRIVE write — now need **only the cable**. `FIXED` rather than
+> `AUTO`, which is the stronger mode for the drain attempt and costs nothing here.
+>
+> One thing to know while the body sits in `FIXED`: in that mode a frame has nowhere to go
+> without a computer attached. If the self-firing comes back while it is unplugged, `FIXED`
+> is the mode most likely to strand the frame again. If you want to park the camera safely
+> rather than measure it, put it back to `MTP(PTP)` (Step 2) — in which the card also mounts
+> on the computer, giving you photo review and delete back (`F022`).
 
 **You no longer need to press anything, though.** Since the body fires with no press
 (`F029`), a counter that moves while nobody touches the camera is the fault reproducing
