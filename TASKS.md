@@ -20,6 +20,12 @@ next, in order. The rest of the file is reference.
    *And there is no window to coordinate any more:* presence is read after the fact from
    the kernel log (`tools/xt1-bus-history.sh`), so the owner plugs in whenever and is told
    what happened. Detection only — an open PTP session still needs a live script.
+   **Owner is charging batteries as of 8 November 11:03.** The retest's three outcomes are
+   written down *in advance* in `docs/RECOVERY.md` Step 0a, so no branch is a wasted trip
+   (`D057`). Two findings since narrow it: the camera's own port is **proven working** by a
+   foreign device enumerating on it at 12:03 on 8 November, and the recovered cross-boot
+   history shows **three of this body's four service-mode entries were followed by a return
+   to normal**. → `F026`, `D061`
 
 0. [🖐] **Get the camera healthy again — ahead of everything else.** Firing twice from one
    press, the second frame stranded on a black screen, the power switch ignored, persisting

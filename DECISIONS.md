@@ -4,6 +4,40 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D061 — A log-reading tool states which boots it read
+
+**Date:** 2026-11-08 · **Status:** accepted
+
+**Decision.** Any tool in this project that draws a conclusion from the systemd journal
+must select its boot span explicitly and print which boots it covered.
+`tools/xt1-bus-history.sh` now passes `--boot=all`, probes that the option is accepted
+rather than assuming it, and falls back to the current boot **with a printed warning**
+rather than silently narrowing.
+
+**Why.** `journalctl -k` defaults to the **current boot only**. The tool passed no boot
+selector and then labelled its window `whole log`. On 8 November that label covered
+16 hours of a journal retaining **17 days** — back to 22 October — and the calibration
+figure it printed was `4` when the true count was `40`.
+
+Both of F024's conclusions are unaffected and still stand: the camera's absence on
+8 November, and the reconstruction of its 7 November history. The defect was in stated
+coverage, not in the readings. But it is the same class of error this project has now
+caught repeatedly in other guises — **a label asserting more than the measurement saw** —
+and it matters more here than in most, because the entire purpose of this tool is to make
+an *absence* trustworthy. An absence is only as wide as the window actually examined, and
+the window was about a hundred times narrower than the words printed above it.
+
+What the fix recovered is recorded in
+[F026](docs/findings/F026-cross-boot-bus-history.md): 40 enumerations rather than 4, two
+different USB ports used successfully, and three of the four service-mode entries followed
+by a return to the normal personality.
+
+**Reverses if:** the journal stops retaining prior boots (`Storage=volatile`, or
+`journalctl --list-boots` showing only boot 0), in which case the fallback branch is
+already the correct behaviour and announces itself.
+
+---
+
 ## D060 — A write API returns an outcome, never a boolean
 
 **Date:** 2026-11-08 · **Status:** accepted

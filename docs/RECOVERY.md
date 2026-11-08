@@ -52,6 +52,36 @@ personality, long after the fact. There is **no window to hit** (D058).
 If it still shows nothing on the bus after a charged battery, say so — that is a real
 result and narrows things considerably.
 
+### What each outcome of the retest means — written down before it runs
+
+This table exists because of D057: a question is not worth asking until every branch of
+the answer has been costed. All three branches are costed here, in advance, so that no
+outcome is a wasted trip to the camera.
+
+**Procedure:** charged battery in, USB cable connected, power on **holding nothing**. Then
+say so whenever convenient — the kernel log is read afterwards, so there is no window to
+hit (D058).
+
+| what appears on the bus | what it establishes | what happens next |
+|---|---|---|
+| **`04cb:02bf` — normal** | Power was the cause. The body is alive and in its imaging personality. | Experiment 21 runs in that same session: the drain attempt first, then the double-release measurement, with nothing further needed from you. |
+| **`04cb:ff80` — service mode** | The body is **alive**, but still in service mode — which is why the screen is blank and the buttons do nothing. Not a fault. | Battery out five seconds, cable out, power on **holding nothing** (Step 0 below). This body has left service mode three times out of four before — see F026. |
+| **nothing at all** | Power was **not** the cause, or not the only one. A real result, not a failed attempt. | Attention moves from the cell to the body. The port is already excluded by measurement — a foreign device enumerated on that same port on 8 November (F026) — and two different ports have worked for this camera before, so a port swap is cheap but not expected to matter. |
+
+The third row is the one worth reading twice. A null there is **informative**, and it will
+be reported as a result rather than dressed up as an inconclusive attempt.
+
+### A matter of record about service mode, offered as evidence rather than encouragement
+
+The camera's full USB history was recovered on 8 November (F026). Across 4–7 November it
+enumerated **40 times**. Four of those were service mode, and **three of the four were
+followed by a return to the normal imaging personality** — one of them within two minutes.
+
+So entering service mode is a state this body has left, repeatedly, under exactly the
+procedure in Step 0 below. The outstanding fourth entry is the one from 22:00 on
+7 November. That history does not promise this one resolves the same way. It does mean
+"stuck in service mode" has not previously been a terminal condition for this camera.
+
 ### What taking the battery out does and does not clear
 
 Asked on 8 November: does pulling the battery clear the camera the way clearing a

@@ -1,3 +1,5 @@
+# Paths are relative to THIS directory. Verify with:
+#   cd reverse-engineering/firmware/official && sha256sum -c MANIFEST.sha256
 4cf56ba6abb4298a844422c016289228bb0acce0a2ae2c6755c05fffb38e92db  FWUP0005.DAT
 3d47f944213cfe04b55d83be46f7987082fbeab459ac7020d5650bd2ddce2665  FWUP0005-payload-xor.bin
 d468a987ddbe76bda8d3390975d199ada86ff763ea20f4ae758f3d5b91d5a328  carve-0x00700000-0x00840000.bin

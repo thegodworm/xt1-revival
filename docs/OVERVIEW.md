@@ -30,9 +30,24 @@ draws no working power from the USB socket, and service mode — which the camer
 seen in, at 22:00 on 7 November — does not respond to the power switch, so a camera left in
 it stays awake until the battery is empty.
 
+**Two things found on 8 November that make this less alarming than it reads.**
+
+First, **it is not the cable or the socket.** A different USB device — an external SSD —
+was plugged into the very same port at midday on 8 November and worked normally. So that
+port, and the computer's end of the connection, are proven fine. Whatever is wrong is in
+the camera, and most likely in its battery.
+
+Second, **the camera has been in this service-mode state before and has come out of it.**
+The computer's records go back to 4 November and show the camera appearing 40 times. Four
+of those were service mode, and **three of the four were followed by the camera coming back
+to normal** — one of them two minutes later. The entry from 22:00 on 7 November is the only
+one still outstanding. That is not a promise this one clears; it does mean "stuck in
+service mode" has not been a dead end for this camera before.
+
 Everything in section 0 below is still true about the *project*. It just cannot be moved
 forward until the camera answers the cable again. Procedure:
-[`RECOVERY.md`](RECOVERY.md), starting at Step 0a.
+[`RECOVERY.md`](RECOVERY.md), starting at Step 0a — which now also lists, in advance, what
+each possible outcome of the battery retest would mean, so no trip to the camera is wasted.
 
 **One thing has got easier.** You no longer have to plug in at an agreed moment. The
 computer keeps a timestamped record of every USB appearance, so you can plug in whenever

@@ -46,6 +46,18 @@ in a derived scan is not an absence in the world). Two calibration checks:
 * **Is the log live right now?** Yes — it was emitting fresh kernel entries at 09:11:43,
   minutes before this check. So silence is not a stalled logger.
 
+> **Coverage correction, 8 November (D061, [F026](F026-cross-boot-bus-history.md)).**
+> Where this finding says "whole log" and "four in total", it means **the current boot
+> only** — `journalctl -k` silently scopes to it, and the tool used here passed no boot
+> selector. The journal in fact retains five boots, back to 22 October, in which the camera
+> appears **40** times.
+>
+> **Both conclusions below are unaffected and stand**: the camera's absence throughout
+> 8 November, and the reconstruction of its 7 November history. Every reading was correct
+> and the 7 November events are complete, because that is the boot this window covers. What
+> was overstated was the *extent examined*, and only in a direction that made the calibration
+> count look smaller than it was. Read "whole log" below as "this boot".
+
 ## Results
 
 ### The camera has not been on the bus for eleven hours

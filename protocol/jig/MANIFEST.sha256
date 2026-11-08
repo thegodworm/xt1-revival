@@ -1,3 +1,6 @@
+# Paths are REPO-ROOT relative. Verify with:  sha256sum -c protocol/jig/MANIFEST.sha256
+# run from the repo root. From this directory it reports "no such file", which reads like
+# the artifacts are missing when it only means the wrong cwd (cf. D034).
 0a72d65b384e3883392d7a50372115edac7bce69ec00307a4a959c105cfc3ee1  protocol/jig/cfgdata/cfgdata-20261106-025113.bin
 4ecedfbfc1910bde488d36abe4380621f8845e6afcfc6cf54a49a33ec0abf9be  protocol/jig/bootrom/bootrom-20261106-025946.bin
 4ecedfbfc1910bde488d36abe4380621f8845e6afcfc6cf54a49a33ec0abf9be  protocol/jig/bootrom/bootrom-verify2.bin
