@@ -1,0 +1,10 @@
+NOT A RESULT — this directory is a smoke test of tools/exp-21-drain-pending.sh.
+
+Run 2026-11-08 09:02 with NO CAMERA ATTACHED, to verify the script's INVALID path end to
+end: that it waits, times out, refuses to draw a conclusion, and prints the D053 hand-back
+reminder even on an early exit.
+
+The camera was off the bus throughout. Nothing was connected, read or written. The
+"PC SHOOT FIXED" label in 00-MODE-... is a test argument, not an observation of the body.
+
+Do not cite this directory as evidence about the camera.

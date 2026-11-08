@@ -23,16 +23,29 @@ next, in order. The rest of the file is reference.
    November. Out: battery out, cable out, power on holding **nothing**. Discriminator: in
    service mode the shutter cannot fire, so "does it still take photographs while black?"
    separates it from causes (a)/(b)/(d) at zero cost. → `F023` addendum
-0b. [🖐] **Experiment 20** — one press, how many actuations? Decides between a failed
+0b. [🖐] **Experiment 21 — the one remedy that needs no menu: plug the camera in.** In
+   `PC SHOOT FIXED` a frame is withheld from the card and written only to a host, so a
+   frame taken with no computer attached has nowhere to go — a sufficient account of an
+   unfinished frame and of a power switch the body will not honour. Attaching a host gives
+   it a destination. Opens a session, waits, downloads whatever the body pushes; **writes
+   no property and triggers no release**, so it cannot contaminate the actuation count
+   Experiment 20 reads, and it records the counter either side so attribution is measured
+   rather than assumed. `tools/exp-21-drain-pending.sh`, built and tested 8 November — all
+   four verdict branches plus the no-camera path end to end — not yet run. Needs only the
+   cable. A positive is strong; a negative is weak and the verdict text says so. → `D056`
+0c. [🖐] **Experiment 20** — one press, how many actuations? Decides between a failed
    shutter-button contact and a camera-side two-frame state by comparing
    actuations-per-button-press with actuations-per-host-trigger. **Needs no menu** — the
    script accepts `PC SHOOT FIXED`, which this body has been in since 4 November; `AUTO`
    is preferred, not required (`D055`). Needs the mode label and a few presses whenever the
    owner likes. Writes nothing. `tools/exp-20-double-actuation.sh`, built and
-   smoke-tested, not yet run. **Gated on an explicit go**: the owner's standing answer is
-   *"only if the recovery steps do not fix it"*, and a procedure that could not be entered
-   has not yet been tried.
-0c. [x] ~~**Bright-light check** — does the double shot survive a short exposure?~~
+   smoke-tested, not yet run. **Runs in the same session as 0b, immediately after it**
+   (`D056`): the remedy and the measurement need the identical setup, so the owner is not
+   asked to choose an order. The standing answer *"only if the recovery steps do not fix
+   it"* is honoured by running 0b first — and if 0b clears the body, this measurement is
+   still the only thing that can tell a failed button from a camera-side two-frame state,
+   which is worth knowing either way.
+0d. [x] ~~**Bright-light check** — does the double shot survive a short exposure?~~
    **Done, 8 November: it happens just as much.** `LONG EXPOSURE NR` — cause (c), and the
    only candidate that was one menu item from fixed — is **excluded**. Three remain, (a)
    the repaired shutter button still the leader. → `F023` addendum

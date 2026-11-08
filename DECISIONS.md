@@ -4,6 +4,47 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D056 — When a remedy and its measurement need the same setup, they are one session, not an ordering question
+
+**Date:** 2026-11-08 · **Status:** accepted
+
+The owner asked to fix the camera before measuring it (answer `fixfirst`, 8 Nov 07:53),
+and in the same card reported that the menu is unreachable: *"cant navigate menu, actions
+arent coming through the black screen."*
+
+Those two answers together are unsatisfiable as stated. Of the three candidate causes
+still live after the bright-light check excluded cause 3, the remedies are: a workbench
+(cause 1, the repaired button), `SHOOTING MENU RESET` (cause 2, and the dead dial may put
+it out of reach anyway), and `PC CONNECTION MODE` (cause 4). **Two of the three need the
+menu, and the third needs a soldering iron.** So "fix first" had no reachable content, and
+saying so while offering nothing would have left the owner stuck holding a broken camera.
+
+The resolution is not to argue the owner out of the ordering. Cause 4 has a remedy that
+needs no menu — attach a host, so the withheld frame has a destination — and that remedy
+needs **exactly** the setup Experiment 20's measurement needs: this body, this cable, a
+tether profile. Therefore:
+
+- a remedy that shares its physical setup with the measurement is run **in the same
+  session, remedy first**, and the owner is not asked to choose an order;
+- the remedy step must not disturb the measurement's evidence. Experiment 21 writes no
+  property and triggers no release, specifically so it cannot add actuations to the count
+  Experiment 20 reads, and it records the counter either side so that is checkable rather
+  than asserted.
+
+Also decided here: **service mode is not a recovery tool and is now documented as
+actively counterproductive for this symptom.** Asked directly whether jig mode was wanted
+(8 Nov 07:58), the answer is no — not merely because the only commands that could change
+stored state are barred (`cfgdata write`, `cfgdata save`), but because service mode runs no
+camera application, so it removes both things the useful work depends on: a readable
+`shuttercounter` and a shutter that can fire.
+
+**Reverses if:** Experiment 21 returns `NOTHING-PENDING` *and* Experiment 20 shows the
+body rather than the button doubling, at which point cause 2 is the live hypothesis and it
+has no menu-free remedy — the ordering genuinely blocks, and the honest answer becomes a
+service visit or the top-plate replacement the project was started to avoid.
+
+---
+
 ## D055 — An owner-facing procedure states its own preconditions, and has an entry point for the broken state
 
 **Date:** 2026-11-08 · **Status:** accepted

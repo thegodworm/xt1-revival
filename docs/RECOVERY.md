@@ -19,6 +19,12 @@ A settings problem is never a reason to go near it.
 The tool refuses both commands by name, and that refusal was tested against your live
 camera on 6 November.
 
+**And there is a second reason not to reach for it, asked directly on 8 November.** Service
+mode runs no camera application at all — that is why the screen is blank in it and why the
+shutter cannot fire. So putting the body into service mode does not just fail to help: it
+**removes** the two things the useful work needs, a readable `shuttercounter` and a shutter
+that fires. Everything below wants the camera in its **normal** USB personality.
+
 ---
 
 ## Step 0 — if the screen is black and no button does anything
@@ -50,8 +56,33 @@ If the screen comes back, carry on at Step 2.
 
 **If the screen is still black after that, stop power-cycling it.** Repeated battery pulls
 cost you the clock and the three settings in Step 3 every time and buy no new information.
-Go to Step 5 instead — the measurement there needs the cable and a few shutter presses, and
-**it does not need the menu.**
+Go to Step 0b, which is the only remedy on this page that does not need the menu.
+
+---
+
+## Step 0b — the one fix that needs no menu: plug it into the computer
+
+**Do this before Step 1.** It is the only thing on this page that can clear the stuck
+frame without you reaching a menu, and it costs nothing.
+
+The reason is the mode the camera has been in since 4 November. In `PC SHOOT FIXED` a
+photograph is written **only to the computer, never to the memory card** — so a frame taken
+with no computer attached has nowhere to go, and the camera will not finish it or release
+the power switch while it believes a capture is still in flight. **Attaching a computer
+gives that frame somewhere to go.**
+
+Just plug the camera into this machine with the USB cable and tell me. I open a session and
+wait; if the body is holding image data, it hands it over and should come back to life. I
+write nothing and I do not fire the shutter — **please do not press the shutter during that
+step**, because a frame you take then cannot be told apart from one the body was holding.
+
+That is `tools/exp-21-drain-pending.sh`.
+
+Honest about the odds: that the body *retains* the frame across the battery pulls since is
+a reasonable guess, not something anyone has measured. If nothing comes over, that does not
+clear the camera's name — it may simply have discarded the frame. Either way the attempt
+establishes whether the body is reachable at all, and if it is, the measurement in Step 5
+can run in the very same session with nothing further from you.
 
 ---
 

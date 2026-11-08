@@ -1,0 +1,9 @@
+INVALID — never reached the camera within 1 min.
+mode reported : PC SHOOT FIXED
+
+This says NOTHING about whether the camera was holding a frame. Either it never
+appeared on the bus in the imaging personality (04cb:02bf), or it was in
+MTP(PTP), which exposes four properties and not shuttercounter, or it was in service
+mode (04cb:ff80), which runs no camera application at all.
+
+Read /home/thegodworm/Projects/XT1-Revival/xt1-revival/protocol/usb-ptp/logs/exp-21-pc-shoot-fixed-20261108-090213/01-bus.txt for which.
