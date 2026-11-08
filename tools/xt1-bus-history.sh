@@ -145,6 +145,14 @@ if [ "$total" -gt 0 ]; then
       echo "  Service mode runs no camera application: blank screen, no shutter, and the"
       echo "  power switch is not handled. That is expected behaviour, not a fault."
       echo "  It is left by a battery pull, then a power-on with nothing held."
+      echo
+      echo "  !! This is the last personality OBSERVED, not a claim about the body now."
+      echo "     The exit from service mode (battery out, power on holding nothing) happens"
+      echo "     entirely OFF the bus, so this log cannot see it — and a battery change"
+      echo "     performs it incidentally. Do not read 'last seen in service mode' as"
+      echo "     'still in service mode'. Independent evidence outranks this line: a body"
+      echo "     that FIRES THE SHUTTER is running its camera application and is therefore"
+      echo "     NOT in service mode (F028, observed 8 November)."
       # Is service mode a one-way door on this body? Answered from the record rather
       # than reassured about: count service entries that were followed by a return to
       # the normal personality. Read over the whole retained log, not the window.
