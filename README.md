@@ -15,12 +15,13 @@ findings; where a synthesis and a finding disagree, the finding wins ([D048](DEC
 
 | You are | Read | It gives you |
 |---|---|---|
+| **the owner, with a misbehaving camera right now** | **[`docs/RECOVERY.md`](docs/RECOVERY.md)** | how to put the camera back to normal, in order. Rear buttons only, no computer, no service mode. |
 | **anyone — the owner, a newcomer, a non-engineer** | **[`docs/OVERVIEW.md`](docs/OVERVIEW.md)** | what is broken, what works today, what is still unknown. Plain language, no jargon. |
 | **a technical reader** | **[`docs/RESEARCH.md`](docs/RESEARCH.md)** | the whole investigation with its reasoning and measurements, synthesised |
 | **an agent working on this** | **[`docs/AGENT-GUIDE.md`](docs/AGENT-GUIDE.md)** | the rules, the traps, the tooling invariants, the session checklist. Read it **before** touching anything. |
 
-Primary sources, authoritative over all three: [`docs/findings/`](docs/findings/)
-(F001–F022), [`DECISIONS.md`](DECISIONS.md) (D001–D052),
+Primary sources, authoritative over all four: [`docs/findings/`](docs/findings/)
+(F001–F023), [`DECISIONS.md`](DECISIONS.md) (D001–D054),
 [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md),
 [`protocol/usb-ptp/capability-matrix.md`](protocol/usb-ptp/capability-matrix.md).
 
@@ -73,8 +74,8 @@ Ghidra is at `/opt/ghidra`, with `ghidra` and `ghidra-headless` on PATH — see
 Inside the repo:
 
 ```
-docs/              OVERVIEW · RESEARCH · AGENT-GUIDE · EXPERIMENTS · SAFETY
-docs/findings/     F001-F022, each in the directive's section-8 reporting format
+docs/              OVERVIEW · RECOVERY · RESEARCH · AGENT-GUIDE · EXPERIMENTS · SAFETY
+docs/findings/     F001-F023, each in the directive's section-8 reporting format
 protocol/usb-ptp/  capability matrix, PTP property notes, libgphoto2 reference source
 protocol/jig/      service-protocol logs and the calibration dump's hash
 protocol/wifi/     Fujifilm Camera Remote notes (not started)

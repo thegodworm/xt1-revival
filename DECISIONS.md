@@ -4,6 +4,70 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D054 — A symptom reported in prose gets measured before it gets a cause
+
+**Date:** 2026-11-08 · **Status:** accepted
+
+The owner reported the camera firing twice from one press. Four mechanisms fit it
+([F023](docs/findings/F023-double-actuation-and-the-full-write-audit.md) §4) with four
+different remedies, one of them hardware — and the instinct was to pick the most plausible
+and act on it. Acting on (d) means a menu change; acting on (a) means telling the owner
+their repaired shutter button has failed. Those are not interchangeable.
+
+This project already has the rule that *"I pressed it and it fired"* is an attempt and not
+an actuation ([D042](#d042)), and the witness that settles it — `shuttercounter`, the
+camera's own count. D042 was written to stop a **verdict** being drawn from an unwitnessed
+press. It did not stop a **cause** being assigned to a symptom that had never been
+witnessed at all, which is the same error one step earlier.
+
+So: **a fault described in prose gets a measurement designed for it before it gets a
+diagnosis.** Specifically, when several mechanisms fit, the experiment is chosen for its
+power to *separate* them, not for its power to confirm the favourite. Experiment 20
+compares actuations-per-button-press against actuations-per-host-trigger because that one
+contrast excludes three of the four candidates in a single reading.
+
+The ranking in F023 §4 stays in the record, written before the measurement, so it can be
+scored against the result rather than quietly revised to match it.
+
+**Reversed by:** nothing about this one. A symptom no available instrument can observe is
+labelled Unknown and left there, not assigned a cause.
+
+---
+
+## D053 — The project owns the camera's connection mode between sessions, and hands it back
+
+**Date:** 2026-11-08 · **Status:** accepted
+
+The X-T1 was left in `PC SHOOT FIXED` across every disconnect since 4 November. The owner's
+own documentation, supplied on 6 November, says of the tether modes: *"you do not want to
+leave your camera in a tethering connection mode once you are finished. Put your camera
+back to USB card reader mode so that it acts and functions normally"* — and of `FIXED`
+specifically, that frames are written **only to the tethered device** and that the camera
+**stays in tethered mode after the device disconnects.**
+
+[F018](docs/findings/F018-connection-modes-and-first-session-writes.md) §2 recorded the
+save-to-card half of that and drew only the *future product-shape* conclusion from it. The
+immediate one was available in the same sentence and was not taken: with no host attached,
+a frame taken in `FIXED` has nowhere to go. That is a candidate cause of the fault the
+owner reported the next day (F023 §5).
+
+[D052](#d052) made the *accessory* responsible for restoring camera state on disconnect.
+This extends the same obligation to **us, now, with no accessory built**:
+
+1. A session that asks the owner to set a connection mode **ends by asking them to set it
+   back** to `MTP(PTP)`. Every camera-touching experiment script prints that reminder.
+2. `PC SHOOT AUTO` is preferred over `FIXED` for any experiment that does not specifically
+   require `FIXED`, because `AUTO` still writes frames to the card.
+3. Any recovery procedure for this body restores `SHOOT WITHOUT LENS = ON`,
+   `AUTO POWER OFF = OFF` and `MOUNT ADAPTOR SETTING` explicitly — the backup cell no
+   longer holds (F023 §6), so every battery removal reverts them, and the first of those
+   silently disables the shutter (F016).
+
+**Reversed by:** evidence that `FIXED` does not strand a frame when the host is absent, in
+which case rule 1 survives on the documentation alone and rules 2–3 stand regardless.
+
+---
+
 ## D052 — The controller owns camera state across disconnects, and the shooting mode goes in the log
 
 **Date:** 2026-11-07 · **Status:** accepted

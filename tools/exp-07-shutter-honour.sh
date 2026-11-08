@@ -41,7 +41,10 @@ mkdir -p "$OUT"
 # empty directory behind pretending to be a session that happened. Every run that
 # actually touched the camera writes at least one file, so "empty" is an exact
 # test for "nothing happened".
-trap 'rmdir "$OUT" 2>/dev/null' EXIT
+#
+# The second clause chains the env's hand-back reminder (D053), which this trap would
+# otherwise replace silently -- xt1-env.sh is sourced above and installs its own.
+trap 'rmdir "$OUT" 2>/dev/null; xt1-handback-reminder' EXIT
 
 say()  { printf '\n\033[1m%s\033[0m\n' "$*"; }
 note() { printf '  %s\n' "$*"; }

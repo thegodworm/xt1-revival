@@ -58,7 +58,10 @@ counter() {
 
 on_bus() { lsusb 2>/dev/null | grep -qi "$XT1_USB_VID:$XT1_USB_PID"; }
 
-cleanup() { pkill -x gphoto2 2>/dev/null; }
+# Chains the env's hand-back reminder (D053). A bare `trap cleanup EXIT` here REPLACES
+# it silently: this script sources xt1-env.sh above, so it inherits a trap it would
+# otherwise clobber with no error and no output.
+cleanup() { pkill -x gphoto2 2>/dev/null; xt1-handback-reminder; }
 trap cleanup EXIT
 
 xt1-reap-orphans

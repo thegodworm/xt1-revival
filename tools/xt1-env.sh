@@ -140,6 +140,31 @@ export XT1_USB_PID=02bf
 export XT1_LOG_DIR="${XT1_LOG_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/protocol/usb-ptp/logs}"
 mkdir -p "$XT1_LOG_DIR"
 
+# D053: a session that puts the camera in a tether mode hands it back. Installed as an
+# EXIT trap rather than a line at the bottom of each script, because the scripts that
+# most need it are the ones that exit early -- camera absent, write refused, window
+# closed. A reminder only printed on the happy path is a reminder for the sessions that
+# did not need it. Call xt1-no-handback-reminder in a script that never asks for a mode.
+#
+# Why this matters concretely: the body sat in PC SHOOT FIXED from 4 to 7 November, a
+# mode Fujifilm documents as not functioning normally and as withholding frames from the
+# card entirely. See F023 section 5.
+export XT1_HANDBACK_REMINDER=1
+xt1-no-handback-reminder() { export XT1_HANDBACK_REMINDER=0; }
+xt1-handback-reminder() {
+    [ "${XT1_HANDBACK_REMINDER:-1}" = "1" ] || return 0
+    echo
+    echo "--------------------------------------------------------------"
+    echo " Hand the camera back (D053): PC CONNECTION MODE -> MTP(PTP)"
+    echo "   MENU -> SET UP -> CONNECTION SETTING -> PC CONNECTION MODE"
+    echo " The PC SHOOT modes take control of the body and FIXED keeps it"
+    echo " after unplug, writing frames only to the host, never the card."
+    echo " MTP(PTP) also mounts the card, which restores playback/delete."
+    echo "--------------------------------------------------------------"
+}
+export -f xt1-handback-reminder xt1-no-handback-reminder 2>/dev/null || true
+trap xt1-handback-reminder EXIT
+
 echo "xt1-env ready"
 echo "  gphoto2 : $XT1_GPHOTO2 ($XT1_GPHOTO2_SOURCE)"
 echo "  camera  : Fujifilm X-T1, USB $XT1_USB_VID:$XT1_USB_PID"

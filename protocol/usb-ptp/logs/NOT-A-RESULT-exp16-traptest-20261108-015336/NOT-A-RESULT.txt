@@ -1,0 +1,8 @@
+THIS IS NOT AN EXPERIMENT RESULT. DO NOT CITE IT.
+
+A 30-second test of the D053 EXIT-trap chaining in exp-16-release-unblock-watch.sh,
+2026-11-08 01:53. The camera was off the bus throughout (verified: no 04cb device in
+either personality at 01:41 and after). Nothing was connected, read or written.
+
+What it demonstrated: a script-local `trap cleanup EXIT` set AFTER sourcing xt1-env.sh
+now chains the env's hand-back reminder instead of silently replacing it.

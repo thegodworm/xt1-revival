@@ -10,6 +10,18 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started · `[🖐]` needs t
 Everything below this section is the full historical record. These are what is actually
 next, in order. The rest of the file is reference.
 
+0. [🖐] **Get the camera healthy again — ahead of everything else.** The owner reports it
+   firing twice from one press, the second frame stranded on a black screen, and the power
+   switch ignored, persisting across a battery change. Procedure for the owner:
+   [`docs/RECOVERY.md`](docs/RECOVERY.md). No experiment runs until the body is behaving;
+   a fault of unknown origin contaminates every measurement taken through it.
+   → `F023`, `D053`, `D054`
+0b. [🖐] **Experiment 20** — one press, how many actuations? Decides between a failed
+   shutter-button contact and a camera-side two-frame state by comparing
+   actuations-per-button-press with actuations-per-host-trigger. Needs `PC SHOOT AUTO`,
+   the mode label, and a few presses whenever the owner likes. Writes nothing.
+   `tools/exp-20-double-actuation.sh`, built and smoke-tested, not yet run.
+
 1. [🖐] **Experiment 7, run 5** — does the camera's own shutter button honour a
    host-written ISO? Five runs, no valid answer. Decides walkaround camera vs tethered
    rig, and the ESP32 build's shape depends on it. ~10 min with the owner in the room.

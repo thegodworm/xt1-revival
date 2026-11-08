@@ -1,0 +1,5 @@
+NOT-RUN: never obtained a shuttercounter baseline within 1 min.
+mode reported : SMOKETEST-NO-CAMERA
+
+This is not a result about the camera. Either it never appeared on the bus in imaging
+mode, or it was in MTP(PTP), which exposes four properties and not this one.
