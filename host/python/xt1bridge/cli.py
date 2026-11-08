@@ -20,6 +20,7 @@ code meaning "probably fine".
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from typing import Optional
 
@@ -208,8 +209,170 @@ def cmd_props(args) -> int:
     return EXIT_OK
 
 
+def _print_issues(issues) -> bool:
+    """Print validation issues; return True if any were errors."""
+    from .recipe import Severity
+
+    for issue in issues:
+        print(f"  {issue}")
+    return any(i.severity is Severity.ERROR for i in issues)
+
+
+def cmd_recipe_list(args) -> int:
+    from .recipe import library
+
+    recipes = library(args.library)
+    if not recipes:
+        print(f"no recipes in {args.library}")
+        return EXIT_OK
+    print(f"{len(recipes)} recipe(s) in {args.library}:\n")
+    for recipe in recipes:
+        fields = ", ".join(recipe.fields_present) or "(no settings)"
+        errors = [i for i in recipe.validate() if i.severity.value == "error"]
+        flag = f"  ⚠ {len(errors)} error(s)" if errors else ""
+        print(f"  {recipe.name}{flag}")
+        print(f"    {os.path.basename(recipe.path or '?')} — {fields}")
+    return EXIT_OK
+
+
+def cmd_recipe_show(args) -> int:
+    from .recipe import resolve
+
+    recipe = resolve(args.recipe, args.library)
+    print(recipe.dumps(), end="")
+    issues = recipe.validate()
+    if issues:
+        print("\nvalidation:")
+        _print_issues(issues)
+    return EXIT_OK
+
+
+def cmd_recipe_validate(args) -> int:
+    from .recipe import resolve
+
+    recipe = resolve(args.recipe, args.library)
+    issues = recipe.validate()
+    print(f"{recipe.name}: {len(recipe.fields_present)} setting(s)")
+    if not issues:
+        print("  valid against the schema.")
+    elif _print_issues(issues):
+        print(
+            "\nThis checks the file only. Values are checked against the camera's own\n"
+            "enumerations when applied — those are dynamic and cannot be validated\n"
+            "from a list in this package (D043)."
+        )
+        return EXIT_HOST_REFUSED
+    return EXIT_OK
+
+
+def cmd_recipe_apply(args) -> int:
+    from .recipe import RecipeOutcome, apply as apply_recipe, resolve
+
+    recipe = resolve(args.recipe, args.library)
+    backend = _backend(args)
+    backend.connect()
+
+    result = apply_recipe(recipe, backend, allow_partial=args.allow_partial)
+    print(result)
+    if result.issues:
+        print("\nvalidation:")
+        _print_issues(result.issues)
+    if result.skipped:
+        print("\nnot applicable:")
+        for item in result.skipped:
+            print(f"  {item.field.name} = {item.requested!r}: {item.blocked}")
+    if result.results:
+        print("\nper parameter:")
+        for write in result.results:
+            print(f"  {write}")
+
+    if result.outcome is RecipeOutcome.ALL_CONFIRMED:
+        print("\nEvery parameter reads back at the requested value. This is the only")
+        print("outcome meaning the camera holds the recipe.")
+    elif result.outcome is RecipeOutcome.PARTIAL:
+        print("\n⚠ The camera is in a state matching NO recipe — not this one, and no")
+        print("longer the one it held before. On this body a wrong look cannot be")
+        print("noticed by reviewing a frame: the playback button does not work (F022).")
+    return {
+        RecipeOutcome.ALL_CONFIRMED: EXIT_OK,
+        RecipeOutcome.PARTIAL: EXIT_CAMERA_REFUSED,
+        RecipeOutcome.NONE_LANDED: EXIT_CAMERA_REFUSED,
+        RecipeOutcome.NOT_ATTEMPTED: EXIT_HOST_REFUSED,
+    }[result.outcome]
+
+
+def cmd_recipe_capture(args) -> int:
+    from .recipe import capture
+
+    backend = _backend(args)
+    backend.connect()
+    recipe = capture(backend, name=args.name)
+    if recipe is None:
+        print("the camera answered none of the recipe properties — nothing captured.")
+        print("  Not a verdict: an unreachable camera and a closed control surface")
+        print("  both look like this. Check `status` first.")
+        return EXIT_NOTHING_ESTABLISHED
+
+    text = recipe.dumps()
+    if args.out:
+        recipe.save(args.out)
+        print(f"wrote {args.out}")
+    print(text, end="")
+    if recipe.notes.startswith("INCOMPLETE") or "INCOMPLETE" in recipe.notes:
+        print(
+            "\n⚠ Incomplete — see 'notes'. The gap is recorded IN the file, because a\n"
+            "recipe silently short of a parameter applies cleanly and produces a\n"
+            "different photograph."
+        )
+    print(
+        "\nThis is the only settings backup this body has: the X-T1 has no USB\n"
+        "backup/restore connection mode — that arrived on later processors (F018)."
+    )
+    return EXIT_OK
+
+
+def cmd_recipe_fields(args) -> int:
+    from .recipe import SCHEMA, Kind
+
+    print(f"{len(SCHEMA)} recipe fields, in application order:\n")
+    for f in SCHEMA:
+        scale = (
+            f"×{f.spec.ui_scale}" if f.kind is Kind.UI_SCALED and f.spec.ui_scale
+            else f.kind.value
+        )
+        print(f"  {f.name:<22} {f.spec.key:<18} 0x{f.spec.ptp_code:04x}  {scale}")
+        if f.note:
+            print(f"      {f.note}")
+    print(
+        "\nFilm simulation is applied first: the tone parameters modify a simulation\n"
+        "and the camera's enumerations depend on which one is active (D043).\n"
+        "A recipe sets the LOOK only — never ISO, shutter speed or exposure mode."
+    )
+    return EXIT_OK
+
+
+class _Parser(argparse.ArgumentParser):
+    """
+    argparse, with its exit code moved out of the camera's range.
+
+    `argparse.ArgumentParser.error()` exits **2**, and this CLI documents 2 as *the
+    camera refused — it answered, with a PTP response code*. So an unparseable command
+    line — a typo in one of the shell experiment scripts, a missing argument, a
+    subcommand that does not exist — reported itself as a statement about the camera,
+    from an invocation that never opened a session.
+
+    That is the D045 error class exactly: the retracted "STILL INHIBITED" verdict of
+    2026-11-06 came from exit 127 being read as a camera answer. Found while measuring
+    the recipe commands' exit codes; it was present in the first increment (D065).
+    """
+
+    def error(self, message: str):  # pragma: no cover - argparse exits
+        self.print_usage(sys.stderr)
+        self.exit(EXIT_USAGE, f"{self.prog}: error: {message}\n")
+
+
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
+    parser = _Parser(
         prog="python3 -m xt1bridge",
         description="Control bridge for a Fujifilm X-T1 with dead dials (Milestone 02).",
     )
@@ -251,15 +414,83 @@ def build_parser() -> argparse.ArgumentParser:
     )
     setp.set_defaults(func=cmd_set)
 
+    # --- recipes (Milestone 06) ---------------------------------------------------
+    from .recipe import DEFAULT_LIBRARY
+
+    recipe = sub.add_parser("recipe", help="film recipes: list, show, validate, apply")
+    recipe.add_argument(
+        "--library", default=DEFAULT_LIBRARY, metavar="DIR",
+        help=f"recipe directory (default {DEFAULT_LIBRARY})",
+    )
+    rsub = recipe.add_subparsers(dest="recipe_command", required=True)
+
+    rsub.add_parser("list", help="list the recipe library").set_defaults(
+        func=cmd_recipe_list
+    )
+    rsub.add_parser("fields", help="the schema and what each field writes").set_defaults(
+        func=cmd_recipe_fields
+    )
+
+    show = rsub.add_parser("show", help="print one recipe")
+    show.add_argument("recipe", help="a path, or a recipe name from the library")
+    show.set_defaults(func=cmd_recipe_show)
+
+    validate = rsub.add_parser(
+        "validate", help="check a recipe against the schema — no camera needed"
+    )
+    validate.add_argument("recipe")
+    validate.set_defaults(func=cmd_recipe_validate)
+
+    applyp = rsub.add_parser(
+        "apply", help="apply a recipe and verify every parameter by read-back"
+    )
+    applyp.add_argument("recipe")
+    applyp.add_argument(
+        "--allow-partial",
+        action="store_true",
+        help=(
+            "apply the applicable parameters even if some cannot be. Off by default: "
+            "a half-applied recipe leaves the camera in a state matching no recipe, "
+            "and on this body that cannot be noticed by reviewing a frame (F022)."
+        ),
+    )
+    applyp.set_defaults(func=cmd_recipe_apply)
+
+    cap = rsub.add_parser(
+        "capture", help="read the camera's current look into a recipe"
+    )
+    cap.add_argument("--name", default="captured", help="recipe name to record")
+    cap.add_argument("-o", "--out", metavar="PATH", help="also write it to this file")
+    cap.set_defaults(func=cmd_recipe_capture)
+
     return parser
+
+
+#: Commands that open a session against the body. `recipe list/show/validate/fields`
+#: are not here: they read a file and never touch the camera, so printing the hand-back
+#: reminder after them would train the owner to ignore it.
+_CAMERA_COMMANDS = ("status", "get", "enum", "set")
+_CAMERA_RECIPE_COMMANDS = ("apply", "capture")
 
 
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
-    touched_camera = args.command in ("status", "get", "enum", "set") and not args.mock
+    touched_camera = not args.mock and (
+        args.command in _CAMERA_COMMANDS
+        or (
+            args.command == "recipe"
+            and getattr(args, "recipe_command", None) in _CAMERA_RECIPE_COMMANDS
+        )
+    )
     try:
         return args.func(args)
     except KeyError as exc:
+        print(f"usage error: {exc}", file=sys.stderr)
+        return EXIT_USAGE
+    except (FileNotFoundError, ValueError) as exc:
+        # Recipe resolution and JSON parsing. A usage error, not a camera result —
+        # exiting 4 here would be indistinguishable from "nothing was established
+        # about the camera", which is a different claim entirely.
         print(f"usage error: {exc}", file=sys.stderr)
         return EXIT_USAGE
     finally:

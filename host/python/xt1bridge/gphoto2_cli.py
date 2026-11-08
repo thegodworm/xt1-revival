@@ -310,22 +310,13 @@ class GPhoto2CliBackend(CameraBackend):
 
     def set_property_ui(self, spec: PropertySpec, ui_value: int) -> WriteResult:
         """
-        Write from a recipe's *displayed* value, converting to the wire scale.
+        As `CameraBackend.set_property_ui`, with the refusal written to the log.
 
-        Refuses for any property whose mapping is not established — currently only
-        NoiseReduction. See properties.to_wire; the refusal is the point.
+        The conversion and the refusal rule live on the base class — one
+        implementation — so this override exists only to record the refusal in the
+        command log, which the base class has no access to.
         """
-        from .properties import to_wire
-
-        try:
-            wire = to_wire(spec, ui_value)
-        except ValueError as exc:
-            result = WriteResult(
-                prop=spec.key,
-                requested=str(ui_value),
-                outcome=Outcome.BARRED,
-                detail=str(exc),
-            )
+        result = super().set_property_ui(spec, ui_value)
+        if result.outcome is Outcome.BARRED:
             self.log.record_decision(f"REFUSED (no known scale): {result}")
-            return result
-        return self.set_property(spec, str(wire))
+        return result

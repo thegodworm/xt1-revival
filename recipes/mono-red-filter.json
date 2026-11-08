@@ -1,0 +1,13 @@
+{
+  "name": "Mono red filter",
+  "camera": "Fujifilm X-T1",
+  "film_simulation": "Black & White+R Filter",
+  "white_balance": "Automatic",
+  "dynamic_range": "100",
+  "highlight": 0,
+  "shadow": 0,
+  "sharpness": 0,
+  "noise_reduction_wire": "8192",
+  "notes": "Not a tuned look - the tone parameters are deliberately neutral. This exists for two reasons. It selects a simulation that is NOT reachable from this camera's own controls in the usual way, and it carries the film-simulation name exactly as the camera enumerates it: 'Black & White+R Filter', one string, no space around the '+'. A prose summary of that enumeration in this repo had shortened three of these to '+R Filter', and the mock backend inherited the short form, which would have refused the camera's real value host-side (D064). 'color' is omitted on purpose: ColorMode has no meaning in a monochrome simulation, so the camera is left to do whatever it does with it rather than being told a number.",
+  "source": "Film simulation name verbatim from protocol/usb-ptp/logs/exp-19-baseline-20261106-231749/02-listall.txt:144. Everything else is the factory-default reading from the same log."
+}

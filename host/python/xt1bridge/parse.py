@@ -36,6 +36,15 @@ _TYPE = re.compile(r"^Type:\s*(\S+)\s*$")
 _CURRENT = re.compile(r"^Current:\s*(.*)$")
 _CHOICE = re.compile(r"^Choice:\s*(\d+)\s*(.*)$")
 
+#: A `RANGE` widget prints bounds instead of a choice list. Four of the eight
+#: film-recipe parameters are RANGE — HighLightTone, ShadowTone, ColorMode and
+#: Sharpness — and these three lines were previously parsed and discarded, which left
+#: those four with nothing the host could validate a recipe value against.
+#: protocol/usb-ptp/logs/exp-19-baseline-20261106-231749/02-listall.txt:656
+_BOTTOM = re.compile(r"^Bottom:\s*(-?[\d.]+)\s*$")
+_TOP = re.compile(r"^Top:\s*(-?[\d.]+)\s*$")
+_STEP = re.compile(r"^Step:\s*(-?[\d.]+)\s*$")
+
 #: gphoto2 prints this for a property the camera has no value for. Observed on
 #: `F-Number` with a manual adapted lens, which is this body's normal state.
 #: logs/exp-18-write-boundary-20261106-160239/state-before.txt:14
@@ -72,9 +81,13 @@ def parse_config_entries(text: str) -> List[PropertyValue]:
     choices: List[str] = []
     readonly: Optional[bool] = None
     widget: Optional[str] = None
+    bottom: Optional[float] = None
+    top: Optional[float] = None
+    step: Optional[float] = None
 
     def flush() -> None:
         nonlocal label, current, saw_current, choices, readonly, widget, path
+        nonlocal bottom, top, step
         if label is not None and saw_current:
             out.append(
                 PropertyValue(
@@ -84,10 +97,14 @@ def parse_config_entries(text: str) -> List[PropertyValue]:
                     readonly=readonly,
                     widget_type=widget,
                     path=path,
+                    bottom=bottom,
+                    top=top,
+                    step=step,
                 )
             )
         label, current, saw_current = None, None, False
         choices, readonly, widget, path = [], None, None, None
+        bottom, top, step = None, None, None
 
     for raw in text.splitlines():
         line = raw.rstrip()
@@ -137,6 +154,21 @@ def parse_config_entries(text: str) -> List[PropertyValue]:
         m = _TYPE.match(line)
         if m:
             widget = m.group(1)
+            continue
+
+        m = _BOTTOM.match(line)
+        if m:
+            bottom = float(m.group(1))
+            continue
+
+        m = _TOP.match(line)
+        if m:
+            top = float(m.group(1))
+            continue
+
+        m = _STEP.match(line)
+        if m:
+            step = float(m.group(1))
             continue
 
     flush()

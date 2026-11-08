@@ -136,6 +136,31 @@ class TestRealBackendWithNoCamera(unittest.TestCase):
         self.assertFalse(result.outcome.is_camera_answer)
         self.assertIn("nothing was sent", result.detail)
 
+    def test_a_parse_error_does_not_exit_in_the_cameras_range(self):
+        """
+        D065. argparse exits 2 by default, and 2 is documented here as *the camera
+        refused — it answered, with a PTP response code*. So a typo in a shell
+        script's invocation claimed a camera answer from a process that never opened
+        a session: the D045 error class, which is what produced the retracted verdict
+        of 2026-11-06.
+        """
+        for argv in (["bogus"], ["set", "iso"], ["status", "extra"], ["recipe"]):
+            with self.subTest(argv=argv):
+                with self.assertRaises(SystemExit) as caught:
+                    with redirect_stdout(io.StringIO()):
+                        cli.build_parser().parse_args(argv)
+                self.assertEqual(caught.exception.code, cli.EXIT_USAGE)
+                self.assertNotEqual(caught.exception.code, cli.EXIT_CAMERA_REFUSED)
+
+    def test_recipe_read_only_commands_do_not_print_the_handback(self):
+        """
+        `recipe list` reads files and never opens a session. Printing the hand-back
+        reminder after a command that did not touch the camera trains the owner to
+        ignore it.
+        """
+        _code, out = run(["recipe", "list"])
+        self.assertNotIn("D053", out)
+
     def test_handback_reminder_is_printed_even_on_an_early_exit(self):
         """
         D053. The early exits need it most: the body has been in PC SHOOT FIXED since

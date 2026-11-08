@@ -34,10 +34,16 @@ from .backend import CameraBackend
 from .outcomes import CameraState, Outcome, PropertyValue, WriteResult
 from .properties import (
     CAPTURE_MODE,
+    COLOUR,
+    DYNAMIC_RANGE,
     EXPOSURE_PROGRAM,
     FILM_SIMULATION,
+    HIGHLIGHT_TONE,
     ISO,
+    NOISE_REDUCTION,
     PropertySpec,
+    SHADOW_TONE,
+    SHARPNESS,
     SHUTTER_COUNT,
     SHUTTER_SPEED,
     STATE_PROPERTIES,
@@ -60,11 +66,33 @@ ISO_CHOICES_20261106 = (
     "25600", "51200", "4294967295",
 )
 
+#: The body's own film-simulation enumeration, verbatim.
+#: protocol/usb-ptp/logs/exp-19-baseline-20261106-231749/02-listall.txt:137
+#:
+#: The three filter members are **not** `+Ye Filter` — the camera prints
+#: `Black & White+Ye Filter`, one choice string, no space around the `+`. This list
+#: first carried the short forms, copied from a prose summary of the enumeration rather
+#: than from the enumeration. The consequence was specific and bad: a recipe naming the
+#: camera's real value would have been refused host-side as "not in the enumeration the
+#: camera offered" — a refusal invented by the mock, for a value the camera accepts
+#: (D064).
 FILM_SIMULATION_CHOICES = (
     "PROVIA/Standard", "Velvia/Vivid", "ASTIA/Soft", "PRO Neg.Hi", "PRO Neg.Std",
-    "Black & White", "+Ye Filter", "+R Filter", "+G Filter", "Sepia",
-    "Classic Chrome",
+    "Black & White", "Black & White+Ye Filter", "Black & White+R Filter",
+    "Black & White+G Filter", "Sepia", "Classic Chrome",
 )
+
+#: The four `RANGE` recipe parameters, all identical on this body:
+#: ``Bottom: -20  Top: 20  Step: 10`` — five positions, ±2 in the UI.
+TONE_RANGE = dict(bottom=-20.0, top=20.0, step=10.0)
+
+#: `DRangeMode` choices, verbatim. 65535 is `0xFFFF` = DR AUTO; the three numbers are
+#: the displayed percentages. Note there is no 800 on this body.
+DRANGE_CHOICES = ("65535", "100", "200", "400")
+
+#: `NoiseReduction` choices, verbatim: five members in steps of 4096, which is why its
+#: UI mapping is unestablished and a displayed value is refused rather than converted.
+NOISE_REDUCTION_CHOICES = ("0", "4096", "8192", "12288", "16384")
 
 
 class MockBackend(CameraBackend):
@@ -114,6 +142,31 @@ class MockBackend(CameraBackend):
             ),
             SHUTTER_COUNT.key: PropertyValue(
                 SHUTTER_COUNT.label, "48859", (), True, "TEXT"
+            ),
+            # --- the film-recipe surface, as the body enumerated it on 2026-11-06 ---
+            # Present so a recipe apply can be developed and tested with no camera.
+            # The four tone parameters are RANGE and carry bounds instead of choices;
+            # a mock that gave them choice lists would validate recipes by a mechanism
+            # the real camera does not use.
+            HIGHLIGHT_TONE.key: PropertyValue(
+                HIGHLIGHT_TONE.label, "0", (), False, "RANGE", **TONE_RANGE
+            ),
+            SHADOW_TONE.key: PropertyValue(
+                SHADOW_TONE.label, "0", (), False, "RANGE", **TONE_RANGE
+            ),
+            COLOUR.key: PropertyValue(
+                COLOUR.label, "0", (), False, "RANGE", **TONE_RANGE
+            ),
+            SHARPNESS.key: PropertyValue(
+                SHARPNESS.label, "0", (), False, "RANGE", **TONE_RANGE
+            ),
+            DYNAMIC_RANGE.key: PropertyValue(
+                DYNAMIC_RANGE.label, "100", DRANGE_CHOICES, False, "MENU"
+            ),
+            # 8192 is what the body read on a freshly factory-reset camera, i.e. the
+            # wire value corresponding to the default "0 (normal)".
+            NOISE_REDUCTION.key: PropertyValue(
+                NOISE_REDUCTION.label, "8192", NOISE_REDUCTION_CHOICES, False, "MENU"
             ),
         }
 
@@ -168,8 +221,20 @@ class MockBackend(CameraBackend):
 
     def _replace(self, spec: PropertySpec, value: Optional[str]) -> None:
         old = self._values[spec.key]
+        # Every field but `current` is carried over. Listing them rather than
+        # reconstructing from the first five: dropping the range bounds here would make
+        # a RANGE property validate on the first write and silently stop validating on
+        # the second.
         self._values[spec.key] = PropertyValue(
-            old.label, value, old.choices, old.readonly, old.widget_type
+            label=old.label,
+            current=value,
+            choices=old.choices,
+            readonly=old.readonly,
+            widget_type=old.widget_type,
+            path=old.path,
+            bottom=old.bottom,
+            top=old.top,
+            step=old.step,
         )
 
     def set_property(self, spec: PropertySpec, value: str) -> WriteResult:
@@ -214,15 +279,23 @@ class MockBackend(CameraBackend):
                     ),
                 )
 
-        if current.choices and value not in current.choices:
-            return result(
-                Outcome.REFUSED_BY_HOST,
-                observed=current.current,
-                detail=(
+        # Tri-state: None means this property offered nothing to check against, and a
+        # value is then sent rather than refused on no grounds (see
+        # PropertyValue.accepts).
+        if current.accepts(value) is False:
+            if current.choices:
+                detail = (
                     f"{value!r} is not in the enumeration the camera offered "
                     f"({len(current.choices)} members); gphoto2 gates on its own copy "
                     f"of that list and would not transact"
-                ),
+                )
+            else:
+                detail = (
+                    f"{value!r} is outside the range the camera offered "
+                    f"({current.bottom:g}..{current.top:g} step {current.step:g})"
+                )
+            return result(
+                Outcome.REFUSED_BY_HOST, observed=current.current, detail=detail
             )
 
         self._replace(spec, value)

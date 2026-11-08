@@ -1,0 +1,11 @@
+{
+  "name": "Example Recipe",
+  "camera": "Fujifilm X-T1",
+  "film_simulation": "Classic Chrome",
+  "highlight": 1,
+  "shadow": 1,
+  "color": 2,
+  "sharpness": 0,
+  "noise_reduction": -2,
+  "white_balance": "Auto"
+}

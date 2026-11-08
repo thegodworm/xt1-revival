@@ -320,3 +320,72 @@ Original ordering, still correct where the menu is reachable:
    only jig commands that alter stored state are `cfgdata write` / `cfgdata save`, both
    barred under D029 because they commit to calibration NVRAM — the one thing on this
    camera nobody can replace. A settings fault is not a reason to go near them.
+
+---
+
+## Addendum, 2026-11-08 — a known-charged battery does not stop it, and the body is back
+
+**Owner's report, 14:19:** *"charged battery in, and the camera is doing something again"*,
+and *"fresh battery does the same two shoots then black screen"*. The camera is **not
+plugged into the host** at the time of writing, and `tools/xt1-bus-history.sh` confirms
+zero `04cb` enumerations since 22:03 on 7 November — so none of this is measured here. It
+is the owner's observation, and it is recorded as such.
+
+**Confidence: Observed (by the owner), not measured.**
+
+### What it establishes
+
+**A flat cell is excluded as the cause of the double release.** That was never one of
+F023's four named causes, but it was a live worry of its own — a weak battery is a
+conventional explanation for erratic shutter behaviour, and the body had been dead on the
+bus for 16 hours when F024 inferred power as the reason. The inference was right about the
+*absence*: a charged cell brought the body back. It is wrong about the *fault*. The double
+release survives a known-good battery, as it previously survived two battery changes
+(§6).
+
+So the cause list is unchanged and still three deep:
+
+| | cause | status after this |
+|---|---|---|
+| **(a)** | the repaired shutter button's contact bouncing or sticking | still the leader — one mechanism for all three symptoms including the power switch |
+| (b) | the body stuck in a two-frame drive mode | alive; unreachable from the host (F020/F021) |
+| (c) | `LONG EXPOSURE NR` taking a matching dark frame | **excluded** 8 November, bright-light check |
+| (d) | stranded in `PC SHOOT FIXED` | alive, and now the cheapest to test |
+
+### Why (d) is now the thing to do first
+
+(d) is the only cause whose *remedy* and *test* are the same action, and it needs nothing
+from the camera's menus — which matters because the owner reported on 8 November that the
+menu could not be navigated at all.
+
+In `PC SHOOT FIXED` a frame is withheld from the card and written only to a host. A frame
+taken with no host attached has nowhere to go, which is a sufficient account of an
+unfinished frame on a black screen *and* of a power switch the body will not honour. The
+body has been in that mode since 4 November.
+
+**Attaching a host gives the frame a destination.** That is Experiment 21
+(`tools/exp-21-drain-pending.sh`, built and tested 8 November, never run) — it opens a
+session, waits, downloads whatever the body pushes, and **writes no property and triggers
+no release**, so it cannot contaminate the actuation count Experiment 20 reads.
+
+The asymmetry is stated in advance: **a positive is strong and a negative is weak.** If
+the body hands over a stranded frame and recovers, (d) is confirmed and fixed in one step.
+If nothing comes over, that does not clear (d) — the frame may simply have been discarded
+across the battery pulls since, which nobody has measured.
+
+Experiment 20 then runs in the same session (`D056`), because the remedy and the
+measurement need the identical setup.
+
+### What this does not establish
+
+* **Nothing about the USB branch of the `RECOVERY.md` Step 0a retest.** The three outcomes
+  for that retest were written down in advance (`D057`); the camera has not been on the
+  cable, so none of the three has been reached.
+* **Nothing about whether the two frames come from one press.** Still prose, still the gap
+  Experiment 20 exists to close.
+* **Nothing about service mode.** The owner asked, for the second time, whether the camera
+  should be put in service mode for this. It should not, and the reason is mechanical
+  rather than cautionary: service mode runs **no camera application**, which is why its
+  screen is blank — so in it the shutter cannot fire and `shuttercounter` cannot be read.
+  Those are the two things every remaining diagnostic needs. It also cannot alter any
+  stored setting without `cfgdata write`/`cfgdata save`, both permanently barred (`D029`).

@@ -21,8 +21,10 @@ findings; where a synthesis and a finding disagree, the finding wins ([D048](DEC
 | **an agent working on this** | **[`docs/AGENT-GUIDE.md`](docs/AGENT-GUIDE.md)** | the rules, the traps, the tooling invariants, the session checklist. Read it **before** touching anything. |
 | **anyone driving the camera from this computer** | **[`host/python/README.md`](host/python/README.md)** | the control bridge: commands, the eight write outcomes, the exit codes the experiment scripts branch on |
 
-Primary sources, authoritative over all four: [`docs/findings/`](docs/findings/)
-(F001–F025), [`DECISIONS.md`](DECISIONS.md) (D001–D060),
+| **anyone wanting a film look, or a settings backup** | **[`recipes/README.md`](recipes/README.md)** | the recipe schema, the two fields of the directive's own example that cannot be applied, and why `recipe capture` is this body's only settings backup |
+
+Primary sources, authoritative over all five: [`docs/findings/`](docs/findings/)
+(F001–F027), [`DECISIONS.md`](DECISIONS.md) (D001–D066),
 [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md),
 [`protocol/usb-ptp/capability-matrix.md`](protocol/usb-ptp/capability-matrix.md).
 
@@ -40,6 +42,7 @@ Primary sources, authoritative over all four: [`docs/findings/`](docs/findings/)
 | **Can ISO be written and honoured?** | **Confirmed** — EXIF-verified on two frames | [F005](docs/findings/F005-iso-write-confirmed.md) |
 | Does a host-written ISO survive the session ending? | **No** — by design, the controller must stay attached | [F005](docs/findings/F005-iso-write-confirmed.md) |
 | Shutter speed, exposure mode, the whole film-recipe surface? | **Confirmed writable** — the stuck-Av fault does not apply when tethered | [F005](docs/findings/F005-iso-write-confirmed.md) |
+| Can a film recipe be stored, applied and verified? | **Built and tested without the camera; unverified against it.** Two of the directive's §6 example fields cannot be applied to this body — one refused by design, one not a value this camera has | [F027](docs/findings/F027-film-recipe-layer.md), [D062](DECISIONS.md), [D063](DECISIONS.md) |
 | Can DRIVE be written? | **Unknown — and the camera has never been asked.** All 10 "refusals" were libgphoto2 aborting before `0x1016` was sent. **No gphoto2 route can ask**: both escape hatches are closed, so asking needs a purpose-built PTP client | [F020](docs/findings/F020-drive-refusal-was-host-side.md), [F021](docs/findings/F021-no-cli-route-can-ask-the-camera-about-drive.md), [D049](DECISIONS.md), [D051](DECISIONS.md) |
 | Do the dead dials report a usable position? | **Disproved** — no zero-hardware fix | [F003](docs/findings/F003-dial-positions.md), [D005](DECISIONS.md) |
 | **Does the camera's own shutter button honour a host-written ISO?** | **Unknown — 5 runs, no valid answer.** Decides walkaround camera vs tethered rig | [F015](docs/findings/F015-release-inhibited-on-all-paths.md), [F018](docs/findings/F018-connection-modes-and-first-session-writes.md) |

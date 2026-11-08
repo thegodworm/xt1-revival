@@ -4,6 +4,135 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D066 — Host-side value validation is tri-state; "no grounds to check" is not a refusal
+
+**Date:** 2026-11-08 · **Status:** accepted
+
+**Decision.** `PropertyValue.accepts(value)` returns `True`, `False` or **`None`**, and
+`None` — the property offered neither a choice list nor bounds — means *send it and let the
+camera answer*. No caller may collapse `None` to either of the other two. `parse.py` now
+also captures `Bottom`, `Top` and `Step`, which it previously matched and discarded.
+
+**Why.** Four of the eight film-recipe parameters — HighLightTone, ShadowTone, ColorMode,
+Sharpness — are `RANGE` widgets with **no choice list at all**. Every host-side check in
+the package was of the form *is this value in the choices*, which for those four is
+vacuously true for any value. Half the recipe surface would have reached the camera
+unexamined, and `highlight: 5` — wire 50, off both the range and the step grid — would have
+been sent.
+
+The tri-state is the other half. Collapsing `None` to `False` invents a refusal this
+machine has no grounds for and attributes it to the camera, which is `D049`'s mistake with
+a new mechanism. Collapsing it to `True` claims the camera approved a value it was never
+asked about.
+
+**Reverses if:** a future backend can interrogate the camera's `GetDevicePropDesc` form
+factor directly, in which case `None` should become rare rather than tolerated.
+
+---
+
+## D065 — The CLI's parse-error exit code must not collide with a camera outcome
+
+**Date:** 2026-11-08 · **Status:** accepted
+
+**Decision.** `xt1bridge`'s argument parser exits **6 (usage)**, not argparse's default
+**2**, which this CLI documents as *the camera refused — it answered, with a PTP response
+code*. Asserted by a test that checks the code is not `EXIT_CAMERA_REFUSED`.
+
+**Why.** The shell experiment scripts branch on these codes. Before this change, a typo in
+an invocation — a missing argument, a renamed subcommand, an extra word — exited 2 and so
+**claimed a camera answer from a process that never opened a session.**
+
+That is the `D045` error class, and `D045` exists because exit 127 from a missing wrapper
+was read as a camera answer and produced a verdict that had to be retracted on 6 November.
+Present in the first increment at `99a718a` and found while measuring the recipe commands'
+exit codes one at a time — the mistake was *in* the instrument this time, rather than in
+the measurement of it (`F025` §6).
+
+**Reverses if:** never. If the code table is renumbered, usage must stay outside the range
+that carries a claim about the camera.
+
+---
+
+## D064 — A mock enumeration is copied from a log, never from a prose summary of one
+
+**Date:** 2026-11-08 · **Status:** accepted
+
+**Decision.** Any enumeration hard-coded in `mock.py` is transcribed from the camera's own
+recorded output with the file and line cited, and a test compares each member against that
+file verbatim. Prose summaries elsewhere in this repo are not a source.
+
+**Why.** The mock's film-simulation list carried `+Ye Filter`, `+R Filter`, `+G Filter`.
+The camera prints `Black & White+Ye Filter` — one choice string, no space around the `+`
+(`protocol/usb-ptp/logs/exp-19-baseline-20261106-231749/02-listall.txt:143`). The short
+forms came from `protocol/usb-ptp/capability-matrix.md`, which abbreviated them in prose;
+both are now corrected.
+
+The consequence was specific: a recipe naming the camera's **real** value would have been
+refused host-side as *"not in the enumeration the camera offered"* — a refusal invented by
+the mock, for a value the camera accepts. The mock's whole claim is that it replays this
+body's recorded state; a paraphrase of that state is a different artifact wearing its name.
+
+**Reverses if:** nothing. This is the same rule as `D039`'s anchoring requirement, applied
+to fixtures.
+
+---
+
+## D063 — A recipe parameter with no established UI mapping is refused, never approximated
+
+**Date:** 2026-11-08 · **Status:** accepted
+
+**Decision.** A recipe field whose property has `ui_scale = None` is an **error at
+validation** — nothing is sent — and the explicit `<field>_wire` form, taking one of the
+camera's own enumerated values, is the named alternative. Currently that is
+`noise_reduction` / `noise_reduction_wire`.
+
+This makes the directive's §6 example recipe un-appliable as written. That is the correct
+outcome and the example is kept verbatim at `recipes/examples/directive-example.json` to
+document it.
+
+**Why.** `NoiseReduction` enumerates five members in steps of **4096**; its four
+neighbours take ±20 in steps of 10. Converting it by the neighbours' rule has been tried on
+the camera: writing `0` produced `+2 (strong)` in EXIF where the rule predicts
+`0 (normal)` (`F005`).
+
+The decisive property is the **shape of the failure**: it does not raise. A recipe asking
+for low noise reduction is accepted, reports no error, and photographs with strong noise
+reduction. That is directive §3.3's prohibition verbatim — *never display a setting as
+successfully changed until the camera confirms it* — reached by a route that looks like
+success at every step.
+
+**Reverses when measured:** five writes and five EXIF reads in one live session establish
+the mapping for all five members, after which `ui_scale` gets a number and this refusal
+disappears on its own.
+
+---
+
+## D062 — A recipe is applied all-or-nothing by default, and PARTIAL is a reported outcome
+
+**Date:** 2026-11-08 · **Status:** accepted
+
+**Decision.** `recipe.apply()` refuses before sending anything if any parameter is
+inapplicable. `--allow-partial` must be asked for explicitly, and when some parameters land
+and some do not the result is `RecipeOutcome.PARTIAL`, naming each miss — counting *never
+sent* and *written but not confirmed* together, because to the photograph they are the same
+thing. Of the four aggregate outcomes only `ALL_CONFIRMED` means the camera holds the
+recipe, mirroring `D060` for single writes.
+
+**Why.** A half-applied recipe leaves the camera in a state matching **no recipe** — not
+the one requested, and no longer the one it held before — so a frame taken in it is
+attributable to nothing.
+
+On this body specifically, that cannot be noticed: the **playback and delete buttons are
+among the dead controls** (`F022`), so a wrong look cannot be caught by reviewing a frame.
+The owner would find out when the files came off the card. The usual argument for
+best-effort application — the user can see what happened and fix it — does not hold here.
+
+**Reverses if:** a parameter turns out to be reliably refused on this body for a benign
+reason, making all-or-nothing block otherwise-good recipes. The override exists for that
+case already.
+
+---
+
 ## D061 — A log-reading tool states which boots it read
 
 **Date:** 2026-11-08 · **Status:** accepted

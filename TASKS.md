@@ -20,31 +20,50 @@ next, in order. The rest of the file is reference.
    *And there is no window to coordinate any more:* presence is read after the fact from
    the kernel log (`tools/xt1-bus-history.sh`), so the owner plugs in whenever and is told
    what happened. Detection only — an open PTP session still needs a live script.
-   **Owner is charging batteries as of 8 November 11:03.** The retest's three outcomes are
-   written down *in advance* in `docs/RECOVERY.md` Step 0a, so no branch is a wasted trip
-   (`D057`). Two findings since narrow it: the camera's own port is **proven working** by a
-   foreign device enumerating on it at 12:03 on 8 November, and the recovered cross-boot
-   history shows **three of this body's four service-mode entries were followed by a return
-   to normal**. → `F026`, `D061`
+   ✅ **CLOSED 8 November 14:19 — the charged battery worked.** Owner: *"Charged battery in,
+   and the camera is doing something again"*. The body fires the shutter, so it is running
+   its camera application. This was the discriminating outcome written down in advance, and
+   `F024`'s power inference is **vindicated for fault 1 and excluded for fault 2**: the
+   double release survives a charged cell and two battery changes, and predates the flat
+   battery entirely (first reported 7 November 21:06, while the body was still enumerating
+   normally). **One fault was power; the remaining one never was.** → `F028`
+   Still true and still useful: the camera's own port is **proven working** by a foreign
+   device enumerating on it at 12:03 on 8 November, and the recovered cross-boot history
+   shows **three of this body's four service-mode entries were followed by a return to
+   normal**. → `F026`, `D061`
 
 0. [🖐] **Get the camera healthy again — ahead of everything else.** Firing twice from one
-   press, the second frame stranded on a black screen, the power switch ignored, persisting
-   across a battery change — and as of 8 November **the menu is unreachable**, so the
-   procedure could not be entered at all. Procedure, now with a `Step 0` for exactly that
-   state: [`docs/RECOVERY.md`](docs/RECOVERY.md). No experiment runs until the body is
-   behaving; a fault of unknown origin contaminates every measurement taken through it.
-   → `F023` + addendum, `D053`, `D054`, `D055`
-0a. [🖐] **Service mode — now ruled out by the bus, not by a question.** A blank screen with
-   inert controls is service mode's *designed* appearance
-   (`tools/exp-13-jigmode-probe.sh:67`), and the owner entered it deliberately on 7
-   November — the last personality the bus ever saw was `04cb:ff80` at 22:00:05. Out:
-   battery out, cable out, power on holding **nothing**.
-   ⚠️ **The discriminator this item used to rely on is withdrawn.** "Does it still take
-   photographs while black?" has only one informative branch, and on 8 November the answer
-   was the other one ("nothing fires"), which is equally consistent with service mode, a
-   hung body and a flat cell. It discriminated nothing and cost a trip to the camera.
-   Replaced by reading the USB personality, which both working states announce.
-   → `F024`, `D057`
+   press, the second frame stranded on a black screen, the power switch ignored — and as of
+   8 November **the menu is unreachable**, so the procedure could not be entered at all.
+   Procedure, now with a `Step 0` for exactly that state:
+   [`docs/RECOVERY.md`](docs/RECOVERY.md). No experiment runs until the body is behaving; a
+   fault of unknown origin contaminates every measurement taken through it.
+   **Narrowed 8 November:** survives a **charged** battery and two battery changes, so power
+   is excluded (`F028`); `LONG EXPOSURE NR` excluded by the bright-light check (0d); service
+   mode excluded by the body firing at all (0a). Of the three causes left, **(b) and the
+   menu route are unreachable, so (d) — `PC SHOOT FIXED` with no host to receive the frame —
+   is the only actionable one, and it is item 0b.** It accounts for the black screen and the
+   ignored power switch but **not** for the count of two; a two-fault reading (button
+   doubling *and* a stranded destination) fits the record better than any single cause, and
+   0c is what separates them. → `F023` + addendum, `F028`, `D053`, `D054`, `D055`
+0a. [x] ~~**Service mode — is the body still in it?**~~ ✅ **CLOSED 8 November 14:19, by
+   mechanism.** The body **fires the shutter**, and service mode runs no camera application —
+   which is why its screen is blank and its controls inert
+   (`tools/exp-13-jigmode-probe.sh:67`), and why in it the shutter cannot fire. A body that
+   fires is not in service mode. Corroborated twice: exiting service mode is *battery out,
+   cable out, power on holding nothing*, which a battery change performs incidentally; and
+   `F026` shows three of this body's four service-mode entries returning to normal.
+   **Confirmed on one Inferred premise** — that the shutter cannot fire in service mode — and
+   that premise is not worth measuring, since it would mean deliberately re-entering service
+   mode. **The answer to "do you want it in service mode?" is no, permanently:** service mode
+   removes the firing shutter, `shuttercounter` and the PTP session, which are the three
+   instruments the outstanding fault needs; and its only state-changing commands
+   (`cfgdata write`/`save`) are barred (`D029`). It is a read-only tool here.
+   Note on the withdrawn discriminator: *"does it still take photographs while black?"* had
+   only one informative branch, and on 8 November morning the answer was the worthless one.
+   It has now paid out in the informative direction. `D057` stands regardless — the rule is
+   to cost both branches before asking, not to avoid questions that happen to work.
+   → `F028`, `F024`, `F026`, `D057`
 0b. [🖐] **Experiment 21 — the one remedy that needs no menu: plug the camera in.** In
    `PC SHOOT FIXED` a frame is withheld from the card and written only to a host, so a
    frame taken with no computer attached has nowhere to go — a sufficient account of an
@@ -75,11 +94,24 @@ next, in order. The rest of the file is reference.
 0e. [~] **The Python control bridge (Milestone 02)** — selected by the owner as the
    meanwhile item while the body is out of action, and the only queue item that needs no
    camera. **First increment delivered 8 November:** `host/python/xt1bridge`, 11 modules,
-   5 commands, 86 tests passing, no stubs. Writes return an eight-member outcome rather
+   5 commands, no stubs. Writes return an eight-member outcome rather
    than a boolean, so `MISMATCH` and `UNVERIFIED` cannot be reported as success and host
    refusal cannot be reported as the camera's (`D060`). The `F020` defect is structurally
    unavailable here. **Unverified against hardware** — that is all that remains of this
    increment, and it is one read-only command. → `F025`, `D060`
+0f. [~] **The film-recipe layer (Milestone 06)** — selected by the owner 8 November 14:19 as
+   the next meanwhile increment (card answer `meanwhile: recipes`).
+   **Delivered the same day:** `xt1bridge/recipe.py`, a `recipe` subcommand with six verbs
+   (`list`/`fields`/`show`/`validate`/`apply`/`capture`), a schema in documented application
+   order, a starter library, and **136 tests passing** across the whole package. Three
+   properties that matter: an all-or-nothing apply, because a half-applied recipe leaves the
+   body matching no recipe at all and the playback button is dead (`D062`); a parameter with
+   no established UI mapping is **refused, never approximated** (`D063`, and `noise_reduction`
+   is exactly that parameter — the `F005` error); host-side validation is **tri-state**, so
+   "no grounds to check" is not reported as a refusal (`D066`). `recipe capture` is this
+   body's **only settings backup** — the connection mode that provides one arrived a
+   processor generation later (`F018`). **Unverified against hardware:** no recipe has been
+   applied and no frame photographed through one. → `F027`, `D062`–`D066`
 1. [🖐] **Experiment 7, run 5** — does the camera's own shutter button honour a
    host-written ISO? Five runs, no valid answer. Decides walkaround camera vs tethered
    rig, and the ESP32 build's shape depends on it. ~10 min with the owner in the room.

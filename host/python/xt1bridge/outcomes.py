@@ -179,6 +179,15 @@ class PropertyValue:
     choices: Sequence[str] = field(default_factory=tuple)
     readonly: Optional[bool] = None
     widget_type: Optional[str] = None
+    #: `RANGE` properties carry bounds instead of a choice list. Four of the eight
+    #: film-recipe parameters are RANGE — HighLightTone, ShadowTone, ColorMode and
+    #: Sharpness all report ``Bottom: -20  Top: 20  Step: 10``
+    #: (protocol/usb-ptp/logs/exp-19-baseline-20261106-231749/02-listall.txt) — so
+    #: without these fields a recipe asking for highlight `+5` has nothing to be
+    #: checked against and reaches the camera unexamined.
+    bottom: Optional[float] = None
+    top: Optional[float] = None
+    step: Optional[float] = None
     #: The ``/main/...`` path this block was printed under, when the output carried one
     #: (``--list-all-config`` does; a targeted ``--get-config`` does not). Prefer this
     #: over `label` for identification: labels are **not unique** in a full dump —
@@ -190,6 +199,43 @@ class PropertyValue:
     @property
     def answered(self) -> bool:
         return self.current is not None
+
+    @property
+    def has_range(self) -> bool:
+        return self.bottom is not None and self.top is not None
+
+    def accepts(self, value: str) -> Optional[bool]:
+        """
+        Whether the camera said, in this session, that it would take `value`.
+
+        **Tri-state, and the third state is the point.** `None` means *this property
+        gave us nothing to check against* — a `TEXT` widget, or a camera that answered
+        with no choice list and no bounds. It is not a soft no.
+
+        A caller that collapses `None` to `False` invents a refusal this machine has
+        no grounds for and attributes it to the camera (D049). A caller that collapses
+        it to `True` claims the camera approved a value it was never asked about. Both
+        are the project's recurring mistake; the recipe planner treats `None` as
+        "send it and let the camera answer", which is the only honest option.
+        """
+        if self.choices:
+            return value in tuple(self.choices)
+        if self.has_range:
+            try:
+                number = float(value)
+            except (TypeError, ValueError):
+                return False
+            if not (self.bottom <= number <= self.top):
+                return False
+            if self.step:
+                # Tolerance because the bounds arrive as decimal text. The step grid is
+                # anchored at `bottom`, not at zero: a property reporting
+                # Bottom -20 / Step 10 accepts -20, -10, 0, 10, 20.
+                offset = (number - self.bottom) / self.step
+                if abs(offset - round(offset)) > 1e-6:
+                    return False
+            return True
+        return None
 
 
 @dataclass(frozen=True)

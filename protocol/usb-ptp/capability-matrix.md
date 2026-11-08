@@ -179,9 +179,35 @@ row.
    a bad key name from a camera refusal. This is a live false-negative trap for anyone
    extending the matrix; use the raw paths.
 
-Film simulation accepted values: `PROVIA/Standard`, `Velvia/Vivid`, `ASTIA/Soft`,
-`PRO Neg.Hi`, `PRO Neg.Std`, `Black & White`, `+Ye Filter`, `+R Filter`, `+G Filter`,
-`Sepia`, `Classic Chrome`. Colour temperature: 31 values, 2500 K–10000 K.
+Film simulation accepted values, **verbatim** —
+`exp-19-baseline-20261106-231749/02-listall.txt:137`: `PROVIA/Standard`, `Velvia/Vivid`,
+`ASTIA/Soft`, `PRO Neg.Hi`, `PRO Neg.Std`, `Black & White`, `Black & White+Ye Filter`,
+`Black & White+R Filter`, `Black & White+G Filter`, `Sepia`, `Classic Chrome`.
+Colour temperature: 31 values, 2500 K–10000 K.
+
+> **Corrected 2026-11-08 (`D064`).** The three filter members were listed here as
+> `+Ye Filter` / `+R Filter` / `+G Filter`. The camera prints one choice string with no
+> space around the `+`. That abbreviation was then copied out of this file into `mock.py`,
+> where it would have refused the camera's **real** value host-side as *"not in the
+> enumeration the camera offered"* — a refusal invented by the host for a value the camera
+> accepts. A value in this file is the camera's own vocabulary and must not be tidied.
+
+**The other six parameters' accepted values**, needed by the recipe layer and not
+previously recorded here. Same log:
+
+| parameter | widget | accepted |
+|---|---|---|
+| `HighLightTone` `0xD320` | RANGE | `-20 … 20` step `10` — five positions, displayed −2…+2 |
+| `ShadowTone` `0xD321` | RANGE | `-20 … 20` step `10` |
+| `ColorMode` `0xD008` | RANGE | `-20 … 20` step `10` |
+| `Sharpness` `0x5015` | RANGE | `-20 … 20` step `10` |
+| `DRangeMode` `0xD007` | MENU | `65535` (`0xFFFF`, DR AUTO), `100`, `200`, `400`. **No DR800 on this body.** |
+| `NoiseReduction` `0xD01C` | MENU | `0`, `4096`, `8192`, `12288`, `16384` — steps of 4096, which is why item 2 above stands |
+| `WhiteBalance` `0x5005` | RADIO | 12 values, incl. `Automatic` (**not** `Auto`) and one the driver cannot name: `Unknown value 0008` |
+
+The four RANGE rows matter beyond documentation. A `RANGE` property has **no choice list**,
+so any host validation of the form *is this value among the choices* passes for every value
+whatsoever — see `D066`.
 
 ## Every property the camera will answer for — 78 of them
 

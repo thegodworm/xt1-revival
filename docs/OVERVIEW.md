@@ -15,39 +15,61 @@ this document is deliberately not precise enough to work from.
 
 Read this before section 0, because it changes what the next step is.
 
-Since the evening of 7 November the camera has been **unresponsive** — black screen, the
-shutter does not fire, the power switch is not honoured, and the menu cannot be navigated.
-As of the morning of 8 November it also **does not appear on the computer at all** when
-plugged in.
+**Updated 8 November, afternoon: the charged battery worked, and it split the problem in
+two.** The camera is alive again — it fires the shutter. What it still does is fire
+**twice**, and strand the second frame on a black screen.
 
-That last part is more informative than it sounds. The camera has two ways of introducing
-itself over USB — its normal one, and the service mode used for the calibration backup.
-**Both of them announce themselves.** So a camera that is plugged in and shows nothing is
-running neither of them, which means it is not meaningfully switched on.
+So there were two faults stacked on each other, and only one of them was the battery:
 
-**The first thing to try is a known-charged battery**, before any menu procedure. The X-T1
-draws no working power from the USB socket, and service mode — which the camera was last
-seen in, at 22:00 on 7 November — does not respond to the power switch, so a camera left in
-it stays awake until the battery is empty.
+| | what was wrong | where it stands |
+|---|---|---|
+| **1** | nothing at all — no shutter, no computer, power switch ignored | **fixed by a charged battery** |
+| **2** | fires twice, second frame stuck, screen goes black | **still here.** It has now survived two battery changes |
 
-**Two things found on 8 November that make this less alarming than it reads.**
+That split is useful rather than disappointing. Fault 2 was first reported on the evening of
+7 November, while the camera was still talking to the computer normally — so it was never a
+power problem, it was merely *hidden* underneath one. The battery is now eliminated as a
+suspect by test rather than by assumption.
 
-First, **it is not the cable or the socket.** A different USB device — an external SSD —
-was plugged into the very same port at midday on 8 November and worked normally. So that
-port, and the computer's end of the connection, are proven fine. Whatever is wrong is in
-the camera, and most likely in its battery.
+**It also settles the service-mode question without you having to look at anything.** The
+camera has two ways of behaving: its normal one, and the service mode used for the
+calibration backup. Service mode runs no camera software at all — that is why its screen is
+blank — so **in service mode the shutter cannot fire.** Yours fires. Therefore it is not in
+service mode, and putting it there would be actively unhelpful: service mode takes away both
+the shutter and the computer connection, which are the two things the remaining fault needs
+in order to be measured at all. Service mode is a read-only tool in this project. It cannot
+repair anything.
 
-Second, **the camera has been in this service-mode state before and has come out of it.**
-The computer's records go back to 4 November and show the camera appearing 40 times. Four
-of those were service mode, and **three of the four were followed by the camera coming back
-to normal** — one of them two minutes later. The entry from 22:00 on 7 November is the only
-one still outstanding. That is not a promise this one clears; it does mean "stuck in
-service mode" has not been a dead end for this camera before.
+**It is also not the cable or the socket.** A different USB device — an external SSD — was
+plugged into the very same port at midday on 8 November and worked normally. That port and
+the computer's end are proven fine by a device that isn't the camera.
 
-Everything in section 0 below is still true about the *project*. It just cannot be moved
-forward until the camera answers the cable again. Procedure:
-[`RECOVERY.md`](RECOVERY.md), starting at Step 0a — which now also lists, in advance, what
-each possible outcome of the battery retest would mean, so no trip to the camera is wasted.
+### The one thing left to try, and it needs no menu
+
+Of the possible causes of fault 2, the menu-based remedies are out of reach — you have
+reported that button presses don't come through the black screen. One remedy doesn't need
+the menu at all:
+
+**Plug the camera into the computer.**
+
+The camera has been left in `PC SHOOT FIXED` since 4 November, and in that mode a photograph
+is saved **only to the attached computer, never to the memory card**. A picture taken in
+that mode with no computer attached has nowhere to go — so the camera won't finish it, and
+won't honour the power switch while it believes a picture is still in progress. The fix
+isn't a setting; it's a destination. Plug it in, and the computer takes the stranded frame
+off its hands.
+
+Being straight about it: that accounts for the black screen and the dead power switch, but
+it does **not** explain why the count is exactly two. The likeliest reading is two separate
+things at once — the repaired shutter button double-contacting, *and* the stranded picture
+having nowhere to go. There is a measurement that separates those, and it runs by itself
+once the camera is on the cable.
+
+One request if you do plug it in: **don't press the shutter while that runs.** A picture
+taken then can't be told apart from one the camera was already holding, and that difference
+is the whole point of the measurement.
+
+Procedure written down, if you want it: [`RECOVERY.md`](RECOVERY.md).
 
 **One thing has got easier.** You no longer have to plug in at an agreed moment. The
 computer keeps a timestamped record of every USB appearance, so you can plug in whenever
@@ -164,6 +186,47 @@ More came with it, unasked:
 That last row matters more than it looks. Building a film-recipe system was planned as a
 late, maybe-impossible stage of the project. It turns out the camera already accepts every
 one of those settings from outside, today, with its original software.
+
+### 4a. And the film-recipe system is now built
+
+Written on 8 November, while the camera was unavailable. A recipe is a small text file —
+a name and a set of looks — that can be stored, checked, applied to the camera in one go,
+and read back off the camera into a new file.
+
+```
+recipe list                  the library of saved looks
+recipe show "Factory default"   what a recipe contains
+recipe validate my-look.json    check a file without a camera
+recipe apply "Factory default"  send it to the camera
+recipe capture -o mine.json     read the camera's current look into a new file
+```
+
+Three things about it are worth knowing in plain terms.
+
+**`recipe capture` is the settings backup this camera doesn't otherwise have.** Later
+Fujifilm bodies have a "save my settings" connection mode; yours doesn't — that mode arrived
+a processor generation after the X-T1. So when the camera factory-reset itself on 6 November
+and wiped your picture settings, there was nothing to restore from. There is now, for the
+eight settings that make up a look. It's worth running once the camera is healthy, before
+anything else disturbs it.
+
+**It refuses to half-apply a recipe.** If any one setting in a file can't be sent, nothing is
+sent. A recipe half-applied leaves the camera looking like *no* recipe — not the old one and
+not the new one — and nothing on the camera's own screen would tell you, because the playback
+button is dead. So it either does all of it or declines and says which field stopped it.
+
+**Two fields from the original project brief can't be applied, and it says so rather than
+guessing.** One is noise reduction: the camera's scale for it is not the scale the seven
+neighbouring settings use, and we got that wrong once already — a `0` was sent and the camera
+photographed at "strong". Rather than guess the mapping again, the recipe layer refuses that
+field until it has been measured against real photographs. The other is a white-balance value
+the brief suggested that this camera doesn't actually offer.
+
+**What it is not: tried on the camera.** Everything is tested against this project's own
+recorded logs and a stand-in camera built from your body's real readings — 136 checks, all
+passing. No recipe has been applied to the actual camera and no photograph has been taken
+through one, because the camera has not been reachable since 7 November. Detail:
+[`recipes/README.md`](../recipes/README.md).
 
 ## 5. What does not work
 

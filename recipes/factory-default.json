@@ -1,0 +1,14 @@
+{
+  "name": "Factory default",
+  "camera": "Fujifilm X-T1",
+  "film_simulation": "PROVIA/Standard",
+  "white_balance": "Automatic",
+  "dynamic_range": "100",
+  "highlight": 0,
+  "shadow": 0,
+  "color": 0,
+  "sharpness": 0,
+  "noise_reduction_wire": "8192",
+  "notes": "The stock look. Worth having as a file because this body has twice reset its own image settings (F016) and has no USB backup/restore connection mode to restore them from - that arrived on later Fujifilm processors (F018), so a recipe applied over the tether is the only route back.",
+  "source": "Measured, not chosen. Film simulation and white balance are what the body read after its own factory reset on 2026-11-06 (F016). The four tone parameters and DRangeMode are the Current values in protocol/usb-ptp/logs/exp-19-baseline-20261106-231749/02-listall.txt. noise_reduction_wire 8192 is that log's reading on the freshly-reset body, i.e. the wire value behind the displayed '0 (normal)'."
+}

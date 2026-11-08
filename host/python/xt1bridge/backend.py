@@ -36,7 +36,7 @@ from __future__ import annotations
 import abc
 from typing import Optional, Sequence
 
-from .outcomes import CameraState, PropertyValue, WriteResult
+from .outcomes import CameraState, Outcome, PropertyValue, WriteResult
 from .properties import PropertySpec
 
 
@@ -116,6 +116,36 @@ class CameraBackend(abc.ABC):
         Implementations MUST read the value back after writing, in a way that cannot
         be reordered, and MUST return `Outcome.UNVERIFIED` when no read-back arrives.
         """
+
+    def set_property_ui(self, spec: PropertySpec, ui_value: int) -> WriteResult:
+        """
+        Write from a recipe's *displayed* value, converting to the camera's wire scale.
+
+        Refuses — `Outcome.BARRED`, nothing sent — for any property whose mapping is
+        not established. Currently that is only NoiseReduction, and the refusal is the
+        entire point: see `properties.NOISE_REDUCTION`, where guessing does not raise
+        an error, it silently applies strong noise reduction to a recipe asking for
+        low.
+
+        Defined here rather than on each backend so there is **one** implementation.
+        It previously existed only on `GPhoto2CliBackend`, which made the whole
+        UI-scaled path unreachable from the mock and so untestable without the camera.
+        Two copies of one behaviour is also the shape of the `xt1-env.sh` defect: a fix
+        landed on the executable and silently missed the shell function shadowing it
+        (D047).
+        """
+        from .properties import to_wire
+
+        try:
+            wire = to_wire(spec, ui_value)
+        except ValueError as exc:
+            return WriteResult(
+                prop=spec.key,
+                requested=str(ui_value),
+                outcome=Outcome.BARRED,
+                detail=str(exc),
+            )
+        return self.set_property(spec, str(wire))
 
     # --- the directive's named settings -----------------------------------------
     # Thin, typed wrappers over set_property/get_property. They exist because the
