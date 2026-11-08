@@ -235,15 +235,29 @@ Then: RECOVERY.md Step 2 — hand the mode back to MTP(PTP).
 EOF
 elif [ "$NFRAMES" -gt 0 ] && [ "$MOVED" = "yes" ]; then
     cat <<EOF
-AMBIGUOUS — $NFRAMES frame(s) arrived, but the actuation counter moved ($BASE -> ${AFTER:-unreadable}).
+SELF-RELEASED — $NFRAMES frame(s) arrived AND the counter moved ($BASE -> ${AFTER:-unreadable}).
 mode reported : $MODE
 
-Something fired during this step. This script triggers no release, so either the
-shutter was pressed, or the body released on its own — which would itself be a finding.
-Either way the delivered frames cannot be attributed to a pre-existing buffer, so this
-run neither supports nor weakens cause 4.
+Read this as a POSITIVE result, not as noise. The reason that changed is new evidence.
 
-Re-run it without touching the camera.
+This branch was labelled AMBIGUOUS until 2026-11-08, on the grounds that a moved counter
+was equally consistent with the operator having pressed the shutter. The owner settled
+that: "no pressing it does it 'automatically' once turned on". THE BODY RELEASES WITH NO
+PRESS. So on a hands-off step a moving counter is the fault reproducing itself in front
+of an instrument, which is what was wanted.
+
+What this establishes:
+  * the release fires with nothing touching the shutter button — witnessed by the
+    camera's OWN actuation counter rather than by description;
+  * $NFRAMES frame(s) of it are in $DL/ and their EXIF can be read. That settles which
+    release mode produced them — and a dead DRIVE dial stuck on a two-frame mode would
+    account for the count of two, which is the part cause 4 never explained.
+
+What it does NOT establish: that the body was holding a PRE-EXISTING frame. Frames taken
+during this step cannot be attributed to a buffer, so cause 4 is neither supported nor
+weakened by this run. Separate questions; this answers the better one.
+
+Next: read the EXIF of every file in $DL/, then Experiment 20 for actuations-per-press.
 EOF
 elif [ "$NFRAMES" -eq 0 ] && [ "$MOVED" = "no" ]; then
     cat <<EOF

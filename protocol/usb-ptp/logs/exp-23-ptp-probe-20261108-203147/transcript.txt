@@ -1,0 +1,25 @@
+device 04cb:02bf at bus 3 addr 4
+interface 0, bulk in 0x82, out 0x01, max packet 512
+-> OpenSession(0x0001) txn=1
+<- 0x201e SessionAlreadyOpen
+camera reports a session already open — closing and reopening
+-> CloseSession() txn=2
+<- 0x2001 OK
+-> OpenSession(0x0001) txn=3
+<- 0x2001 OK
+session 1 open after reopen
+-> GetDeviceInfo() txn=4
+<- data phase, 255 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0x5001) txn=5
+<- data phase, 11 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0x500f) txn=6
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd201) txn=7
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd207) txn=8
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported

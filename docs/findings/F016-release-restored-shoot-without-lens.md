@@ -107,7 +107,7 @@ Reads answered instantly and correctly throughout, including the full 21-entry I
 enumeration, which only appears in a tethering profile. So the link, the session, the
 mode gate and the property layer were all alive while writes specifically were refused.
 This is the same intermittent blockade recorded in
-[F007](F007-write-blockade-and-retraction.md) on 5 November, where it **lifted by itself
+[F007](F007-the-320-write-did-land.md) on 5 November, where it **lifted by itself
 at the moment the camera re-enumerated on the bus** (device 010 → 011).
 
 `tools/xt1-usb-reset.py` was written to test that remedy host-side via `USBDEVFS_RESET`

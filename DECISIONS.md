@@ -4,6 +4,83 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D069 — A verdict branch is re-labelled when evidence makes its ambiguity false
+
+**Date:** 2026-11-08 · **Status:** accepted
+
+**Decision.** Experiment 21's `AMBIGUOUS` branch — frames delivered *and* the actuation
+counter moved — is now `SELF-RELEASED`, and reads as a positive result. The branch text
+names the evidence that changed it.
+
+**Why.** The branch was written on the premise that a moving counter during a hands-off
+step was equally consistent with the operator having pressed the shutter. On 8 November
+the owner reported: *"no pressing it does it 'automatically' once turned on"*. The body
+releases with no press. So a counter that moves hands-off is the fault reproducing itself
+in front of an instrument — the most informative outcome available, previously labelled
+as noise.
+
+A verdict branch encodes a belief about what an observation could mean. When that belief
+is falsified, leaving the label alone silently converts the best outcome into a discarded
+one. The distinction the branch still preserves: frames taken *during* the step cannot be
+attributed to a pre-existing buffer, so cause 4 is neither supported nor weakened — that
+part was right and is kept.
+
+**Reverses if:** the self-release turns out to be intermittent in a way that makes a
+hands-off counter movement genuinely unattributable again.
+
+---
+
+## D068 — Battery level is a four-step scale; `100%` is libgphoto2 arithmetic
+
+**Date:** 2026-11-08 · **Status:** accepted
+
+**Decision.** No claim in this project may rest on battery *precision*. The camera's own
+`GetDevicePropDesc(0x5001)` reports `UINT8, READ-ONLY, current 3, range 0..3 step 1`.
+`gphoto2`'s `Current: 100%` is 3 divided by 3.
+
+**Why.** A percentage implies a resolution the body does not have. Power has already been
+one of this project's two faults (F024, F028), and a future reading of `66%` would mean
+"2 of 4", not "two thirds". Recording the scale now prevents a quantitative claim being
+built on a rendering.
+
+**And the scale was already recorded.** F004 wrote `0x5001 = 3 of 3` on 4 November. Four
+days later `Current: 100%` was read off the tool and reported to the owner anyway. So the
+failure this decision guards against is not ignorance of the scale — it is reading the
+tool's rendering instead of the finding, which is the identical slip as F015's self-timer.
+The rule is therefore phrased about the *claim*, not about the fact: no battery claim
+without the 0..3 scale stated alongside it.
+
+**Reverses if:** a vendor property with a finer gauge is found in a tethering profile.
+
+---
+
+## D067 — A claim resting on a count of zero must show the same pattern finding a known positive
+
+**Date:** 2026-11-08 · **Status:** accepted
+
+**Decision.** Any finding whose evidence is *"this search returned zero"* must carry, in
+the same finding, the identical search finding a case known to be present. Without that
+positive control the absence is labelled **Unknown**, never Disproved or Confirmed.
+
+**Why.** F020's central evidence was `grep -c 'SetDevicePropValue' -> 0`. libgphoto2 never
+prints that string; it prints `Set device property value`, 11 times in the same file. The
+count was guaranteed zero whatever the camera did.
+
+F020's conclusion happened to be correct, and re-measuring it properly made it stronger —
+the property code of every `0x1016` request shows `0xd207` and `0xd38c` and no `0xd201`,
+while the ISO trace from the same session shows `0x500f`, which is the positive control.
+But the conclusion being right was luck, and the quoted instrument measured nothing.
+
+This is not covered by the existing guards. D019 checks the result, D023 the action, D027
+ordering and duration, D042 the counter witness, D045 whether the invocation ran, D038
+whether a scan's *scope* matched its claim. This one is **pattern validity**: a correct,
+complete dataset searched with a pattern that cannot match. And its symptom is the worst
+available — a zero, which reads as a strong negative and invites a Disproved label.
+
+**Reverses:** never. A zero without a positive control is not a measurement.
+
+---
+
 ## D066 — Host-side value validation is tri-state; "no grounds to check" is not a refusal
 
 **Date:** 2026-11-08 · **Status:** accepted

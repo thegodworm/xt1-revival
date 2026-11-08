@@ -85,10 +85,24 @@ From `--summary`, the camera's own `DeviceInfo` strings:
 | Model | `X-T1` | Confirmed |
 | **Firmware version** | **`5.52`** | **Confirmed — the directive's number is correct** |
 | Serial | `59333130303415111953B03021E39A` | Confirmed |
-| Vendor extension ID | `0x0000000e` (`PTP_VENDOR_FUJI`), version 100 | Confirmed |
+| Vendor extension ID | ~~`0x0000000e`~~ → **`0x00000006`**, version 100 | **Corrected 2026-11-08** |
 | Vendor extension description | `fujifilm.co.jp: 1.0;` | Confirmed |
 | PTP standard version | 100 | Confirmed |
-| Battery | `0x5001` = 3 of 3 | Observed |
+| Battery | `0x5001` = 3 of 3 | Observed — scale re-confirmed 8 Nov as `UINT8, range 0..3` (`D068`) |
+
+> **Correction, 2026-11-08.** The vendor extension ID above was libgphoto2's
+> **post-fixup** value. The camera's raw `DeviceInfo` bytes, read by a direct PTP client
+> that does not go through libgphoto2 at all:
+>
+> ```
+> 64 00        StandardVersion        = 100
+> 06 00 00 00  VendorExtensionID      = 0x00000006   <- the camera's own value
+> 64 00        VendorExtensionVersion = 100
+> ```
+>
+> libgphoto2's debug prints the field twice, `0x00000006` before its Fuji fixup and
+> `0x0000000e` after — the same before/after pair as the 4→64 property count this
+> finding itself documents. See [F030](F030-direct-ptp-client.md).
 
 Assumption 3 of the Phase 1 plan is discharged: the firmware version is no longer taken
 on trust from the directive. The camera reports 5.52.

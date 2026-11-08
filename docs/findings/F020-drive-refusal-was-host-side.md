@@ -50,14 +50,35 @@ enumeration in this session runs to `51200`, wider than the range recorded in F0
 
 ### 2. No DRIVE write was ever sent.
 
-The debug trace of the four `capturemode` attempts, across 88 031 bytes of PTP logging:
+> ### ⚠️ METHOD CORRECTED 2026-11-08 — the conclusion stands, the instrument did not
+>
+> This section originally rested on:
+>
+> ```
+> $ grep -c 'SetDevicePropValue' 10-drive-debug.txt
+> 0
+> ```
+>
+> **libgphoto2 never prints that string.** It prints `Set device property value` — 11
+> times in this very file. That count was guaranteed to be zero whatever the camera did,
+> so it measured nothing. See [F030](F030-direct-ptp-client.md) and `D067`.
+>
+> **Re-measured properly.** Extracting the property code from the parameter field of
+> every `0x1016` request container:
+>
+> | trace | property codes in `SetDevicePropValue` requests |
+> |---|---|
+> | `10-drive-debug.txt` (this one) | `0xd207` ×2, `0xd38c` ×1 — **no `0xd201`** |
+> | `11-iso-debug.txt` (same session) | **`0x500f` ×1**, `0xd207` ×2, `0xd38c` ×1 |
+>
+> The ISO trace is the **positive control this finding lacked**: the same extraction
+> finds a real property write in a trace from the same session, so zero `0xd201` writes
+> is a measured absence rather than a pattern that cannot match. Together with the
+> `config.c:874` veto quoted below, the conclusion is **unchanged and better supported
+> than when it was written**.
 
-```
-$ grep -c 'SetDevicePropValue' 10-drive-debug.txt
-0
-```
-
-What it *did* send, and where it stopped:
+The debug trace of the four `capturemode` attempts, across 88 031 bytes of PTP logging —
+what it *did* send, and where it stopped:
 
 ```
 _get_config  (2): Getting property 'Still Capture Mode' / 0xd201
@@ -131,7 +152,7 @@ Two mode-independent observations from it stand, because neither depends on the 
 
 | Claim | Label |
 |---|---|
-| No `SetDevicePropValue` was sent for `0xD201` | **Confirmed** — two independently traced sessions, 22 h apart |
+| No `SetDevicePropValue` was sent for `0xD201` | **Confirmed** — two independently traced sessions, 22 h apart; re-measured 8 Nov with a positive control after the original grep was found non-discriminating (see §2 notice, `D067`) |
 | The six F005 DRIVE refusals were the same host-side mechanism | **Inferred** — same library, same code path, same printed sentence; those runs were not traced |
 | The camera would accept a non-enumerated release mode | **Unknown** — untested |
 | An ISO write landed in this session (2000 → 500) | **Observed** |

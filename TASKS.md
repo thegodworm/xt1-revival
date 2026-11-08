@@ -40,12 +40,21 @@ next, in order. The rest of the file is reference.
    fault of unknown origin contaminates every measurement taken through it.
    **Narrowed 8 November:** survives a **charged** battery and two battery changes, so power
    is excluded (`F028`); `LONG EXPOSURE NR` excluded by the bright-light check (0d); service
-   mode excluded by the body firing at all (0a). Of the three causes left, **(b) and the
-   menu route are unreachable, so (d) — `PC SHOOT FIXED` with no host to receive the frame —
-   is the only actionable one, and it is item 0b.** It accounts for the black screen and the
-   ignored power switch but **not** for the count of two; a two-fault reading (button
-   doubling *and* a stranded destination) fits the record better than any single cause, and
-   0c is what separates them. → `F023` + addendum, `F028`, `D053`, `D054`, `D055`
+   mode excluded by the body firing at all (0a).
+   **Re-ranked 8 November evening, and the description of the fault itself changed.** The
+   owner: *"no pressing it does it 'automatically' once turned on"*. There is **no press**.
+   A release that produces an actuation with nothing touching it is a contact closed when it
+   should be open — so **(a), the already-repaired shutter button, is now the leading cause**,
+   and it is the only one that accounts for the ignored power switch and the unreachable menu
+   without a second assumption. The count of two also gains a mechanism for the first time:
+   the dead DRIVE dial carries a **multiple-exposure** position, which takes exactly two
+   frames and then holds a confirmation screen. Both halves are faults this body already has.
+   **Inferred** — nobody has established which position that dial reports, and the `0xD201`
+   value→label map is untrustworthy on this body (`F015`).
+   And **(d)'s premise is withdrawn**: the body was found in **`MTP(PTP)`**, not
+   `PC SHOOT FIXED`, so "it has been in FIXED since 4 November" is retracted. That does not
+   exclude (d) — the mode at the time of the fault is unknown — but (d) drops from leading to
+   **Unknown**. → `F029`, `F023` + addendum, `F028`, `D053`, `D054`, `D055`
 0a. [x] ~~**Service mode — is the body still in it?**~~ ✅ **CLOSED 8 November 14:19, by
    mechanism.** The body **fires the shutter**, and service mode runs no camera application —
    which is why its screen is blank and its controls inert
@@ -72,14 +81,30 @@ next, in order. The rest of the file is reference.
    no property and triggers no release**, so it cannot contaminate the actuation count
    Experiment 20 reads, and it records the counter either side so attribution is measured
    rather than assumed. `tools/exp-21-drain-pending.sh`, built and tested 8 November — all
-   four verdict branches plus the no-camera path end to end — not yet run. Needs only the
-   cable. A positive is strong; a negative is weak and the verdict text says so. → `D056`
+   four verdict branches plus the no-camera path end to end.
+   **Attempted 8 November 20:20 and could not run.** The body was on the cable, alive and
+   answering — but in **`MTP(PTP)`**, which exposes 12 config entries and **no
+   `shuttercounter`**. That counter is the script's proof-of-reach witness, so the run would
+   have returned `INVALID` by construction; it was not run rather than run to produce a
+   non-result. **Now blocked on one menu setting, not on the cable:** `PC CONNECTION MODE`
+   → `PC SHOOT FIXED` (or `AUTO`, preferred).
+   Verdict branch amended (`D069`): the old `AMBIGUOUS` outcome — frames delivered *and* the
+   counter moved — is now `SELF-RELEASED` and reads as positive, because the owner has
+   established the body fires with no press. A moving counter on a hands-off step is the
+   fault reproducing in front of the instrument. A positive on the *drain* question is still
+   strong and a negative still weak, and the verdict text says so. → `D056`, `D069`, `F029`
 0c. [🖐] **Experiment 20** — one press, how many actuations? Decides between a failed
    shutter-button contact and a camera-side two-frame state by comparing
-   actuations-per-button-press with actuations-per-host-trigger. **Needs no menu** — the
-   script accepts `PC SHOOT FIXED`, which this body has been in since 4 November; `AUTO`
-   is preferred, not required (`D055`). Needs the mode label and a few presses whenever the
-   owner likes. Writes nothing. `tools/exp-20-double-actuation.sh`, built and
+   actuations-per-button-press with actuations-per-host-trigger.
+   **Correction, 8 November evening: it DOES need one menu setting.** This item previously
+   said "needs no menu", on the premise that the body was already in `PC SHOOT FIXED`. The
+   body is in **`MTP(PTP)`**, and that profile carries **no `shuttercounter`** — which is the
+   instrument. `PC CONNECTION MODE` → `PC SHOOT FIXED` or `AUTO` is required. If the menu is
+   unreachable, both this and 0b are blocked, and that is worth stating rather than
+   discovering mid-run.
+   **It no longer needs presses, though**: the body fires by itself (`F029`), so powering it
+   on with the cable attached and leaving it alone is the whole of the owner's side.
+   Writes nothing. `tools/exp-20-double-actuation.sh`, built and
    smoke-tested, not yet run. **Runs in the same session as 0b, immediately after it**
    (`D056`): the remedy and the measurement need the identical setup, so the owner is not
    asked to choose an order. The standing answer *"only if the recovery steps do not fix
@@ -121,11 +146,28 @@ next, in order. The rest of the file is reference.
 2. [🖐] **Experiment 19 properly** — do writes land in `PC SHOOT AUTO`, the mode that
    still saves frames to the card? Needs the mode label recorded (`D050`). One write, one
    read-back, no press. The only thing it needs from the owner is the label.
-3. [ ] **DRIVE — re-scoped, and no longer cheap.** Both routes named in `F020` are
-   **closed**: `--set-config-index` is bounded by the same enumeration, and
-   `/main/actions/opcode` has no data-OUT phase (`F021`, `D051`). Asking the camera now
-   means a minimal PTP client issuing `0x1016` on `0xD201` with a data-OUT phase — new
-   code against a live camera, gated like any write. Not worth starting before item 1.
+3. [~] **DRIVE — the client is built; the camera has still not been asked.** Both routes
+   named in `F020` are **closed**: `--set-config-index` is bounded by the same enumeration,
+   and `/main/actions/opcode` has no data-OUT phase (`F021`, `D051`). So the remaining route
+   was a purpose-built PTP client — **selected by the owner 8 November 19:20** (card answer
+   `meanwhile: drive-client`) and **delivered the same evening**.
+   `xt1bridge/ptp.py` (pure codec, stdlib only, 39 new tests → **175 passing**),
+   `xt1bridge/ptp_usb.py` (libusb1 transport, write allowlist), `tools/xt1-ptp.py`
+   (`probe` / `desc` / `ask-drive`). Three things turned out better than expected: **no
+   `sudo` and no new udev rule** — the normal personality already carries a user ACL from
+   libgphoto2's packaged rules; `libusb1` was already staged; and the transport **worked
+   live on the first attempt**, returning a serial byte-identical to F004's PTP read and
+   F012's calibration anchor — a third independent stack, one number.
+   Our write framing is asserted **byte-identical to libgphoto2's** against bytes it sent to
+   this body, because a one-byte difference would make the camera's reply a statement about
+   our bug. → `F030`, `D067`
+   **Unrun against the camera.** `0xD201` is absent from the `MTP(PTP)` profile and
+   `ask-drive` refuses with "this is NOT a DRIVE result" rather than recording a refusal.
+   Blocked on the same one menu setting as 0b and 0c: `PC SHOOT FIXED`. Either outcome then
+   is a result objective #2 has never had — an acceptance opens a route, and a
+   value-specific refusal (`InvalidDevicePropValue`) would make **Disproved** defensible for
+   the first time, with the host-side veto excluded by construction and the bytes in the
+   transcript.
 4. [x] ~~**Audit the capability matrix for unattributed refusals**~~ — **done, clean.**
    The `D049` defect is confined to `capturemode`; every other refusal carries a
    camera-raised `0x2019`. Found and removed one *unsourced* clause (`expprogram`'s

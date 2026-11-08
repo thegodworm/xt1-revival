@@ -44,30 +44,55 @@ repair anything.
 plugged into the very same port at midday on 8 November and worked normally. That port and
 the computer's end are proven fine by a device that isn't the camera.
 
-### The one thing left to try, and it needs no menu
+### Updated 8 November, evening — the suspect has changed, and it is the shutter button
 
-Of the possible causes of fault 2, the menu-based remedies are out of reach — you have
-reported that button presses don't come through the black screen. One remedy doesn't need
-the menu at all:
+Two things happened on the evening of the 8th, and between them they turned the
+explanation around.
 
-**Plug the camera into the computer.**
+**You told me there is no press.** The fault had been described all along as *fires twice
+from one press*. Your words: *"no pressing it does it automatically once turned on."* That
+is a different fault. A shutter that produces a photograph while nobody is touching it is
+a shutter button that is **electrically stuck closed** — and your camera's shutter button
+is the one part that has already had a physical repair.
 
-The camera has been left in `PC SHOOT FIXED` since 4 November, and in that mode a photograph
-is saved **only to the attached computer, never to the memory card**. A picture taken in
-that mode with no computer attached has nowhere to go — so the camera won't finish it, and
-won't honour the power switch while it believes a picture is still in progress. The fix
-isn't a setting; it's a destination. Plug it in, and the computer takes the stranded frame
-off its hands.
+It accounts for everything with one mechanism, which nothing else does:
 
-Being straight about it: that accounts for the black screen and the dead power switch, but
-it does **not** explain why the count is exactly two. The likeliest reading is two separate
-things at once — the repaired shutter button double-contacting, *and* the stranded picture
-having nowhere to go. There is a measurement that separates those, and it runs by itself
-once the camera is on the cable.
+| what you see | a stuck-closed shutter button explains it |
+|---|---|
+| fires with no press | the camera sees a press the moment it powers up |
+| power switch does nothing | the camera won't shut down in the middle of taking a picture |
+| menu presses "don't come through" | the camera is busy taking pictures, not sitting in a menu |
+| survives battery changes | it's a physical fault, not a setting |
 
-One request if you do plug it in: **don't press the shutter while that runs.** A picture
-taken then can't be told apart from one the camera was already holding, and that difference
-is the whole point of the measurement.
+**And the count of two now has an explanation too.** I said on the 8th that nothing
+accounted for it being exactly two, and I wasn't going to invent one. There's now a
+candidate that needs nothing invented, because both halves are faults you already have.
+Your DRIVE dial is dead and stuck in a position nobody chose — and one of the positions on
+that dial is **multiple exposure**, which takes exactly two pictures and then waits on a
+screen for you to accept or retry. A stuck shutter button in that position gives: one
+picture, a second picture, then a camera sitting on a screen that won't move on.
+
+That is your description, in order, including the number. It is a good fit and it is *not*
+proven — nobody has established which position that dead dial reports.
+
+**And the earlier explanation has lost its footing.** I had told you the camera was
+stranded in `PC SHOOT FIXED`, where pictures go only to an attached computer and so have
+nowhere to go without one. When your camera appeared on the cable I checked, and **it is
+not in that mode — it is in `MTP(PTP)`**, the ordinary card-reader mode. I don't know when
+that changed or who changed it, so this doesn't rule the old explanation out; it does
+remove the fact it was standing on. I'm withdrawing it as the leading cause rather than
+leaving it in place because it was mine.
+
+Two other things measured off the camera while it was connected:
+
+* **Battery is at the top of its scale**, read from the camera itself. Power is not a
+  current factor.
+* **Your memory card is completely empty** — not one picture, and not even the `DCIM`
+  folder a camera creates the first time it saves one. It had fourteen pictures on it on
+  5 November. So it has been formatted since. **Nothing this project ran did that** — I
+  audited every command ever issued and there is no delete, no format and no upload
+  anywhere in them. If you formatted it, that closes the question; if you didn't, it's
+  worth knowing.
 
 Procedure written down, if you want it: [`RECOVERY.md`](RECOVERY.md).
 

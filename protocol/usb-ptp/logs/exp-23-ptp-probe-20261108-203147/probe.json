@@ -1,0 +1,41 @@
+{
+  "when": "2026-11-08T20:31:47.245266",
+  "writes_attempted": 0,
+  "identity": {
+    "manufacturer": "FUJIFILM",
+    "model": "X-T1",
+    "firmware": "5.52",
+    "serial": "59333130303415111953B03021E39A",
+    "n_operations": 25,
+    "n_properties": 4,
+    "properties": [
+      "0x5001",
+      "0xd303",
+      "0xd406",
+      "0xd407"
+    ],
+    "capture_formats": []
+  },
+  "descriptors": {
+    "0x5001": {
+      "listed": true,
+      "datatype": "UINT8",
+      "writable": false,
+      "current": 3,
+      "form": "range",
+      "enum": []
+    },
+    "0x500f": {
+      "listed": false,
+      "response": "DevicePropNotSupported"
+    },
+    "0xd201": {
+      "listed": false,
+      "response": "DevicePropNotSupported"
+    },
+    "0xd207": {
+      "listed": false,
+      "response": "DevicePropNotSupported"
+    }
+  }
+}

@@ -1,0 +1,408 @@
+#!/usr/bin/env python3
+"""Speak PTP to the X-T1 directly, bypassing libgphoto2's host-side value check.
+
+    tools/xt1-ptp.py probe                     READ-ONLY. identity + the camera's own
+                                               property list + descriptors. Writes
+                                               nothing. Safe in any connection mode.
+    tools/xt1-ptp.py desc 0xd201               READ-ONLY. one property descriptor.
+    tools/xt1-ptp.py ask-drive --value 1       THE EXPERIMENT. sends one
+                                               SetDevicePropValue for 0xD201.
+    tools/xt1-ptp.py ask-drive --sweep         asks for every plausible release mode,
+                                               one at a time, restoring as it goes.
+
+WHY THIS TOOL EXISTS
+--------------------
+
+F020: the ten `capturemode` write attempts recorded as "the camera refused" never
+reached the camera. libgphoto2 compares the requested value against its own enumeration
+and returns without emitting anything. The camera's own descriptor for 0xD201 — real
+bytes, 2026-11-06 — says UINT16, READ-WRITE, current 4, enumerating exactly one value: 4.
+So every value except 4 is vetoed by the host before the wire.
+
+F021 closed the two cheap ways around that. This is the expensive way, and it is the only
+remaining route to an honest answer on objective #2.
+
+RUN IT WITH THE RIGHT INTERPRETER
+
+    /home/thegodworm/.local/xt1-tools/venv-fffw/bin/python3 tools/xt1-ptp.py probe
+
+libusb1 is installed there (D001's no-sudo staging pattern). This script re-execs itself
+into that interpreter automatically if the one you used cannot import usb1, so the line
+above is a fallback rather than a requirement.
+
+WHAT IT CAN AND CANNOT TOUCH
+
+Writes are allowlisted in xt1bridge/ptp_usb.py: 0xD201 (DRIVE), 0x500F (ISO, the control
+case) and 0xD207 (authority handover). Nothing else. FormatStore, ResetDevice and SelfTest
+are explicitly barred with reasons. Firmware and calibration are not reachable from this
+USB personality at all — those live behind the jig protocol and ff80-guard.sh.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import os
+import pathlib
+import sys
+import time
+
+VENV_PYTHON = "/home/thegodworm/.local/xt1-tools/venv-fffw/bin/python3"
+
+# Re-exec into the interpreter that has libusb1, once, before importing anything that
+# needs it. D034/D044's lesson: a tool that fails with an import error the operator has
+# to diagnose is a tool that costs a round trip. Guarded by an env var so a broken venv
+# cannot produce an exec loop.
+if "usb1" not in sys.modules:
+    try:
+        import usb1  # noqa: F401
+    except ImportError:
+        if not os.environ.get("XT1_PTP_REEXEC") and os.path.exists(VENV_PYTHON):
+            os.environ["XT1_PTP_REEXEC"] = "1"
+            os.execv(VENV_PYTHON, [VENV_PYTHON, os.path.abspath(__file__), *sys.argv[1:]])
+
+REPO = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "host" / "python"))
+
+from xt1bridge import ptp                      # noqa: E402
+from xt1bridge.ptp_usb import (                # noqa: E402
+    HostRefusal, PTPDevice, PTPTransportError,
+)
+
+# Candidate release-mode values. libgphoto2's Fuji table plus the neighbours, because
+# the labels in that table are not trustworthy on this body: it reported value 4 as
+# "Self-timer" while the camera's own Capture Delay read 0.000s (F015), and the owner
+# reports the body landing in Toy Camera, an ADV position. So these are probed as RAW
+# NUMBERS and reported as raw numbers. No label is asserted for a value this project
+# has not watched take effect.
+DRIVE_CANDIDATES = [1, 2, 3, 5, 6, 7, 8]
+
+
+def stamp() -> str:
+    return dt.datetime.now().strftime("%H:%M:%S")
+
+
+def log_dir(name: str) -> pathlib.Path:
+    d = REPO / "protocol" / "usb-ptp" / "logs" / (
+        f"{name}-{dt.datetime.now().strftime('%Y%m%d-%H%M%S')}")
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def connection_mode_hint(info: ptp.DeviceInfo) -> str:
+    """Infer the connection mode from what the camera advertises.
+
+    Measured, not reported. F004 and the 2026-11-08 re-measurement: the MTP(PTP) storage
+    profile advertises 4 device properties and no capture formats; PC SHOOT FIXED
+    advertises 168 and does capture. D050 wants the mode recorded with every camera
+    result, and the camera itself is a better witness for it than a menu the operator
+    may not be able to reach.
+    """
+    n = len(info.device_properties)
+    if n <= 8 and not info.capture_formats:
+        return (f"MTP(PTP) storage profile — {n} properties, no capture formats.\n"
+                "  0xD201 is NOT exposed in this mode. A DRIVE result is impossible here;\n"
+                "  the camera must be in PC SHOOT FIXED or PC SHOOT AUTO.")
+    if n > 100:
+        return f"a PC SHOOT tethering profile — {n} properties advertised."
+    return f"unrecognised profile — {n} properties, {len(info.capture_formats)} capture formats."
+
+
+# ------------------------------------------------------------------------------- probe
+
+def cmd_probe(args: argparse.Namespace) -> int:
+    out = log_dir("exp-23-ptp-probe")
+    print("=" * 66)
+    print(" xt1-ptp probe — READ-ONLY. No property is written.")
+    print(f" logs: {out}")
+    print("=" * 66)
+
+    record: dict = {"when": dt.datetime.now().isoformat(), "writes_attempted": 0}
+    try:
+        with PTPDevice(verbose=args.verbose) as dev:
+            info, _ = dev.get_device_info()
+            print(f"\n[{stamp()}] the camera's own DeviceInfo — not libgphoto2's:\n")
+            print(info.describe())
+            print(f"\nconnection mode (inferred from the camera): {connection_mode_hint(info)}")
+
+            record["identity"] = {
+                "manufacturer": info.manufacturer, "model": info.model,
+                "firmware": info.device_version, "serial": info.serial_number,
+                "n_operations": len(info.operations),
+                "n_properties": len(info.device_properties),
+                "properties": [f"0x{c:04x}" for c in info.device_properties],
+                "capture_formats": [f"0x{c:04x}" for c in info.capture_formats],
+            }
+
+            print(f"\n[{stamp()}] properties the CAMERA lists ({len(info.device_properties)}):")
+            for code in info.device_properties:
+                print(f"  0x{code:04x}  {ptp.PROPERTY_NAMES.get(code, '')}")
+
+            print(f"\n[{stamp()}] descriptors for the properties this project cares about:")
+            record["descriptors"] = {}
+            for code in (ptp.DPC_BATTERY_LEVEL, ptp.DPC_EXPOSURE_INDEX,
+                         ptp.DPC_FUJI_RELEASE_MODE, ptp.DPC_FUJI_PRIORITY_MODE):
+                listed = info.supports_property(code)
+                desc, exchange = dev.get_prop_desc(code)
+                print(f"\n  --- 0x{code:04x} {ptp.PROPERTY_NAMES.get(code, '')} "
+                      f"(in the camera's list: {'yes' if listed else 'no'}) ---")
+                if desc is None:
+                    print(f"      camera answered {ptp.response_name(exchange.response_code or 0)}")
+                    record["descriptors"][f"0x{code:04x}"] = {
+                        "listed": listed,
+                        "response": ptp.response_name(exchange.response_code or 0),
+                    }
+                    continue
+                for line in desc.describe().splitlines():
+                    print(f"      {line}")
+                record["descriptors"][f"0x{code:04x}"] = {
+                    "listed": listed, "datatype": desc.datatype_name,
+                    "writable": desc.writable, "current": desc.current,
+                    "form": desc.form_name, "enum": desc.enum,
+                }
+
+            (out / "transcript.txt").write_text("\n".join(dev.transcript) + "\n")
+    except PTPTransportError as exc:
+        print(f"\nTRANSPORT FAILED — {exc}")
+        (out / "VERDICT.txt").write_text(
+            f"INVALID — the transport failed, so nothing was measured about the camera.\n\n{exc}\n")
+        return 4
+
+    (out / "probe.json").write_text(json.dumps(record, indent=2) + "\n")
+    print(f"\n[{stamp()}] probe complete. Nothing was written. logs: {out}")
+    return 0
+
+
+# -------------------------------------------------------------------------------- desc
+
+def cmd_desc(args: argparse.Namespace) -> int:
+    code = int(args.code, 0)
+    try:
+        with PTPDevice(verbose=args.verbose) as dev:
+            desc, exchange = dev.get_prop_desc(code)
+            if desc is None:
+                print(f"camera answered {ptp.response_name(exchange.response_code or 0)} "
+                      f"for 0x{code:04x}")
+                return 3
+            print(desc.describe())
+    except PTPTransportError as exc:
+        print(f"TRANSPORT FAILED — {exc}")
+        return 4
+    return 0
+
+
+# --------------------------------------------------------------------------- ask-drive
+
+def cmd_ask_drive(args: argparse.Namespace) -> int:
+    """Ask the camera about DRIVE. One SetDevicePropValue per candidate value.
+
+    The verdict distinguishes four outcomes, and the distinctions are the deliverable:
+
+      ACCEPTED        camera answered OK and the read-back changed. Objective #2 has a
+                      route. The read-back is required — F005's noise-reduction error
+                      was a write that returned no error and landed on a different
+                      value than requested.
+      CAMERA-REFUSED  camera answered InvalidDevicePropValue / Format / AccessDenied.
+                      This is the genuine negative the project has never had, and it
+                      would make Disproved defensible for the first time.
+      BUSY/OTHER      camera answered something that is not about the value. Says
+                      nothing about DRIVE — DeviceBusy has appeared on this body for
+                      every property including ones known writable (F015).
+      INVALID         nothing was sent, or 0xD201 is not exposed in this mode.
+    """
+    if args.sweep:
+        values = list(DRIVE_CANDIDATES)
+    elif args.value is not None:
+        values = [args.value]
+    else:
+        print("error: give --value N or --sweep", file=sys.stderr)
+        return 2
+
+    out = log_dir("exp-23-drive-direct")
+    print("=" * 66)
+    print(" xt1-ptp ask-drive — Experiment 23")
+    print(" Sends SetDevicePropValue for 0xD201 with NO host-side value check.")
+    print(f" values to ask about : {values}")
+    print(f" logs                : {out}")
+    print("=" * 66)
+    print("\n This writes ONE shooting property. It triggers no release, touches no")
+    print(" firmware and cannot reach calibration from this USB personality.\n")
+
+    results: list[dict] = []
+    verdict_lines: list[str] = []
+    original: int | None = None
+
+    try:
+        with PTPDevice(verbose=args.verbose) as dev:
+            info, _ = dev.get_device_info()
+            mode = connection_mode_hint(info)
+            print(f"[{stamp()}] camera says: {info.model} {info.device_version}")
+            print(f"[{stamp()}] connection mode: {mode}\n")
+
+            if not info.supports_property(ptp.DPC_FUJI_RELEASE_MODE):
+                msg = (
+                    "INVALID — 0xD201 is not in the camera's own property list, so there is\n"
+                    "nothing to ask. This is NOT a DRIVE result.\n\n"
+                    f"The camera advertises {len(info.device_properties)} properties:\n  {mode}\n\n"
+                    "Set PC CONNECTION MODE to PC SHOOT FIXED and run this again.\n"
+                )
+                print(msg)
+                (out / "VERDICT.txt").write_text(msg)
+                (out / "transcript.txt").write_text("\n".join(dev.transcript) + "\n")
+                return 3
+
+            desc, _ = dev.get_prop_desc(ptp.DPC_FUJI_RELEASE_MODE)
+            if desc is None:
+                msg = "INVALID — 0xD201 is listed but its descriptor could not be read.\n"
+                print(msg)
+                (out / "VERDICT.txt").write_text(msg)
+                return 3
+
+            print("[%s] the camera's own descriptor, before anything is sent:" % stamp())
+            for line in desc.describe().splitlines():
+                print(f"    {line}")
+            original = desc.current
+            print(f"\n[{stamp()}] baseline value to restore to: {original!r}\n")
+            (out / "00-descriptor-before.txt").write_text(desc.describe() + "\n")
+
+            for value in values:
+                if value == original:
+                    print(f"[{stamp()}] 0x{value:04x} == the current value; skipping "
+                          "(a no-op write proves nothing)")
+                    continue
+                in_enum = value in desc.enum
+                note = ("in the enumeration" if in_enum
+                        else "NOT in the enumeration — libgphoto2 would have stopped here")
+                print(f"[{stamp()}] asking for {value}  ({note})")
+
+                exchange = dev.set_prop_value(
+                    ptp.DPC_FUJI_RELEASE_MODE, value, desc.datatype)
+                after, _ = dev.get_prop_value(ptp.DPC_FUJI_RELEASE_MODE, desc.datatype)
+
+                row = {
+                    "requested": value, "in_libgphoto2_enum": in_enum,
+                    "sent": exchange.sent,
+                    "response": ptp.response_name(exchange.response_code or 0),
+                    "response_code": exchange.response_code,
+                    "read_back": after,
+                }
+                results.append(row)
+
+                if not exchange.camera_answered:
+                    outcome = "INVALID — nothing reached the camera"
+                elif exchange.ok and after == value:
+                    outcome = f"ACCEPTED — camera OK and read-back is {after!r}"
+                elif exchange.ok and after != value:
+                    # The F005 noise-reduction shape: no error, different value.
+                    outcome = (f"MISMATCH — camera said OK but read back {after!r}, "
+                               f"not {value!r}")
+                elif exchange.camera_refused_value:
+                    outcome = (f"CAMERA-REFUSED — {ptp.response_name(exchange.response_code)}. "
+                               "The camera itself declined this value.")
+                else:
+                    outcome = (f"NOT-ABOUT-THE-VALUE — {ptp.response_name(exchange.response_code)}. "
+                               "Says nothing about DRIVE.")
+                row["outcome"] = outcome
+                print(f"           -> {outcome}\n")
+                verdict_lines.append(f"  {value:>3} : {outcome}")
+                time.sleep(0.4)
+
+            # Restore. A restore that does not verify itself is not a restore (D019).
+            if original is not None and results:
+                last = results[-1]["read_back"]
+                if last != original:
+                    print(f"[{stamp()}] restoring to {original!r}")
+                    rex = dev.set_prop_value(
+                        ptp.DPC_FUJI_RELEASE_MODE, original, desc.datatype)
+                    back, _ = dev.get_prop_value(ptp.DPC_FUJI_RELEASE_MODE, desc.datatype)
+                    ok = back == original
+                    print(f"           restore {'VERIFIED' if ok else 'NOT VERIFIED'}: "
+                          f"read back {back!r} "
+                          f"({ptp.response_name(rex.response_code or 0)})")
+                    (out / "99-restore.txt").write_text(
+                        f"requested {original!r}\nread back {back!r}\n"
+                        f"verified  {ok}\nresponse  "
+                        f"{ptp.response_name(rex.response_code or 0)}\n")
+                else:
+                    print(f"[{stamp()}] value is already {original!r}; nothing to restore")
+
+            (out / "transcript.txt").write_text("\n".join(dev.transcript) + "\n")
+    except HostRefusal as exc:
+        print(f"\nHOST REFUSED — {exc}")
+        (out / "VERDICT.txt").write_text(
+            f"HOST-REFUSED — this computer declined before sending. The camera was NOT\n"
+            f"asked, so this is not a DRIVE result.\n\n{exc}\n")
+        return 5
+    except PTPTransportError as exc:
+        print(f"\nTRANSPORT FAILED — {exc}")
+        (out / "VERDICT.txt").write_text(
+            f"INVALID — the transport failed, so nothing was measured.\n\n{exc}\n")
+        return 4
+
+    accepted = [r for r in results if r["outcome"].startswith("ACCEPTED")]
+    refused = [r for r in results if r["outcome"].startswith("CAMERA-REFUSED")]
+    summary = [
+        "Experiment 23 — asking the camera about DRIVE directly",
+        f"values asked about : {len(results)}",
+        f"accepted           : {len(accepted)}",
+        f"camera-refused     : {len(refused)}",
+        "",
+        *verdict_lines,
+        "",
+    ]
+    if accepted:
+        summary += [
+            "VERDICT: the camera ACCEPTED at least one release mode it was asked for.",
+            "Objective #2 has a route. Every accepted value still needs confirming by a",
+            "frame taken at that setting — an accepted write and a honoured write are",
+            "different claims (F005, F015).",
+        ]
+    elif refused and not accepted:
+        summary += [
+            "VERDICT: every value was refused BY THE CAMERA, with a value-specific code.",
+            "This is the first genuine camera-side negative on DRIVE. F020's host-side",
+            "veto is excluded here by construction: these writes went on the wire, and",
+            "the transcript records the bytes.",
+        ]
+    else:
+        summary += [
+            "VERDICT: no value-specific answer was obtained. Nothing here supports or",
+            "weakens objective #2. Read the per-value outcomes above for why.",
+        ]
+    text = "\n".join(summary) + "\n"
+    print("\n" + text)
+    (out / "VERDICT.txt").write_text(text)
+    (out / "results.json").write_text(json.dumps(results, indent=2) + "\n")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("-v", "--verbose", action="store_true",
+                        help="print every PTP exchange as it happens")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    sub.add_parser("probe", help="READ-ONLY identity, property list and descriptors")
+
+    d = sub.add_parser("desc", help="READ-ONLY one property descriptor")
+    d.add_argument("code", help="property code, e.g. 0xd201")
+
+    a = sub.add_parser("ask-drive", help="send SetDevicePropValue for 0xD201")
+    a.add_argument("--value", type=int, help="one release-mode value to ask about")
+    a.add_argument("--sweep", action="store_true",
+                   help=f"ask about each of {DRIVE_CANDIDATES} in turn")
+
+    args = parser.parse_args(argv)
+    if args.command == "probe":
+        return cmd_probe(args)
+    if args.command == "desc":
+        return cmd_desc(args)
+    if args.command == "ask-drive":
+        return cmd_ask_drive(args)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

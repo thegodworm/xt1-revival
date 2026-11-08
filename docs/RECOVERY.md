@@ -173,11 +173,23 @@ Go to Step 0b, which is the only remedy on this page that does not need the menu
 **Do this before Step 1.** It is the only thing on this page that can clear the stuck
 frame without you reaching a menu, and it costs nothing.
 
-The reason is the mode the camera has been in since 4 November. In `PC SHOOT FIXED` a
-photograph is written **only to the computer, never to the memory card** — so a frame taken
-with no computer attached has nowhere to go, and the camera will not finish it or release
-the power switch while it believes a capture is still in flight. **Attaching a computer
-gives that frame somewhere to go.**
+> **Correction, 8 November evening.** This step used to open with "the mode the camera has
+> been in since 4 November". That is **withdrawn**: when the body appeared on the cable on
+> the evening of the 8th it was in **`MTP(PTP)`**, not `PC SHOOT FIXED` (`F029`). Nobody
+> knows when it changed. The step is still worth doing and the mechanism below is still
+> coherent — but it **only works in a `PC SHOOT` mode**, so if you can reach the menu, set
+> `PC SHOOT FIXED` first. If you can't, run it anyway: it costs nothing and it establishes
+> whether the body is reachable, which Step 5 needs regardless.
+>
+> The leading suspect has also changed. It is now the **repaired shutter button, stuck
+> closed** — because the body fires with no press at all. See `F029` and `OVERVIEW.md` §0a.
+> Nothing on this page fixes that one; it is a workbench job.
+
+The mechanism, where it applies. In `PC SHOOT FIXED` a photograph is written **only to the
+computer, never to the memory card** — so a frame taken with no computer attached has
+nowhere to go, and the camera will not finish it or release the power switch while it
+believes a capture is still in flight. **Attaching a computer gives that frame somewhere to
+go.**
 
 Just plug the camera into this machine with the USB cable and tell me. I open a session and
 wait; if the body is holding image data, it hands it over and should come back to life. I
@@ -284,16 +296,28 @@ The camera counts its own shutter actuations, and I can read that count. Compari
 separates all four causes in one reading, because the camera cannot tell the two apart
 anywhere except at the button itself.
 
-That is `tools/exp-20-double-actuation.sh`. It needs the camera on the cable, it needs you
-to press the shutter a few times whenever you feel like it, and it writes nothing to the
-camera. Then back to Step 2.
+That is `tools/exp-20-double-actuation.sh`. It needs the camera on the cable and it writes
+nothing to the camera. Then back to Step 2.
 
-**It does not need the menu.** The script takes the connection mode as an argument and
-accepts `PC SHOOT FIXED` — the mode this body has been in since 4 November — so it runs
-without you changing anything on the camera. `PC SHOOT AUTO` is *preferred*, because in
-`AUTO` frames still reach the card and that keeps cause 4 out of the picture; `FIXED` is
-accepted and the script records which mode you reported. So if the screen is black and
-Step 2 is unreachable, this measurement is still available to you.
+**It does, unfortunately, need one menu setting** — and that is a correction to what this
+step said before 8 November. It claimed the measurement needed nothing changed on the
+camera, on the grounds that the body was already in `PC SHOOT FIXED`. Two things about
+that are now wrong:
+
+* the body was found in **`MTP(PTP)`** on the evening of the 8th, not `PC SHOOT FIXED`;
+* **`MTP(PTP)` does not expose `shuttercounter` at all** — 12 config entries, no actuation
+  counter — and that counter *is* the instrument. In that mode the script cannot measure
+  anything, and nor can Step 0b's drain.
+
+So: **`PC CONNECTION MODE` → `PC SHOOT FIXED` or `PC SHOOT AUTO`** before either runs.
+`AUTO` is preferred, because in `AUTO` frames still reach the card and that keeps cause 4
+out of the picture. If the menu is unreachable, say so — these two measurements are then
+blocked, and that is worth knowing rather than discovering mid-run.
+
+**You no longer need to press anything, though.** Since the body fires with no press
+(`F029`), a counter that moves while nobody touches the camera is the fault reproducing
+itself in front of the instrument — which is the most informative outcome available. Just
+power it on with the cable attached and leave it alone.
 
 ---
 
