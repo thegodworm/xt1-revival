@@ -571,3 +571,38 @@ differences matter:
 - **Every individual investigation, in its own words** → [`findings/`](findings/)
 - **Why the project does things the way it does** → [`../DECISIONS.md`](../DECISIONS.md)
 - **What is left to do** → [`../TASKS.md`](../TASKS.md)
+
+
+## 9 November, overnight — a black screen does not mean a dead camera
+
+Tonight the screen went black moments after a photograph was taken from the computer. That is
+the symptom you have been reporting from the start, so it matters that this time we could see
+which half failed.
+
+**The camera kept working.** While the screen was dark it listed a photograph, handed that
+photograph over, cleared its buffer when asked, and reported how many photographs it has taken
+in its life. The picture-taking half was running the whole time. What went dark was the screen,
+not the camera.
+
+**So you can see through it anyway.** `tools/xt1-liveview-window.py` puts the camera's view in
+a window on the laptop: about one picture a second, sometimes a few, which is enough to frame a
+shot and see what you are pointing at. Close the window before running anything else, because
+it holds the camera while it is open. Add `--serve` if you would rather have it in a browser.
+
+**Why it probably happened, and it may have been us.** In `PC SHOOT FIXED` the camera hands
+itself over to the computer, screen included — that is what the mode is for. Taking a
+photograph from the computer is exactly when that shows. The camera has been left in that mode
+since 4 November, and it cannot be changed from a screen that will not light up.
+
+**The free thing to try:** unplug the cable and press a button. If the screen comes back, it
+was the handover and nothing is broken. If it stays dark with the cable out, it is the old
+problem and tonight's photograph is innocent.
+
+One warning: do not press the shutter while it is unplugged and still in that mode. With no
+computer attached the photograph has nowhere to go, which is one of the ways this camera gets
+stuck in the first place.
+
+**One loose end, recorded but not explained:** the camera also changed its ISO from 1600 to
+1250 on its own during the session, with nothing written to it. The dull explanation is that
+ISO is on automatic and the meter moved. That would also explain the "random ISO" you have
+seen before. It has not been tested yet.

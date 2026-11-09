@@ -78,6 +78,14 @@ next, in order. The rest of the file is reference.
    the **same** device number — so this is F034's reset arm, not its re-enumeration arm.
    A bare reset is a poor suspect for the decrement; its cause stays Unknown. The other arm
    needs a real re-enumeration, i.e. one hand on the cable. → `F037`
+   **Both arms now measured, 9 November 23:32:** the reset preserved `48862`, and then two
+   disconnect/re-enumerate cycles took it to `48861`, where it stayed. The increment goes
+   with the re-enumeration, and not with the reset. Power is confounded with enumeration —
+   that separation still needs a deliberate test. **The rule that follows:** a counter read
+   carries the device number, because `003/003` and `003/005` are not a comparison. → `F040`
+   **Opened tonight:** ISO read `1250` at 23:40 having read `1600` at 23:33, with nothing
+   written. Auto ISO is the likely cause and the owner's "random ISO" report may have the
+   same mundane explanation, but it is untested. → `F041`
 
 0b. [🖐] **Experiment 7 run 6.** Run 5 is the first run where the ISO write **landed**
    (`640`, read back in-session), so the question was genuinely put to the camera. It then
@@ -297,6 +305,12 @@ next, in order. The rest of the file is reference.
    Costs nothing, improves their week. The *field* version needs the accessory, and
    whether `DeleteObject` reaches card objects from a **tethered** session is untested
    (storage is `Still` there). → `F022` §1
+   **Object deletion proved, 9 November 23:27** (`F039`): one nominated frame in `Still` was
+   deleted over PTP with `0x100B` traced and accepted, the folder empty afterwards and the
+   counter unmoved. Note that `--capture-image-and-download` has been deleting implicitly
+   since 4 November, so "never exercised" was too strong. What is still open is the **card**:
+   `FIXED` exposes `Still` only, so the accessory-relevant version needs an `MTP(PTP)`
+   session and a card object the owner nominates.
 8. [ ] **Read `expprogram`'s enumeration from whatever state the camera is in**, before
    writing anything, next time it is on the bus. Free, piggybacks on item 1, and it is the
    only way `F022` §5's Toy-Camera remedy gets checked from the state that matters. The
