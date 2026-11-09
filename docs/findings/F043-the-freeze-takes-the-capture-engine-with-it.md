@@ -168,6 +168,44 @@ re-enumeration or not at all.**
 That is why the one-shot limit is a hardware-shaped constraint rather than a driver bug, and
 why the next move belongs to hands rather than to code.
 
+### 8. The unplug test, 00:47–00:49 — the display was the host's, the body was not
+
+The cable came out at **00:47:28** (`usb 3-2: USB disconnect, device number 8`). With the
+cable out, the owner pressed DISP/BACK, then MENU/OK, then half-pressed the shutter:
+
+> *"it does nothing unplugged. i see the UI coming back but no answers"*
+> — and, asked which of these it was: *"the display is back, but the buttons do nothing at
+> all — it just sits there".*
+
+Two facts, and they belong to different failures.
+
+**(i) The dark screen was the host's, and that is now Confirmed.** The display returns when
+the cable is pulled, which is exactly what a display handover predicts and what `F038` §5(a)
+was built on. Nobody needs to explain why the screen was dark any more: the computer had it.
+
+**(ii) The body is inert with the cable out, and that is not the handover.** No button
+answered. So the unresponsiveness survived the one intervention that restored the display,
+and §7's inference — *"the freeze ends at a re-enumeration or not at all"* — is now half
+wrong: **pulling the cable restored the display and did not restore the camera.**
+
+That gives the freeze a shape it did not have this morning. It is not one event:
+
+| layer | state under the host | state with the cable out |
+|---|---|---|
+| display | dark (host owns it) | **back** |
+| capture engine | refused `0x2019` | untestable — no controls |
+| property writes | refused `0x2019` | untestable |
+| property reads | answered | untestable |
+| controls | nothing to press | **nothing happens** |
+
+The first row is benign and expected in a PC SHOOT mode. The last row is the fault, and it is
+the one that matters: **a replacement for the dead dials must survive a body that can stop
+listening to its own buttons**, and unplugging does not fix it.
+
+Scope limit: "no answers" is a handful of presses, not a survey. Which controls were tried and
+whether the power switch does anything are not recorded — the body's own switch is the one that
+has historically ended this (`F023`, `F028`), and it has not been tried here.
+
 ## Evidence
 
 - `protocol/usb-ptp/logs/exp-31-shutter-20261110-003731/06-capture-a.txt` — the good frame
@@ -195,7 +233,10 @@ why the next move belongs to hands rather than to code.
 | `USBDEVFS_RESET` clears the freeze | **Disproved** — reset issued, same device number, still refused |
 | a session-level reset clears the freeze | **Disproved** — `--reset` exit 0, probe still refused |
 | the preview path survives the freeze | **Disproved at 00:44** — `-1 Unspecified error`, though `F042` got frames at 23:34 on 9 Nov |
-| the only known recovery is a re-enumeration | **Inferred** — the 9 Nov event ended in a disconnect; nothing else has cleared one |
+| the only known recovery is a re-enumeration | **Disproved** — pulling the cable restored the display and left the body inert (§8) |
+| the dark screen is the display handover | **Confirmed** — the display returns when the cable is pulled (`F038` §5(a)) |
+| the body answers its own controls with the cable out | **Disproved** — DISP/BACK, MENU/OK, half-press: nothing (§8) |
+| the two failures are one event | **Disproved** — the cable separates them; only the display recovers |
 | the two black-screen events are the same failure | **Inferred** — same trigger, same signature, 26 hours apart |
 
 ## Limitations

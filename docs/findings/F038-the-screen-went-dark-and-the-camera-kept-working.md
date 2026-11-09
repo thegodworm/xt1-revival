@@ -84,9 +84,14 @@ not a *healthy* body either. The capture engine refuses to actuate while the scr
 has printed the sentence for a week: *"The PC SHOOT modes take control of the body."*
 The owner's documentation says the same. A body in `PC SHOOT FIXED` is not in charge of
 its own screen, and a photograph taken *from the computer* is exactly the moment that
-handover is exercised. The body has been in that mode since 4 November. **Inferred, and it
-is the leading candidate** because it predicts precisely what was observed: a dark,
-unresponsive screen on a body that answers everything else.
+handover is exercised. The body has been in that mode since 4 November. **Confirmed,
+10 November:** with the cable out the display returns (`F043` §8). It predicted exactly what
+was observed, and the observation now includes letting go of the cable.
+
+**One correction to the wording above, though.** "A dark, unresponsive screen on a body that
+answers everything else" was half right. The screen was unresponsive *because* it was the
+host's. The body was separately unresponsive: with the cable out, its buttons did nothing
+(`F043` §8). So (a) explains the screen and does not explain the body.
 
 **(b) The body's own black-screen fault, arriving in a new form.** Possible, but it has to
 explain the single actuation and the clean storage, where its recorded form has neither.
@@ -157,7 +162,8 @@ camera is fine" from the list of things this project is allowed to say.
 | nothing on this host held the device | **Confirmed** — `D073` checks, `/proc` scan |
 | the body stayed on the bus | **Confirmed** — kernel log |
 | it was a second release / fault 2 | **Disproved** for tonight — counter moved by one |
-| the mode handed the display to the host | **Inferred** — leading candidate |
+| the mode handed the display to the host | **Confirmed** — the display returns when the cable is pulled (`F043` §8) |
+| the body answered its own controls behind the dark screen | **Disproved** — with the cable out, every button pressed did nothing |
 | the exact time the screen went dark | **Unknown** — the report is "after the photo" |
 | what caused the two re-enumerations at 23:31 | **Unknown** |
 
@@ -167,15 +173,17 @@ camera is fine" from the list of things this project is allowed to say.
   photographed it, and the LCD cannot be read over USB.
 - **The screen's own state is unobservable from here.** `F042` shows the camera's *view*
   reaches the host. It does not show whether the LCD is being fed a signal and failing.
-- **The leading candidate is not tested.** Distinguishing (a) from (b) needs the cable out,
-  which is a human action.
+- ~~**The leading candidate is not tested.**~~ **Tested 10 November** — (a) holds for the
+  display, and the body's inertness is a separate failure (`F043` §8).
 - The two re-enumerations nine minutes later are unexplained and may belong to the same
   event or to nothing at all. They are recorded, not interpreted.
 
 ## Next action
 
-1. **The free test:** unplug the cable and press a button. Screen returns → (a), the
-   handover. Screen stays dark → (b), and tonight's capture is innocent (`RECOVERY`).
+1. ~~**The free test:** unplug the cable and press a button.~~ **Done 10 November 00:47–00:49:
+   the screen returns, (a) confirmed — and the body's buttons still do nothing.** So the
+   handover is real and is not the whole fault: what remains is a body that stops answering
+   its own controls and does not recover when the cable is pulled (`F043` §8).
 2. **Do not press the shutter while unplugged in `FIXED`** — a frame with no destination is
    the mechanism that wedges this body (`F018`, `D053`, `F023` §5).
 3. If (a) holds, the standing handback rule (`D053`) is what prevents a repeat: get the body
