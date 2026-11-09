@@ -65,6 +65,7 @@ if [ -z "$OUT" ]; then
   OUT="protocol/usb-ptp/logs/liveview-$(date +%Y%m%d-%H%M%S)"
 fi
 mkdir -p "$OUT" || { echo "error: cannot create $OUT" >&2; exit 2; }
+OUT_ABS="$(cd "$OUT" && pwd)"
 
 # The environment script prints a banner and is the only source of the pinned wrapper
 # (D047). Its output goes to the log rather than the terminal, and a failure to source
@@ -81,7 +82,7 @@ lsusb -d 04cb:02bf >"$OUT/01-bus.txt" 2>&1 || echo "(camera not on the bus)" | t
 got=0
 
 for i in $(seq 1 "$FRAMES"); do
-  target="$OUT/lv-$(printf '%03d' "$i").jpg"
+  target="$OUT_ABS/lv-$(printf '%03d' "$i").jpg"
   # gphoto2 writes the preview under its own name (thumb_*.jpg), so compare the set of
   # files before and after rather than assuming the name we asked for. A `-newer`
   # comparison is NOT good enough: the reference file is created a second earlier and
@@ -89,7 +90,10 @@ for i in $(seq 1 "$FRAMES"); do
   # missing while thumb_lv-001.jpg was sitting on disk. Count the diff, not the clock.
   before_list="$(find "$OUT" -maxdepth 1 -name '*.jpg' -printf '%f\n' 2>/dev/null | sort)"
 
-  xt1-gphoto2 --capture-preview --filename "$target" >"$OUT/frame-$(printf '%03d' "$i").txt" 2>&1
+  # gphoto2 drops tmpfileXXXXXX in the CURRENT DIRECTORY rather than beside --filename,
+  # so the call is made from the output directory to keep the repo clean.
+  ( cd "$OUT_ABS" && xt1-gphoto2 --capture-preview --filename "$target" ) \
+    >"$OUT/frame-$(printf '%03d' "$i").txt" 2>&1
   rc=$?
 
   after_list="$(find "$OUT" -maxdepth 1 -name '*.jpg' -printf '%f\n' 2>/dev/null | sort)"

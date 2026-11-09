@@ -1,0 +1,7 @@
+xt1-env ready
+  gphoto2 : /home/thegodworm/.local/xt1-tools/usr/bin/gphoto2 (user-local prefix /home/thegodworm/.local/xt1-tools)
+  camera  : Fujifilm X-T1, USB 04cb:02bf
+  logs    : /home/thegodworm/Projects/XT1-Revival/xt1-revival/protocol/usb-ptp/logs
+  use     : xt1-gphoto2 --auto-detect
+xt1-gphoto2: pinned to usb:003,005 (D047)
+Saving file as /home/thegodworm/Projects/XT1-Revival/xt1-revival/protocol/usb-ptp/logs/liveview-20261109-234148/thumb_lv-002.jpg

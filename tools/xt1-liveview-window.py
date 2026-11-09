@@ -101,6 +101,9 @@ def grab(workdir: Path) -> bytes | None:
         subprocess.run(
             [str(GPHOTO), "--capture-preview", "--filename", str(workdir / "lv.jpg")],
             capture_output=True, timeout=30, check=False,
+            # gphoto2 drops tmpfileXXXXXX in the CURRENT DIRECTORY, not beside
+            # --filename, which is how a run left one in the repo root at 23:41.
+            cwd=str(workdir),
         )
     except subprocess.TimeoutExpired:
         return None
