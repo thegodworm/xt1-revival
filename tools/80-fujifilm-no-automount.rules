@@ -1,0 +1,58 @@
+# XT1 Revival — stop the desktop auto-mounting the X-T1.
+#
+# WHY THIS EXISTS
+#
+# Pop!_OS runs gvfs-gphoto2-volume-monitor, which watches for any device udev
+# has marked ID_GPHOTO2=1 and immediately mounts it by spawning gvfsd-gphoto2.
+# That worker opens a PTP session and holds USB interface 0 for as long as the
+# camera stays plugged in. Measured on 9 Nov 2026 at 10:41:
+#
+#     /proc/<gvfsd-gphoto2>/fd/13 -> /dev/bus/usb/003/003
+#     /run/user/1000/gvfs/gphoto2:host=04cb_USB_PTP_Camera_5933...
+#
+# Two consequences:
+#
+#   1. Every experiment in this project has had to contend for the interface
+#      with the desktop (D012). "Could not claim the USB device" is this.
+#   2. In the PC SHOOT tethered modes the camera hands authority to whichever
+#      host owns the session. The desktop takes that authority within a second
+#      of the cable going in, and never gives it back, and is not a tethering
+#      client -- so the camera is under the control of something that will
+#      never drive it.
+#
+# This rule clears the marker for the X-T1's normal personality only, so the
+# volume monitor ignores it and nothing auto-opens a session. The camera still
+# enumerates normally and gphoto2 / our own tools still reach it on demand.
+#
+# SCOPE
+#
+#   04cb:02bf   the X-T1's normal imaging personality   <- this rule
+#   04cb:ff80   the service (jig) personality           <- NOT touched;
+#               that one is handled by 60-fujifilm-jig.rules
+#
+# It writes nothing to the camera. A udev rule only annotates a device node.
+#
+# INSTALL (run from anywhere -- no cd required):
+#
+#   sudo tee /etc/udev/rules.d/80-fujifilm-no-automount.rules >/dev/null <<'EOF'
+#   ACTION=="add|change", SUBSYSTEM=="usb", ENV{ID_VENDOR_ID}=="04cb", ENV{ID_MODEL_ID}=="02bf", ENV{ID_GPHOTO2}="", ENV{GPHOTO2_DRIVER}=""
+#   EOF
+#   sudo udevadm control --reload-rules
+#
+# It binds at the NEXT enumeration, so unplug and replug the camera after
+# installing. Verify with:
+#
+#   udevadm info -q property -n /dev/bus/usb/<bus>/<dev> | grep GPHOTO
+#       -> should print nothing, or empty values
+#   pgrep -x gvfsd-gphoto2
+#       -> should print nothing while the camera is plugged in
+#
+# UNINSTALL:
+#
+#   sudo rm /etc/udev/rules.d/80-fujifilm-no-automount.rules
+#   sudo udevadm control --reload-rules
+#
+# The number 80 matters: it must sort AFTER 60-libgphoto2-6t64.rules, which is
+# the rule that sets ID_GPHOTO2=1 in the first place.
+
+ACTION=="add|change", SUBSYSTEM=="usb", ENV{ID_VENDOR_ID}=="04cb", ENV{ID_MODEL_ID}=="02bf", ENV{ID_GPHOTO2}="", ENV{GPHOTO2_DRIVER}=""

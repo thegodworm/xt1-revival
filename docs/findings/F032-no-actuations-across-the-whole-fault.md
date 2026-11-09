@@ -74,6 +74,8 @@ This claim depends entirely on the counter being monotonic and not reset-clearab
 were tested against the record rather than taken on faith:
 
 - **Monotonic.** Nine readings across five days, never once lower than its predecessor.
+  **WITHDRAWN 2026-11-09 00:27 — the counter has since been observed to go down.** See
+  the second amendment at the foot of this finding, and `F034`.
 - **Survives a factory reset.** The body factory-reset itself on the morning of 6 November
   (owner-confirmed, with the date-and-time prompt as the discriminator). The counter read
   **48825 before and 48849 after** — it rose through the reset. So the reset does not zero
@@ -116,6 +118,36 @@ lacked. What it does *not* settle is interpretation, below.
 >
 > The control is blocked on one menu item (`SHOOT WITHOUT LENS` → `ON`) and should be the
 > first thing re-run after it.
+
+> ### AMENDED 2026-11-09 00:27 — the control PASSED, and the same session broke pillar 2
+>
+> The owner set `SHOOT WITHOUT LENS` → `ON`. The control then ran and **passed**: one host
+> capture took the counter **48859 → 48860** and delivered a real 568 KB frame
+> (`X-T1`, `Ver5.52`, 1/250, 50 mm). **The counter is not frozen**, and the frozen-counter
+> alternative raised in the amendment above is **closed**. → `F034`
+>
+> **But five minutes later the counter read `48859` again.** Two independent invocations had
+> recorded `48860`; the third read, after a `USBDEVFS_RESET` and a spontaneous
+> re-enumeration, was lower. **So the monotonicity claim in §"Why one reading bounds a
+> window" is withdrawn.**
+>
+> That matters to this finding specifically, not just in general. If an increment can be
+> held in volatile memory and lost when the USB stack restarts, **a count that did not move
+> no longer establishes that no frames were taken** — and the body power-cycled and
+> re-enumerated repeatedly across the two days nobody was watching.
+>
+> What survives, and why the headline still holds:
+>
+> - The **6 November factory reset** is untouched: the count rose *through* it
+>   (48825 → 48849). A software reset flushes; a bus reset does not.
+> - `F033`'s mechanical argument is now the **stronger** of the two. With
+>   `SHOOT WITHOUT LENS = OFF` the release is gated shut, so the body cannot expose at all,
+>   and that conclusion never depended on the counter. It started as corroboration for this
+>   finding and has ended up carrying it.
+>
+> So: **headline retained, its own evidence downgraded.** This finding is no longer the
+> reason to believe the camera took no photographs; `F033` is. The open question is when the
+> lens gate closed, which would decide how much of the fault window it covers.
 
 ## Two readings, and I am not choosing between them
 

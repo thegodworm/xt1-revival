@@ -64,6 +64,17 @@ can write.
 different symptom). The standing advice that re-enumeration is the remedy to try first is
 withdrawn for the release.
 
+> **AMENDED 2026-11-09 00:27 — the tool was never doing the thing that works.** `F034`
+> tested it against the *property-write* blockade too, and it failed there as well — then an
+> unprompted re-enumeration lifted that blockade on the identical command minutes later. The
+> difference is visible in one number: `USBDEVFS_RESET` returns the body at **the same USB
+> device number** (`008` → `008`), while a genuine re-enumeration changes it (`008` → `009`).
+>
+> So this verdict is **correct as written but for a sharper reason than it gives**: the tool
+> is not a weak version of re-enumeration, it is a different event. The 5 November
+> observation that re-enumeration lifts the blockade is **not** refuted by this run and
+> should not be read as refuted — only the host-side tool is. See `F034`.
+
 ### The discriminator: property writes land while the release is refused
 
 ```

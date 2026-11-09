@@ -1,0 +1,48 @@
+xt1-env ready
+  gphoto2 : /home/thegodworm/.local/xt1-tools/usr/bin/gphoto2 (user-local prefix /home/thegodworm/.local/xt1-tools)
+  camera  : Fujifilm X-T1, USB 04cb:02bf
+  logs    : /home/thegodworm/Projects/XT1-Revival/xt1-revival/protocol/usb-ptp/logs
+  use     : xt1-gphoto2 --auto-detect
+xt1-gphoto2: pinned to usb:003,009 (D047)
+
+*** Error ***              
+PTP I/O Error
+*** Error (-7: 'I/O problem') ***       
+
+Label: ISO Speed
+Readonly: 0
+Type: RADIO
+Current: 640
+Choice: 0 100
+Choice: 1 200
+Choice: 2 250
+Choice: 3 320
+Choice: 4 400
+Choice: 5 500
+Choice: 6 640
+Choice: 7 800
+Choice: 8 1000
+Choice: 9 1250
+Choice: 10 1600
+Choice: 11 2000
+Choice: 12 2500
+Choice: 13 3200
+Choice: 14 4000
+Choice: 15 5000
+Choice: 16 6400
+Choice: 17 12800
+Choice: 18 25600
+Choice: 19 51200
+Choice: 20 4294967295
+END
+Waiting for 900 seconds for events from camera. Press Ctrl-C to abort.
+For debugging messages, please use the --debug option.
+Debugging messages may help finding a solution to your problem.
+If you intend to send any error or debug messages to the gphoto
+developer mailing list <gphoto-devel@lists.sourceforge.net>, please run
+gphoto2 as follows:
+
+    env LANG=C gphoto2 --debug --debug-logfile=my-logfile.txt --port usb:003,009 --set-config iso=640 --get-config iso --capture-tethered=900s --filename /home/thegodworm/Projects/XT1-Revival/xt1-revival/protocol/usb-ptp/logs/exp-07-run5-20261109-002410/frame-shutter-%n.%C
+
+Please make sure there is sufficient quoting around the arguments.
+

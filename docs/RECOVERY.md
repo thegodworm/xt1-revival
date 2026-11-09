@@ -249,6 +249,39 @@ battery comes out.
 
 ---
 
+## Step 1b — the computer may be holding your camera, and this is new
+
+**This machine takes control of the camera about a second after you plug the cable in,
+and never gives it back.** Measured on 9 November: the desktop's own photo service had
+opened a session on the camera and was holding its USB connection, with nothing of ours
+running.
+
+That matters because the two `PC SHOOT` modes hand authority to whichever computer owns
+the session. On this machine that is the desktop file manager's photo service — which
+takes the authority and then never drives the camera. So in a `PC SHOOT` mode, plugging
+in has been putting your camera under the control of something that will never use it.
+
+**The permanent fix is one line, and it writes nothing to the camera:**
+
+```
+sudo tee /etc/udev/rules.d/80-fujifilm-no-automount.rules >/dev/null <<'EOF'
+ACTION=="add|change", SUBSYSTEM=="usb", ENV{ID_VENDOR_ID}=="04cb", ENV{ID_MODEL_ID}=="02bf", ENV{ID_GPHOTO2}="", ENV{GPHOTO2_DRIVER}=""
+EOF
+sudo udevadm control --reload-rules
+```
+
+Then unplug and replug the camera — the rule only binds at the next connection. The
+camera still appears to the computer and our tools still reach it; it just stops being
+grabbed automatically. The full file, with how to check it worked and how to remove it,
+is `tools/80-fujifilm-no-automount.rules`.
+
+**Being straight about how much this explains:** it is not the whole story for a camera
+that will not switch off. Your camera was unplugged for the ten hours before you reported
+that symptom, so no computer was holding it then. The mode itself (Step 2) is the better
+suspect; this is an aggravator on top.
+
+---
+
 ## Step 2 — put the connection mode back
 
 `MENU → SET UP (wrench) → CONNECTION SETTING → PC CONNECTION MODE → MTP(PTP)`
@@ -260,8 +293,10 @@ tethered mode *after* the cable is unplugged, and it writes photographs **only t
 computer, never to the memory card** — so a picture taken with no computer attached has
 nowhere to go, and sits there unfinished.
 
-We left your camera in `PC SHOOT FIXED` from 4 to 7 November. That was our mistake, and
-it is a candidate cause of the state you found it in.
+We left your camera in `PC SHOOT FIXED` from 4 November onwards, apart from one interval
+when it was found in `MTP(PTP)` on the 8th, and it was back in `PC SHOOT FIXED` on the
+9th. That was our mistake, and it is the leading candidate cause of the state you found
+it in — it is the one explanation that works whether or not the cable is plugged in.
 
 `MTP(PTP)` has a bonus: the memory card appears on the computer like a USB stick, so you
 can review and delete photographs from there. That replaces the two dead rear buttons for
@@ -283,8 +318,8 @@ camera look completely broken, so the checklist stays — only its stated reason
 
 | setting | set it to | why |
 |---|---|---|
-| `SET UP → SHOOT WITHOUT LENS` | **ON** | Default is `OFF`, and with `OFF` **the shutter will not fire at all** on your manual lens. This cost a whole session to work out on 6 November — **and as of 9 November 00:20 it appears to be `OFF` again.** The camera is on the cable, property writes land, and every attempt to fire is refused: the exact same signature (`F033`). It is almost certainly this, and it is currently blocking three measurements. Do this one first. |
-| `SET UP → POWER MANAGEMENT → AUTO POWER OFF` | **OFF** | Otherwise the camera drops off the cable mid-experiment. It has interfered with a large share of the sessions on record. |
+| `SET UP → SHOOT WITHOUT LENS` | **ON** | Default is `OFF`, and with `OFF` **the shutter will not fire at all** on your manual lens. This cost a whole session to work out on 6 November and it reverted again by 9 November. **Set correctly as of 9 November 00:18 — verified by the camera actually taking a photograph.** Re-check it after any battery change or reset. |
+| `SET UP → POWER MANAGEMENT → AUTO POWER OFF` | **OFF** | Otherwise the camera drops off the cable mid-experiment. **Still the single biggest obstacle: seven sessions have now been cut short this way, including Experiment 7 run 5 on 9 November, which died ~3 minutes into a 15-minute window after the setting was reportedly already `OFF`.** If it is set to `OFF` and the body still leaves the bus, that is itself worth knowing — say so. |
 | `SET UP → MOUNT ADAPTOR SETTING` | focal length (50 mm) | Puts a focal length in the photograph's EXIF, which is otherwise blank. |
 
 And the clock, which is worth 20 seconds: your camera's time has been running **12 hours
@@ -317,9 +352,17 @@ it narrows things down.
 **First, know this: as of 9 November the camera had recorded no exposures at all.**
 
 Its own shutter count read **48859** before the fault was first reported (6 Nov 23:18) and
-**48859** after it was cleared (9 Nov 00:04). That count only rises and a factory reset does
-not clear it — both checked against the record. **Zero actuations across 49 hours containing
+**48859** after it was cleared (9 Nov 00:04). **Zero actuations across 49 hours containing
 every reported occurrence**, including the fresh-battery one. → `F032`
+
+> **Amended 9 Nov 00:27.** The claim that the count "only rises" is **withdrawn** — it was
+> observed going **48860 → 48859** across a USB reset, so an increment can be lost. A static
+> count no longer proves no photographs were taken. → `F034`
+>
+> **The conclusion survives on different evidence**: `SHOOT WITHOUT LENS` had reverted to
+> `OFF`, which gates the shutter shut on your manual lens. A body that cannot open its
+> shutter cannot expose, and that does not depend on the counter. What is *not* pinned down
+> is when that setting reverted, which decides how much of the fault window it covers.
 
 So the body was very probably **not photographing**. Treat this as a camera failing to finish
 **starting up** — shutter cycling as part of a boot sequence that then halts — rather than a

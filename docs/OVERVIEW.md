@@ -7,7 +7,61 @@ If you want the engineering detail, read [`RESEARCH.md`](RESEARCH.md) afterwards
 *are* an agent picking this project up, read [`AGENT-GUIDE.md`](AGENT-GUIDE.md) instead —
 this document is deliberately not precise enough to work from.
 
-**As of 8 November 2026.** Written after 24 investigations over six days.
+**As of 9 November 2026.** Written after 35 investigations over seven days.
+
+---
+
+## 0aa. No, the firmware was never touched — and this computer has been holding your camera
+
+Two answers, because you asked one of them directly on 8 November.
+
+### The firmware is untouched, and here is how that is known rather than claimed
+
+Every time your camera is plugged in, Linux writes down the firmware version the camera
+announces about itself — before any program talks to it, and independently of anything
+we run. Across **53 connections between 24 October and 9 November, it has said `5.52`
+every single time.** Not one different value, including the connection six minutes before
+this was written.
+
+On top of that: no command that could write firmware has ever been sent. The three that
+could — two that write the camera's calibration memory, one that uploads firmware — were
+blocked from the start, and the block was tested by actually trying them against your
+camera and watching them be refused.
+
+Your settings have changed. Twice, and both times it was your camera doing it to itself:
+a factory reset on 6 November, and the clock and language going each time the battery
+comes out, because the little backup cell inside no longer holds a charge. Settings are
+not firmware. The firmware is the same firmware.
+
+### This computer takes control of your camera about a second after you plug it in
+
+This one is new, it was never looked for, and it is measured rather than suspected.
+
+Pop!_OS has a built-in photo service that spots any camera on the cable and immediately
+opens a connection to it, so that the camera can show up in your file manager. It then
+**holds that connection for as long as the camera stays plugged in.** Checked on
+9 November with nothing of ours running: it had your camera, and had had it for four
+minutes.
+
+That matters because of how the `PC SHOOT` modes work. In those modes the camera hands
+control to whichever computer program opens the connection first. On this machine that
+has been the file manager's photo service — which takes control and then never does
+anything with the camera. So your camera has been obeying a program that was only ever
+going to look at it.
+
+**It is released now.** And there is a one-line permanent fix that stops the grabbing
+without stopping anything useful — it is in [`RECOVERY.md`](RECOVERY.md), Step 1b, and it
+writes nothing to the camera.
+
+**Being honest about how much this explains.** Not the whole power-switch problem. Your
+camera was unplugged for the ten hours before you reported it, and no computer was
+holding it then. The connection mode itself is the better suspect: `PC SHOOT FIXED` keeps
+the camera *thinking* it is tethered even with the cable out. Putting it back to
+`MTP(PTP)` is Step 2 on the same page.
+
+**And one thing I cannot explain at all:** the display drawing its widgets on top of each
+other. I have no mechanism for that and I am not going to invent one. There is a free
+check that would narrow it — does it also happen in `MTP(PTP)`?
 
 ---
 
@@ -129,10 +183,27 @@ rule that out — it just no longer explains more than the alternatives.
 **Your camera did not take any photographs.** This is the thing worth knowing, and it is
 measured rather than argued.
 
-Your camera keeps its own count of how many times the shutter has ever fired. That count
-only ever goes up, and a factory reset does not clear it — both checked against this
-project's own five days of readings, not assumed. So a single reading taken now tells you
-about every hour since the last one, even the hours when nothing was watching.
+Your camera keeps its own count of how many times the shutter has ever fired.
+
+> **Correction, 9 November 00:27.** The paragraph that used to sit here said that count
+> "only ever goes up", and that a single reading therefore tells you about every hour since
+> the last one. **I have had to withdraw that.** The count was read as **48860** twice, and
+> then as **48859** five minutes later, after the camera's USB connection was reset. It went
+> *down*.
+>
+> Why that matters here: if the camera can forget a count when it restarts, then a count
+> that hasn't moved **no longer proves that no photographs were taken** — and your camera
+> restarted many times across the days nobody was watching.
+>
+> **The conclusion below still holds, but for a different reason.** There is a separate,
+> simpler piece of evidence: one menu setting on your camera (`SHOOT WITHOUT LENS`) had
+> reverted to `OFF`, and with it off the camera **physically refuses to open the shutter**
+> on your manual lens. A camera that cannot open its shutter cannot take a photograph, and
+> that argument does not rely on the counter at all. That is now what the finding rests on.
+>
+> One thing did get *better*: the counter is **not broken**. A test photograph taken from
+> the computer moved it 48859 → 48860 and produced a real image file, so the readings are
+> coming from a working instrument.
 
 | | |
 |---|---|

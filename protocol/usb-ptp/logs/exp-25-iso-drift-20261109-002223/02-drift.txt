@@ -1,0 +1,8 @@
+00:22:33  iso=1000
+00:22:39  iso=1000
+00:22:45  iso=<unreadable>
+00:22:51  iso=<unreadable>
+00:22:57  iso=<unreadable>
+00:23:04  iso=5000
+00:23:10  iso=4000
+00:23:17  iso=<unreadable>

@@ -10,6 +10,29 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` not started · `[🖐]` needs t
 Everything below this section is the full historical record. These are what is actually
 next, in order. The rest of the file is reference.
 
+0000. [🖐] **Stop this computer grabbing the camera, and hand the connection mode back.**
+   Measured 9 November 10:41, with no agent running and no experiment in flight: the
+   desktop's `gvfsd-gphoto2` was holding `/dev/bus/usb/003/003` with an open PTP session
+   four minutes after the camera enumerated, and the camera was mounted at
+   `/run/user/1000/gvfs/gphoto2:host=04cb_...`. In a `PC SHOOT` mode the camera hands
+   authority to whichever host owns the session — so the tethering host has been the file
+   manager's photo service, which takes authority and never drives the camera. → `F035`,
+   `D073`
+   **Released for now** (`pkill -x gvfsd-gphoto2`, confirmed not respawning over 30 s,
+   interface free). **Permanent fix needs one `sudo` line from the owner:**
+   `tools/80-fujifilm-no-automount.rules` — syntax-verified, heredoc form diffed
+   byte-identical to the file, **not installed**, so its effect is unverified.
+   Also owner-side, and the better suspect for the power switch:
+   `PC CONNECTION MODE` → `MTP(PTP)`. `PC SHOOT FIXED` keeps the body in tethered mode
+   even unplugged, which is the one account that works whether or not the cable is in —
+   and the body was off the bus for the ten hours before the symptom was reported, so a
+   held host session **cannot** be the whole cause. Inferred; premise is an X-T2/3/4 guide.
+   Open and unexplained: the display drawing widgets over each other. No mechanism
+   offered. The discriminator costs nothing — does it happen in `MTP(PTP)` too?
+   Closed in the same session: **the firmware was never touched.** 53 normal-mode
+   enumerations, 24 Oct – 9 Nov, every one `bcdDevice= 5.52`, read by the kernel from the
+   camera's own USB descriptor. Plus a fresh census of every command ever sent. → `F035`
+
 000. [🖐] **`MENU` → `SET UP` → `SHOOT WITHOUT LENS` → `ON`. Twenty seconds, and it is
    ahead of everything.** Measured 9 November 00:13–00:20: the body is on the cable in
    `PC SHOOT FIXED` (confirmed, 168 properties), **property writes land** (ISO 1250 → 320 →
@@ -29,6 +52,29 @@ next, in order. The rest of the file is reference.
    While in the menu, finish `docs/RECOVERY.md` Step 4: `AUTO POWER OFF` → `OFF` (owner
    reports done 23:08, which accounts for the 00:06:53 disconnect) and `MOUNT ADAPTOR
    SETTING` → 50 mm.
+   ✅ **CLOSED 9 November 00:18 — the owner set it, and the camera proved it by firing.**
+   One host capture took `shuttercounter` **48859 → 48860** and delivered a real 568 KB
+   frame (`X-T1`, `Ver5.52`, 1/250, **50 mm** — so the mount-adaptor item is done too).
+   The `F032` counter control therefore **PASSED**: the counter is not frozen. All three
+   measurements are unblocked. → `F034`
+   *Two things came out of the same window and are now the live items:* the counter was
+   subsequently read **48859** again, breaking monotonicity (item 0a below), and Experiment 7
+   run 5 got its write to land for the first time before the body left the bus (item 0b).
+
+0a. [🤖] **Re-measure the shutter counter across a deliberate `USBDEVFS_RESET`, reading it
+   either side.** The count went **48860 → 48860 → 48859** on 9 November, the decrement
+   bracketed by a host-issued bus reset *and* a spontaneous re-enumeration — neither
+   separated. If an increment can be lost on a USB-stack restart, a static count does not
+   prove zero exposures, which is why `F032`'s monotonicity pillar is withdrawn. Costs
+   nothing but the cable and needs nobody present. → `F034`
+
+0b. [🖐] **Experiment 7 run 6.** Run 5 is the first run where the ISO write **landed**
+   (`640`, read back in-session), so the question was genuinely put to the camera. It then
+   hit `PTP I/O Error` and left the bus ~3 minutes into a 15-minute window, before any press.
+   **The write is no longer the obstacle; bus stability is** — seven sessions have now been
+   cut short this way. Also established: the write blockade lifts on a **genuine
+   re-enumeration** (USB device number changes) and **not** on `USBDEVFS_RESET` (number
+   unchanged), which is why the reset tool kept failing. → `F034`
 
 00. [🖐] **Power. Ahead of every other item, including the ones below that claim to be
    first.** As of 8 November the body **has not appeared on the USB bus at all** — zero
@@ -82,9 +128,14 @@ next, in order. The rest of the file is reference.
    **Narrowed hard on 9 November, and it reframes the fault: the camera recorded ZERO
    shutter actuations across the entire episode.** Its own count read **48859 on 6 Nov 23:18**
    — before the first report — and **48859 on 9 Nov 00:04**, after the clearance. The counter
-   is monotonic over nine readings and **rose through** the 6 November factory reset
-   (48825 → 48849), so it is reset-proof and one reading bounds the whole unwatched window.
+   **rose through** the 6 November factory reset (48825 → 48849), so it is reset-proof.
    **49 hours, every reported occurrence, zero exposures.** → `F032`
+   ⚠️ **Amended 9 Nov 00:27: the monotonicity half of that is WITHDRAWN.** The counter was
+   observed going **48860 → 48859** across a USB reset, so an increment can be lost and a
+   static count no longer bounds the unwatched window on its own. The zero still stands, now
+   carried by `F033`'s mechanical gate (`SHOOT WITHOUT LENS = OFF` → the release is shut, so
+   the body cannot expose) rather than by the counter. The counter itself is **not frozen** —
+   that control passed. → `F034`
    Two readings, not separated: **(a)** the "two shoots" were never exposures, which puts a
    **startup/initialisation fault** on the list for the first time and accounts for the black
    screen and the ignored power switch; or **(b)** stranded captures go uncounted, under which

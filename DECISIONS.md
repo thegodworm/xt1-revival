@@ -4,6 +4,50 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ---
 
+## D073 — Enumerate everything on the host that holds the camera, before interpreting what the camera does
+
+**Date:** 2026-11-09 · **Status:** accepted
+
+**Decision.** Before drawing any conclusion about the camera's behaviour, establish what on
+this host currently holds its USB interface — not just what *this project* is running. The
+check is three commands and it goes in the session preamble:
+
+```
+pgrep -ax gvfsd-gphoto2
+ls -l /proc/<pid>/fd | grep usb
+ls -1d /run/user/1000/gvfs/gphoto2*
+```
+
+A session may not be interpreted as "the camera is under our control" until that returns
+nothing.
+
+**Why.** On 9 November the desktop's `gvfsd-gphoto2` was found holding
+`/dev/bus/usb/003/003` with an open PTP session, four minutes after the camera enumerated,
+with no agent running and no experiment in flight (`F035`). In the `PC SHOOT` modes the
+camera hands authority to whichever host owns the session — so for much of this project the
+tethering host has been the file manager's photo service, which takes authority and then
+never drives the camera.
+
+This is a new error class and the existing guards do not reach it. `D019`, `D023`, `D027`,
+`D042`, `D045`, `D061` and `D069` all interrogate *our own* instrument: did the write land,
+did the invocation run, did the scan examine what it claimed, could the pattern match. Every
+one of them presumes we are the only party talking to the camera. None asks **who else is
+holding it.**
+
+The symptom is the dangerous kind: it produces no error. It produces camera behaviour that
+looks like the camera's own, measured through a correct instrument, while a second host owns
+the session.
+
+`D012` recorded this same software on 2026-11-04 as a *nuisance* — the cause of
+`Could not claim the USB device` — and the remedy was to kill it and carry on. What was
+missed is that its hold is not only an obstacle to us; it is an input to the camera.
+
+**Reverses if:** `tools/80-fujifilm-no-automount.rules` is installed and verified, at which
+point the desktop stops grabbing this body and the check becomes a formality rather than a
+gate. Keep the check regardless — a future host or desktop service reintroduces it.
+
+---
+
 ## D072 — No DRIVE write while the owner is away, authorisation notwithstanding
 
 **Date:** 2026-11-09 · **Status:** accepted

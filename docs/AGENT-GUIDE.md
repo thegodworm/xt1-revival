@@ -194,6 +194,19 @@ its own trap. Read the verification, then commit as a separate step.
 Start:
 
 - [ ] `lsusb | grep -i 04cb` — which personality, or none
+- [ ] **who else holds the camera (D073).** Not just our own processes — the desktop's
+      photo service grabs this body within about a second of the cable going in and holds
+      an open PTP session for as long as it stays plugged in. In a `PC SHOOT` mode that
+      makes it the tethering host. Produces *no error*; produces camera behaviour that
+      looks like the camera's own:
+      ```
+      pgrep -ax gvfsd-gphoto2
+      ls -l /proc/<pid>/fd | grep usb
+      ls -1d /run/user/1000/gvfs/gphoto2*
+      ```
+      Release with `pkill -x gvfsd-gphoto2` — **`-x`, never `-f`**, which has killed this
+      project's own shell twice. Do not call the camera "under our control" until all
+      three return nothing.
 - [ ] read any logs left by the previous run **before acting**; a killed run often left real
       results and sometimes left a wrong verdict needing retraction
 - [ ] `git status` — a previous run may have died mid-commit
