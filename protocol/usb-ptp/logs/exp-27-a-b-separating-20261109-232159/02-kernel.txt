@@ -1,0 +1,1 @@
+nov 09 23:17:45 pop-os kernel: usb 3-2: New USB device found, idVendor=04cb, idProduct=02bf, bcdDevice= 5.52

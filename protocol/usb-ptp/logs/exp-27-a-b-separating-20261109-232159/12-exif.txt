@@ -1,0 +1,6 @@
+ISO                             : 1600
+ExposureTime                    : 1.9
+FNumber                         : undef
+Model                           : X-T1
+DateTimeOriginal                : 2026:11:10 00:22:02
+ExposureProgram                 : Aperture-priority AE

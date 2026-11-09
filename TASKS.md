@@ -73,6 +73,11 @@ next, in order. The rest of the file is reference.
    6 November. `F032`'s fault window stays bracketed at `48859` either side and that
    finding is untouched — this only fixes what "now" means. Re-reading both properties in
    one session converts the `<<16` relation from Observed to Confirmed. → `F036`
+   **Reset arm measured 9 November 23:22:** the count held `48862 → 48862` either side of a
+   deliberate `USBDEVFS_RESET` (both instruments, +4 s and +7 s), and the body returned at
+   the **same** device number — so this is F034's reset arm, not its re-enumeration arm.
+   A bare reset is a poor suspect for the decrement; its cause stays Unknown. The other arm
+   needs a real re-enumeration, i.e. one hand on the cable. → `F037`
 
 0b. [🖐] **Experiment 7 run 6.** Run 5 is the first run where the ISO write **landed**
    (`640`, read back in-session), so the question was genuinely put to the camera. It then

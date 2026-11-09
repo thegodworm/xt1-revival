@@ -165,6 +165,19 @@ Nothing measured distinguishes these. The record constrains (b) only this far: t
 is known to count card-saved and host-delivered frames, and a stranded frame is neither, so
 (b) is a live possibility rather than a stretch.
 
+> **AMENDED 2026-11-09 23:22 — the separating test ran, and (b) did not survive in the form
+> it was written.** A host-triggered capture in `PC SHOOT FIXED` with the download declined
+> took the counter **48861 → 48862** immediately, before anything was retrieved, while the
+> frame sat in `/store_10000001/DSCF0001.jpg` (EXIF ISO 1600, 1.9 s, 4896×3264). Both
+> instruments moved before any delivery. So a frame with no destination still counted, and
+> the zero no longer needs an uncounted-frame account: the camera was not completing
+> captures at all. That is reading (a), and `F033`'s mechanical gate is what carries it.
+>
+> **The hole left open, deliberately:** the fault's frames had **no host attached**, and this
+> test's frame had one. A body that cannot complete `InitiateCapture` with nothing on the
+> cable could still go uncounted, so (b) is **narrowed to the no-host case**, not Disproved.
+> → `F037`
+
 **What would separate them:** a single host-triggered capture in `PC SHOOT FIXED` with the
 host declining the download, then a counter read. That produces a frame with nowhere to go
 on purpose, under control, and asks whether it counted. It needs the camera and ten

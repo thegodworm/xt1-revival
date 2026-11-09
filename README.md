@@ -24,7 +24,7 @@ findings; where a synthesis and a finding disagree, the finding wins ([D048](DEC
 | **anyone wanting a film look, or a settings backup** | **[`recipes/README.md`](recipes/README.md)** | the recipe schema, the two fields of the directive's own example that cannot be applied, and why `recipe capture` is this body's only settings backup |
 
 Primary sources, authoritative over all five: [`docs/findings/`](docs/findings/)
-(F001–F036), [`DECISIONS.md`](DECISIONS.md) (D001–D073),
+(F001–F037), [`DECISIONS.md`](DECISIONS.md) (D001–D073),
 [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md),
 [`protocol/usb-ptp/capability-matrix.md`](protocol/usb-ptp/capability-matrix.md).
 

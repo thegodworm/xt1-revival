@@ -1,0 +1,4 @@
+before reset        : 48862   d154>>16 48862
+after reset +4s     : 48862   d154>>16 48862
+after reset +7s     : 48862   d154>>16 48862
+reset rc            : 0

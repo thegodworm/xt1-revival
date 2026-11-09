@@ -1,0 +1,5 @@
+shuttercounter 48861
+d154 -1092812800 (>>16 48861)
+expprogram A
+iso 1600
+capturemode Self-timer

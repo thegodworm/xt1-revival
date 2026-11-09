@@ -362,6 +362,14 @@ every reported occurrence**, including the fresh-battery one. → `F032`
 > ordinary use since has advanced it. Anything measured from here compares against
 > **`48861`**. → `F036`
 
+> **Updated 9 November, 23:22 — the "frames that were taken but never counted" alternative
+> has now been tested, and it did not hold up.** A photograph was taken from the computer and
+> deliberately left uncollected; the camera counted it anyway. So the reading that says
+> "pictures were taken but the count never registered them" no longer fits, and the simpler
+> one stands: the camera was not finishing photographs at all. One gap remains and the
+> finding states it — during the fault no computer was attached, and this test had one.
+> → `F037`
+
 > **Amended 9 Nov 00:27.** The claim that the count "only rises" is **withdrawn** — it was
 > observed going **48860 → 48859** across a USB reset, so an increment can be lost. A static
 > count no longer proves no photographs were taken. → `F034`

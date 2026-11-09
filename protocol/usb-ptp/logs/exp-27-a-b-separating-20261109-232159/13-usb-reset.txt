@@ -1,0 +1,3 @@
+xt1-usb-reset: 04cb:02bf at /dev/bus/usb/003/003
+xt1-usb-reset: USBDEVFS_RESET issued
+xt1-usb-reset: back on the bus at /dev/bus/usb/003/003

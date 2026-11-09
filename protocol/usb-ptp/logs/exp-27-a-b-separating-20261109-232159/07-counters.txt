@@ -1,0 +1,3 @@
+baseline   C0=48861  d154>>16=48861
+post-capture C1=48862  d154>>16=48862   capture rc=0
+post-drain   C2=48862  d154>>16=48862
