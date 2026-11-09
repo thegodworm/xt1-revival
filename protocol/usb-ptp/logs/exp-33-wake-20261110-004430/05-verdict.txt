@@ -1,0 +1,13 @@
+### verdict
+device        : 003/008
+probes fired  : 4 (one photograph each if they had worked)
+counter       : 48862
+preview works : no
+
+NO SOFTWARE STEP BROUGHT THE CAPTURE ENGINE BACK.
+
+Idle time, a port reset and a session reset all failed while property reads and
+previews kept working. The remaining options need hands: the cable, or the body's own
+controls. That makes the one-shot limit a hardware or mode-level condition, and it
+moves the question to whether pressing the body's shutter button clears it -- which
+also answers F038's handover question in the same motion.

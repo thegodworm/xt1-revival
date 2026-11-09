@@ -1,0 +1,9 @@
+### probe 2 -- idle: after 60 s of doing nothing
+device number : 003/008
+exit          : 1
+elapsed       : 0.2s
+counter       : 48862 -> 48862
+frame         : none
+*** Error ***              
+PTP Device Busy
+ERROR: Could not capture image.

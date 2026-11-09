@@ -125,6 +125,49 @@ button for a *walkaround camera* cannot be limited to one frame per re-enumerati
 `F040` says a re-enumeration can cost an actuation from the count. Both facts point at the
 same next question: whether the freeze can be cleared **without** a re-enumeration.
 
+### 7. Amendment, 00:44 — no software step wakes it, and the preview path has gone too
+
+Four probes, escalating, each one a real capture because anything softer reports "alive" for
+a body that cannot take a photograph:
+
+| # | step | result |
+|---|---|---|
+| 1 | nothing, immediately | exit 1, 0.2 s, `0x2019`, no frame |
+| 2 | nothing, after **60 s** | exit 1, 0.2 s, `0x2019`, no frame |
+| 3 | after `USBDEVFS_RESET` | exit 1, 0.2 s, `0x2019`, no frame |
+| 4 | after `gphoto2 --reset` | exit 1, 0.2 s, `0x2019`, no frame |
+
+The port reset is the one worth trusting, because it demonstrably happened:
+
+```
+xt1-usb-reset: 04cb:02bf at /dev/bus/usb/003/008
+xt1-usb-reset: USBDEVFS_RESET issued
+xt1-usb-reset: back on the bus at /dev/bus/usb/003/008
+device after reset: 003/008
+```
+
+Same device number, so this is `F040`'s reset arm and not its re-enumeration arm — and
+`F040`'s finding holds again: **the counter stayed at 48862** across the reset and across all
+four refused probes. A body that will not fire still does not invent actuations.
+
+**The preview path is the new information.** At 23:34 on 9 November `F042` got nine frames out
+of this body while its screen was dark. At 00:44 the same request returns
+`-1 Unspecified error` — a different failure from the capture's `0x2019`, and a real loss:
+the body has less to offer than it had seven hours ago in what looked like the same state.
+
+What still answers: `GetDevicePropValue`. Counter 48862, `expprogram` `A`, and ISO reading
+**1600** where it read 2000 eleven minutes earlier — moving with nothing written, exactly as
+`F041` §6 describes.
+
+**What this rules out.** The freeze is not held in the PTP session (a session reset failed), not
+in the USB port's state (a port reset failed), and not something that expires in a minute
+(nor, from `F038`, in nine). The one recovery this project has ever seen came when the cable
+was pulled at 23:31 on 9 November. **Inferred from two events: the freeze ends at a
+re-enumeration or not at all.**
+
+That is why the one-shot limit is a hardware-shaped constraint rather than a driver bug, and
+why the next move belongs to hands rather than to code.
+
 ## Evidence
 
 - `protocol/usb-ptp/logs/exp-31-shutter-20261110-003731/06-capture-a.txt` — the good frame
@@ -148,7 +191,11 @@ same next question: whether the freeze can be cleared **without** a re-enumerati
 | in that state property reads and file operations still work | **Confirmed** — `F038`, and this run's reads |
 | a refused write *causes* the busy state | **Disproved** — the control capture refused with no preceding write |
 | `A` program refuses `0x500d` | **Unknown** — never asked on an unfrozen body |
-| the freeze clears without a re-enumeration | **Unknown** — untested |
+| the freeze clears on its own within a minute | **Disproved** — 60 s idle, probe still refused (`exp-33`) |
+| `USBDEVFS_RESET` clears the freeze | **Disproved** — reset issued, same device number, still refused |
+| a session-level reset clears the freeze | **Disproved** — `--reset` exit 0, probe still refused |
+| the preview path survives the freeze | **Disproved at 00:44** — `-1 Unspecified error`, though `F042` got frames at 23:34 on 9 Nov |
+| the only known recovery is a re-enumeration | **Inferred** — the 9 Nov event ended in a disconnect; nothing else has cleared one |
 | the two black-screen events are the same failure | **Inferred** — same trigger, same signature, 26 hours apart |
 
 ## Limitations
@@ -173,10 +220,10 @@ same next question: whether the freeze can be cleared **without** a re-enumerati
    capture. If the writes are accepted the shutter question is open again; if they are
    refused `0x2019` on an unfrozen body, the property is refused regardless of program and
    that is a different finding. This is `exp-31` rewritten with the order reversed.
-2. **Try to clear the freeze without a re-enumeration.** Candidates in cost order: leave it
-   idle and retry (free), `USBDEVFS_RESET` (free, and `F040` says it preserves the counter),
-   an `MTP(PTP)` mode change, the cable. The result decides whether the one-shot limit is a
-   software problem or a hardware one.
+2. ~~**Try to clear the freeze without a re-enumeration.**~~ **Done at 00:44 — none of them
+   work.** Idle, a port reset and a session reset all leave the capture refused (§7). What
+   remains is the cable and the owner's hands, which is the next item, not a software
+   problem to keep attacking.
 3. **Ask the owner to press the body's own shutter button while frozen** — the cheapest
    question with the largest design consequence, and it needs no cable work beyond unplugging
    to prove the handover arm of `F038` at the same time.

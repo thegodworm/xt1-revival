@@ -1,0 +1,6 @@
+### baseline -- is it still frozen?
+device number : 003/008
+counter       : 48862
+expprogram    : A
+iso           : 1600
+preview works : no
