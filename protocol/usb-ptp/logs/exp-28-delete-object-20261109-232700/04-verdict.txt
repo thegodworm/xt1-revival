@@ -1,0 +1,4 @@
+counter before delete : 48862
+counter after delete  : 48862
+d154>>16 after        : 48862
+delete rc             : 0

@@ -1,0 +1,3 @@
+=== D073 preamble: who else holds the camera ===
+gvfsd-gphoto2: none
+Bus 003 Device 003: ID 04cb:02bf Fuji Photo Film Co., Ltd USB PTP Camera

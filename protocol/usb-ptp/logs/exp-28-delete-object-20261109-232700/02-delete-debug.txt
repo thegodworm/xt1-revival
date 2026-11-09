@@ -1,0 +1,1176 @@
+xt1-env ready
+  gphoto2 : /home/thegodworm/.local/xt1-tools/usr/bin/gphoto2 (user-local prefix /home/thegodworm/.local/xt1-tools)
+  camera  : Fujifilm X-T1, USB 04cb:02bf
+  logs    : /home/thegodworm/Projects/XT1-Revival/xt1-revival/protocol/usb-ptp/logs
+  use     : xt1-gphoto2 --auto-detect
+xt1-gphoto2: pinned to usb:003,003 (D047)
+0.000059 main                        (2): ALWAYS INCLUDE THE FOLLOWING LINES WHEN SENDING DEBUG MESSAGES TO THE MAILING LIST:
+0.000074 main                        (2): gphoto2 2.5.28
+0.000077 main                        (2): gphoto2 has been compiled with the following options:
+0.000079 main                        (2):  + gcc (C compiler used)
+0.000080 main                        (2):  + popt (mandatory, for handling command-line parameters)
+0.000082 main                        (2):  + exif (for displaying EXIF information)
+0.000083 main                        (2):  + cdk (for accessing configuration options)
+0.000084 main                        (2):  + aa (for displaying live previews)
+0.000085 main                        (2):  + jpeg (for displaying live previews in JPEG format)
+0.000087 main                        (2):  + readline (for easy navigation in the shell)
+0.000088 main                        (2): libgphoto2 2.5.31
+0.000090 main                        (2): libgphoto2 has been compiled with the following options:
+0.000091 main                        (2):  + standard camlib set (ax203 canon digigr8 dimagev directory docupen jl2005a jl2005c kodak_dc240 lumix mars pentax ptp2 ricoh_g3 sierra sonix sq905 st2205 topfield tp6801)
+0.000094 main                        (2):  + gcc (C compiler used)
+0.000095 main                        (2):  + no ltdl (for portable loading of camlibs)
+0.000096 main                        (2):  + EXIF (for special handling of EXIF files)
+0.000099 main                        (2): libgphoto2_port 0.12.2
+0.000101 main                        (2): libgphoto2_port has been compiled with the following options:
+0.000103 main                        (2):  + iolibs: disk ptpip serial usb1 usbdiskdirect usbscsi
+0.000104 main                        (2):  + gcc (C compiler used)
+0.000105 main                        (2):  + no ltdl (for portable loading of iolibs)
+0.000106 main                        (2):  + EXIF (for vusb)
+0.000108 main                        (2):  + USB (libusb1, for USB cameras)
+0.000109 main                        (2):  + serial (for serial cameras)
+0.000110 main                        (2):  + no resmgr (serial port access and locking)
+0.000111 main                        (2):  + no ttylock (serial port locking)
+0.000113 main                        (2):  + no lockdev (serial port locking)
+0.000114 main                        (2): CAMLIBS env var not set, using compile-time default instead
+0.000116 main                        (2): IOLIBS env var not set, using compile-time default instead
+0.000117 main                        (2): invoked with following arguments:
+0.000118 main                        (2):   --port
+0.000120 main                        (2):   usb:003,003
+0.000121 main                        (2):   --folder
+0.000122 main                        (2):   /store_10000001
+0.000123 main                        (2):   --delete-file
+0.000125 main                        (2):   1
+0.000126 main                        (2):   --debug
+0.000131 main                        (2): Processing 'port' option ('usb:003,003')...
+0.000135 gp_port_init_localedir      (2): localedir has been set to /usr/share/locale (compile-time default)
+0.000138 gp_port_info_list_load      (2): Using ltdl to load io-drivers from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2'...
+0.000183 foreach_func                (2): Called for filename '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/disk'.
+0.000335 gp_port_library_list        (2): found fstab fstype vfat
+0.000343 gp_port_library_list        (2): found fstab fstype vfat
+0.000348 gp_port_library_list        (2): found fstab fstype swap
+0.000353 gp_port_library_list        (2): found fstab fstype ext4
+0.000357 gp_port_library_list        (2): found fstab fstype swap
+0.000372 gp_port_library_list        (2): found fstab fstype cifs
+0.000375 gp_port_library_list        (2): found fstab fstype cifs
+0.000432 gp_port_library_list        (2): found mtab fstype sysfs
+0.000435 gp_port_library_list        (2): found mtab fstype proc
+0.000436 gp_port_library_list        (2): found mtab fstype devtmpfs
+0.000443 gp_port_library_list        (2): found mtab fstype devpts
+0.000445 gp_port_library_list        (2): found mtab fstype tmpfs
+0.000451 gp_port_library_list        (2): found mtab fstype efivarfs
+0.000467 gp_port_library_list        (2): found mtab fstype ext4
+0.000471 gp_port_library_list        (2): found mtab fstype securityfs
+0.000473 gp_port_library_list        (2): found mtab fstype tmpfs
+0.000479 gp_port_library_list        (2): found mtab fstype tmpfs
+0.000486 gp_port_library_list        (2): found mtab fstype cgroup2
+0.000487 gp_port_library_list        (2): found mtab fstype pstore
+0.000498 gp_port_library_list        (2): found mtab fstype bpf
+0.000528 gp_port_library_list        (2): found mtab fstype autofs
+0.000530 gp_port_library_list        (2): found mtab fstype mqueue
+0.000532 gp_port_library_list        (2): found mtab fstype debugfs
+0.000539 gp_port_library_list        (2): found mtab fstype tracefs
+0.000545 gp_port_library_list        (2): found mtab fstype hugetlbfs
+0.000551 gp_port_library_list        (2): found mtab fstype fusectl
+0.000553 gp_port_library_list        (2): found mtab fstype configfs
+0.000563 gp_port_library_list        (2): found mtab fstype autofs
+0.000565 gp_port_library_list        (2): found mtab fstype autofs
+0.000567 gp_port_library_list        (2): found mtab fstype vfat
+0.000571 gp_port_library_list        (2): found mtab fstype vfat
+0.000586 gp_port_library_list        (2): found mtab fstype tmpfs
+0.000594 gp_port_library_list        (2): found mtab fstype binfmt_misc
+0.000604 gp_port_library_list        (2): found mtab fstype tmpfs
+0.000611 gp_port_library_list        (2): found mtab fstype fuse.gvfsd-fuse
+0.000613 gp_port_library_list        (2): found mtab fstype fuse.portal
+0.000662 foreach_func                (2): Loaded '' ('^disk:') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/disk'.
+0.000666 foreach_func                (2): Called for filename '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/ptpip'.
+0.000766 foreach_func                (2): Loaded 'PTP/IP Connection' ('ptpip:') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/ptpip'.
+0.000770 foreach_func                (2): Loaded '' ('^ptpip:') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/ptpip'.
+0.000771 foreach_func                (2): Loaded 'IP Connection' ('ip:') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/ptpip'.
+0.000773 foreach_func                (2): Loaded '' ('^ip:') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/ptpip'.
+0.000775 foreach_func                (2): Called for filename '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000911 foreach_func                (2): Loaded 'Serial Port 0' ('serial:/dev/ttyS0') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000915 foreach_func                (2): Loaded 'Serial Port 1' ('serial:/dev/ttyS1') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000917 foreach_func                (2): Loaded 'Serial Port 2' ('serial:/dev/ttyS2') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000919 foreach_func                (2): Loaded 'Serial Port 3' ('serial:/dev/ttyS3') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000922 foreach_func                (2): Loaded 'Serial Port 4' ('serial:/dev/ttyS4') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000924 foreach_func                (2): Loaded 'Serial Port 5' ('serial:/dev/ttyS5') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000926 foreach_func                (2): Loaded 'Serial Port 6' ('serial:/dev/ttyS6') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000928 foreach_func                (2): Loaded 'Serial Port 7' ('serial:/dev/ttyS7') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000934 foreach_func                (2): Loaded 'Serial Port 8' ('serial:/dev/ttyS8') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000937 foreach_func                (2): Loaded 'Serial Port 9' ('serial:/dev/ttyS9') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000939 foreach_func                (2): Loaded 'Serial Port 10' ('serial:/dev/ttyS10') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000942 foreach_func                (2): Loaded 'Serial Port 11' ('serial:/dev/ttyS11') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000944 foreach_func                (2): Loaded 'Serial Port 12' ('serial:/dev/ttyS12') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000946 foreach_func                (2): Loaded 'Serial Port 13' ('serial:/dev/ttyS13') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000948 foreach_func                (2): Loaded 'Serial Port 14' ('serial:/dev/ttyS14') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000951 foreach_func                (2): Loaded 'Serial Port 15' ('serial:/dev/ttyS15') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000953 foreach_func                (2): Loaded 'Serial Port 16' ('serial:/dev/ttyS16') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000955 foreach_func                (2): Loaded 'Serial Port 17' ('serial:/dev/ttyS17') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000957 foreach_func                (2): Loaded 'Serial Port 18' ('serial:/dev/ttyS18') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000960 foreach_func                (2): Loaded 'Serial Port 19' ('serial:/dev/ttyS19') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000962 foreach_func                (2): Loaded 'Serial Port 20' ('serial:/dev/ttyS20') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000964 foreach_func                (2): Loaded 'Serial Port 21' ('serial:/dev/ttyS21') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000966 foreach_func                (2): Loaded 'Serial Port 22' ('serial:/dev/ttyS22') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000969 foreach_func                (2): Loaded 'Serial Port 23' ('serial:/dev/ttyS23') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000971 foreach_func                (2): Loaded 'Serial Port 24' ('serial:/dev/ttyS24') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000973 foreach_func                (2): Loaded 'Serial Port 25' ('serial:/dev/ttyS25') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000976 foreach_func                (2): Loaded 'Serial Port 26' ('serial:/dev/ttyS26') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000978 foreach_func                (2): Loaded 'Serial Port 27' ('serial:/dev/ttyS27') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000980 foreach_func                (2): Loaded 'Serial Port 28' ('serial:/dev/ttyS28') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000982 foreach_func                (2): Loaded 'Serial Port 29' ('serial:/dev/ttyS29') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000985 foreach_func                (2): Loaded 'Serial Port 30' ('serial:/dev/ttyS30') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000987 foreach_func                (2): Loaded 'Serial Port 31' ('serial:/dev/ttyS31') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000989 foreach_func                (2): Loaded 'Serial Port Device' ('serial:') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000992 foreach_func                (2): Loaded '' ('^serial:') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/serial'.
+0.000994 foreach_func                (2): Called for filename '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/usb1'.
+0.014405 foreach_func                (2): Loaded '' ('^usb:') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/usb1'.
+0.014420 foreach_func                (2): Loaded 'Universal Serial Bus' ('usb:009,003') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/usb1'.
+0.014423 foreach_func                (2): Loaded 'Universal Serial Bus' ('usb:008,005') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/usb1'.
+0.014425 foreach_func                (2): Loaded 'Universal Serial Bus' ('usb:006,002') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/usb1'.
+0.014428 foreach_func                (2): Loaded 'Universal Serial Bus' ('usb:005,002') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/usb1'.
+0.014430 foreach_func                (2): Loaded 'Universal Serial Bus' ('usb:003,002') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/usb1'.
+0.014433 foreach_func                (2): Loaded 'Universal Serial Bus' ('usb:003,003') from '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/usb1'.
+0.014436 foreach_func                (2): Called for filename '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/usbdiskdirect'.
+0.014570 foreach_func                (2): Called for filename '/usr/lib/x86_64-linux-gnu/libgphoto2_port/0.12.2/usbscsi'.
+0.014681 gp_port_info_list_count     (2): Counting entries (46 available)...
+0.014686 gp_port_info_list_count     (2): 41 regular entries available.
+0.014689 gp_port_info_list_lookup_path(2): Looking for path 'usb:003,003' (46 entries available)...
+0.014692 gp_port_info_list_get_info  (2): Getting info of entry 40 (46 available)...
+0.014695 gp_camera_set_port_info     (2): Setting port info for port 'Universal Serial Bus' at 'usb:003,003'...
+0.026115 gp_port_set_timeout         (2): Setting port timeout to 5000 milliseconds.
+0.026128 gp_port_set_settings        (2): Setting settings...
+0.026139 gp_libusb1_update           (2): (old int=0, conf=-1, alt=-1) port usb:003,003, (new int=0, conf=-1, alt=-1) port usb:003,003
+0.026141 gp_libusb1_update           (2): lowlevel libusb1 port not yet opened, no need for libusb changes
+0.026146 load_settings               (2): Creating gphoto config directory ('/home/thegodworm/.gphoto')
+0.026224 load_settings               (2): Loading settings from file '/home/thegodworm/.gphoto/settings'.
+0.026235 gp_setting_set              (2): Setting key 'port' to value 'usb:003,003' (gphoto2)
+0.026237 save_settings               (2): Saving 3 setting(s) to file "/home/thegodworm/.gphoto/settings"
+0.026354 main                        (2): The user has not specified both a model and a port. Try to figure them out.
+0.026361 gp_port_init_localedir      (2): ignoring late call (localedir value NULL)
+0.026363 gp_init_localedir           (2): localedir has been set to /usr/share/locale (compile-time default)
+0.026375 unlocked_gp_abilities_list_load_dir(2): Using ltdl to load camera libraries from '/usr/lib/x86_64-linux-gnu/libgphoto2/2.5.31'...
+0.026411 foreach_func                (2): Found '/usr/lib/x86_64-linux-gnu/libgphoto2/2.5.31/ax203'.
+0.026413 foreach_func                (2): Found '/usr/lib/x86_64-linux-gnu/libgphoto2/2.5.31/canon'.
+0.026414 foreach_func                (2): Found '/usr/lib/x86_64-linux-gnu/libgphoto2/2.5.31/digigr8'.
+0.026415 foreach_func                (2): Found '/usr/lib/x86_64-linux-gnu/libgphoto2/2.5.31/dimagev'.
+0.026417 foreach_func                (2): Found '/usr/lib/x86_64-linux-gnu/libgphoto2/2.5.31/directory'.
+0.026418 foreach_func                (2): Found '/usr/lib/x86_64-linux-gnu/libgphoto2/2.5.31/docupen'.
+0.026420 foreach_func                (2): Found '/usr/lib/x86_64-linux-gnu/libgphoto2/2.5.31/jl2005a'.
+0.026421 foreach_func                (2): Found '/usr/lib/x86_64-linux-gnu/libgphoto2/2.5.31/jl2005c'.
+0.026423 foreach_func                (2): Found '/usr/lib/x86_64-linux-gnu/libgphoto2/2.5.31/kodak_dc240'.
+0.026424 foreach_func                (2): Found '/usr/lib/x86_64-linux-gnu/libgphoto2/2.5.31/lumix'.
+0.026429 foreach_func                (2): Found '/usr/lib/x86_64-linux-gnu/libgphoto2/2.5.31/mars'.
+0.026431 foreach_func                (2): Found '/usr/lib/x86_64-linux-gnu/libgphoto2/2.5.31/pentax'.
+0.026432 foreach_func                (2): Found '/usr/lib/x86_64-linux-gnu/libgphoto2/2.5.31/ptp2'.
+0.026434 foreach_func                (2): Found '/usr/lib/x86_64-linux-gnu/libgphoto2/2.5.31/ricoh_g3'.
+0.026435 foreach_func                (2): Found '/usr/lib/x86_64-linux-gnu/libgphoto2/2.5.31/sierra'.
+0.026437 foreach_func                (2): Found '/usr/lib/x86_64-linux-gnu/libgphoto2/2.5.31/sonix'.
+0.026438 foreach_func                (2): Found '/usr/lib/x86_64-linux-gnu/libgphoto2/2.5.31/sq905'.
+0.026439 foreach_func                (2): Found '/usr/lib/x86_64-linux-gnu/libgphoto2/2.5.31/st2205'.
+0.026441 foreach_func                (2): Found '/usr/lib/x86_64-linux-gnu/libgphoto2/2.5.31/topfield'.
+0.026442 foreach_func                (2): Found '/usr/lib/x86_64-linux-gnu/libgphoto2/2.5.31/tp6801'.
+0.026444 unlocked_gp_abilities_list_load_dir(2): Found 20 camera drivers.
+0.046505 gp_port_info_list_count     (2): Counting entries (46 available)...
+0.046529 gp_port_info_list_count     (2): 41 regular entries available.
+0.046531 gp_port_new                 (2): Creating new device...
+0.046534 gp_port_info_list_get_info  (2): Getting info of entry 0 (46 available)...
+0.046661 gp_port_set_settings        (2): Setting settings...
+0.046666 gp_port_info_list_get_info  (2): Getting info of entry 1 (46 available)...
+0.046728 gp_port_set_settings        (2): Setting settings...
+0.046730 gp_port_info_list_get_info  (2): Getting info of entry 2 (46 available)...
+0.046804 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.046806 gp_port_set_settings        (2): Setting settings...
+0.046808 gp_port_info_list_get_info  (2): Getting info of entry 3 (46 available)...
+0.046865 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.046867 gp_port_set_settings        (2): Setting settings...
+0.046869 gp_port_info_list_get_info  (2): Getting info of entry 4 (46 available)...
+0.046921 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.046923 gp_port_set_settings        (2): Setting settings...
+0.046924 gp_port_info_list_get_info  (2): Getting info of entry 5 (46 available)...
+0.046977 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.046979 gp_port_set_settings        (2): Setting settings...
+0.046980 gp_port_info_list_get_info  (2): Getting info of entry 6 (46 available)...
+0.047032 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.047034 gp_port_set_settings        (2): Setting settings...
+0.047035 gp_port_info_list_get_info  (2): Getting info of entry 7 (46 available)...
+0.047089 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.047091 gp_port_set_settings        (2): Setting settings...
+0.047092 gp_port_info_list_get_info  (2): Getting info of entry 8 (46 available)...
+0.047143 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.047146 gp_port_set_settings        (2): Setting settings...
+0.047147 gp_port_info_list_get_info  (2): Getting info of entry 9 (46 available)...
+0.047199 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.047201 gp_port_set_settings        (2): Setting settings...
+0.047203 gp_port_info_list_get_info  (2): Getting info of entry 10 (46 available)...
+0.047254 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.047256 gp_port_set_settings        (2): Setting settings...
+0.047257 gp_port_info_list_get_info  (2): Getting info of entry 11 (46 available)...
+0.047311 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.047313 gp_port_set_settings        (2): Setting settings...
+0.047314 gp_port_info_list_get_info  (2): Getting info of entry 12 (46 available)...
+0.047365 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.047367 gp_port_set_settings        (2): Setting settings...
+0.047376 gp_port_info_list_get_info  (2): Getting info of entry 13 (46 available)...
+0.047430 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.047433 gp_port_set_settings        (2): Setting settings...
+0.047434 gp_port_info_list_get_info  (2): Getting info of entry 14 (46 available)...
+0.047485 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.047488 gp_port_set_settings        (2): Setting settings...
+0.047489 gp_port_info_list_get_info  (2): Getting info of entry 15 (46 available)...
+0.047544 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.047546 gp_port_set_settings        (2): Setting settings...
+0.047547 gp_port_info_list_get_info  (2): Getting info of entry 16 (46 available)...
+0.047600 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.047602 gp_port_set_settings        (2): Setting settings...
+0.047604 gp_port_info_list_get_info  (2): Getting info of entry 17 (46 available)...
+0.047666 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.047670 gp_port_set_settings        (2): Setting settings...
+0.047672 gp_port_info_list_get_info  (2): Getting info of entry 18 (46 available)...
+0.047727 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.047729 gp_port_set_settings        (2): Setting settings...
+0.047730 gp_port_info_list_get_info  (2): Getting info of entry 19 (46 available)...
+0.047782 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.047784 gp_port_set_settings        (2): Setting settings...
+0.047785 gp_port_info_list_get_info  (2): Getting info of entry 20 (46 available)...
+0.047837 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.047839 gp_port_set_settings        (2): Setting settings...
+0.047840 gp_port_info_list_get_info  (2): Getting info of entry 21 (46 available)...
+0.047891 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.047893 gp_port_set_settings        (2): Setting settings...
+0.047894 gp_port_info_list_get_info  (2): Getting info of entry 22 (46 available)...
+0.047944 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.047946 gp_port_set_settings        (2): Setting settings...
+0.047947 gp_port_info_list_get_info  (2): Getting info of entry 23 (46 available)...
+0.047997 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.047999 gp_port_set_settings        (2): Setting settings...
+0.048001 gp_port_info_list_get_info  (2): Getting info of entry 24 (46 available)...
+0.048053 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.048055 gp_port_set_settings        (2): Setting settings...
+0.048056 gp_port_info_list_get_info  (2): Getting info of entry 25 (46 available)...
+0.048110 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.048112 gp_port_set_settings        (2): Setting settings...
+0.048113 gp_port_info_list_get_info  (2): Getting info of entry 26 (46 available)...
+0.048165 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.048167 gp_port_set_settings        (2): Setting settings...
+0.048169 gp_port_info_list_get_info  (2): Getting info of entry 27 (46 available)...
+0.048218 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.048221 gp_port_set_settings        (2): Setting settings...
+0.048223 gp_port_info_list_get_info  (2): Getting info of entry 28 (46 available)...
+0.048275 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.048277 gp_port_set_settings        (2): Setting settings...
+0.048278 gp_port_info_list_get_info  (2): Getting info of entry 29 (46 available)...
+0.048328 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.048330 gp_port_set_settings        (2): Setting settings...
+0.048332 gp_port_info_list_get_info  (2): Getting info of entry 30 (46 available)...
+0.048382 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.048392 gp_port_set_settings        (2): Setting settings...
+0.048393 gp_port_info_list_get_info  (2): Getting info of entry 31 (46 available)...
+0.048445 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.048447 gp_port_set_settings        (2): Setting settings...
+0.048449 gp_port_info_list_get_info  (2): Getting info of entry 32 (46 available)...
+0.048499 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.048501 gp_port_set_settings        (2): Setting settings...
+0.048503 gp_port_info_list_get_info  (2): Getting info of entry 33 (46 available)...
+0.048552 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.048554 gp_port_set_settings        (2): Setting settings...
+0.048556 gp_port_info_list_get_info  (2): Getting info of entry 34 (46 available)...
+0.048608 gp_port_set_timeout         (2): Setting port timeout to 500 milliseconds.
+0.048610 gp_port_set_settings        (2): Setting settings...
+0.048611 gp_port_info_list_get_info  (2): Getting info of entry 35 (46 available)...
+0.059896 gp_port_set_timeout         (2): Setting port timeout to 5000 milliseconds.
+0.059909 gp_port_set_settings        (2): Setting settings...
+0.059912 gp_libusb1_update           (2): (old int=0, conf=-1, alt=-1) port usb:009,003, (new int=0, conf=-1, alt=-1) port usb:009,003
+0.059915 gp_libusb1_update           (2): lowlevel libusb1 port not yet opened, no need for libusb changes
+0.059917 gp_abilities_list_detect_usb(2): Auto-detecting USB cameras...
+0.060089 gp_libusb1_find_device_by_class_lib(2): Looking for USB device (class 0x29a, subclass, 0xffffffff, protocol 0xffffffff)...
+0.060207 gp_libusb1_find_device_by_class_lib(2): Looking for USB device (class 0x6, subclass, 0x1, protocol 0x1)...
+0.060225 gp_port_info_list_get_info  (2): Getting info of entry 36 (46 available)...
+0.071230 gp_port_set_timeout         (2): Setting port timeout to 5000 milliseconds.
+0.071248 gp_port_set_settings        (2): Setting settings...
+0.071251 gp_libusb1_update           (2): (old int=0, conf=-1, alt=-1) port usb:008,005, (new int=0, conf=-1, alt=-1) port usb:008,005
+0.071254 gp_libusb1_update           (2): lowlevel libusb1 port not yet opened, no need for libusb changes
+0.071256 gp_abilities_list_detect_usb(2): Auto-detecting USB cameras...
+0.071502 gp_libusb1_find_device_by_class_lib(2): Looking for USB device (class 0x29a, subclass, 0xffffffff, protocol 0xffffffff)...
+0.071632 gp_libusb1_find_device_by_class_lib(2): Looking for USB device (class 0x6, subclass, 0x1, protocol 0x1)...
+0.071646 gp_port_info_list_get_info  (2): Getting info of entry 37 (46 available)...
+0.083986 gp_port_set_timeout         (2): Setting port timeout to 5000 milliseconds.
+0.084004 gp_port_set_settings        (2): Setting settings...
+0.084007 gp_libusb1_update           (2): (old int=0, conf=-1, alt=-1) port usb:006,002, (new int=0, conf=-1, alt=-1) port usb:006,002
+0.084010 gp_libusb1_update           (2): lowlevel libusb1 port not yet opened, no need for libusb changes
+0.084012 gp_abilities_list_detect_usb(2): Auto-detecting USB cameras...
+0.084172 gp_libusb1_find_device_by_class_lib(2): Looking for USB device (class 0x29a, subclass, 0xffffffff, protocol 0xffffffff)...
+0.084293 gp_libusb1_find_device_by_class_lib(2): Looking for USB device (class 0x6, subclass, 0x1, protocol 0x1)...
+0.084302 gp_port_info_list_get_info  (2): Getting info of entry 38 (46 available)...
+0.096445 gp_port_set_timeout         (2): Setting port timeout to 5000 milliseconds.
+0.096478 gp_port_set_settings        (2): Setting settings...
+0.096484 gp_libusb1_update           (2): (old int=0, conf=-1, alt=-1) port usb:005,002, (new int=0, conf=-1, alt=-1) port usb:005,002
+0.096490 gp_libusb1_update           (2): lowlevel libusb1 port not yet opened, no need for libusb changes
+0.096495 gp_abilities_list_detect_usb(2): Auto-detecting USB cameras...
+0.096854 gp_libusb1_find_device_by_class_lib(2): Looking for USB device (class 0x29a, subclass, 0xffffffff, protocol 0xffffffff)...
+0.097135 gp_libusb1_find_device_by_class_lib(2): Looking for USB device (class 0x6, subclass, 0x1, protocol 0x1)...
+0.097174 gp_port_info_list_get_info  (2): Getting info of entry 39 (46 available)...
+0.109393 gp_port_set_timeout         (2): Setting port timeout to 5000 milliseconds.
+0.109406 gp_port_set_settings        (2): Setting settings...
+0.109410 gp_libusb1_update           (2): (old int=0, conf=-1, alt=-1) port usb:003,002, (new int=0, conf=-1, alt=-1) port usb:003,002
+0.109412 gp_libusb1_update           (2): lowlevel libusb1 port not yet opened, no need for libusb changes
+0.109415 gp_abilities_list_detect_usb(2): Auto-detecting USB cameras...
+0.109574 gp_libusb1_find_device_by_class_lib(2): Looking for USB device (class 0x29a, subclass, 0xffffffff, protocol 0xffffffff)...
+0.109699 gp_libusb1_find_device_by_class_lib(2): Looking for USB device (class 0x6, subclass, 0x1, protocol 0x1)...
+0.109771 gp_port_info_list_get_info  (2): Getting info of entry 40 (46 available)...
+0.120895 gp_port_set_timeout         (2): Setting port timeout to 5000 milliseconds.
+0.120904 gp_port_set_settings        (2): Setting settings...
+0.120906 gp_libusb1_update           (2): (old int=0, conf=-1, alt=-1) port usb:003,003, (new int=0, conf=-1, alt=-1) port usb:003,003
+0.120909 gp_libusb1_update           (2): lowlevel libusb1 port not yet opened, no need for libusb changes
+0.120911 gp_abilities_list_detect_usb(2): Auto-detecting USB cameras...
+0.121001 gp_libusb1_find_device_lib  (2): Looking for USB device (vendor 0x4cb, product 0x2bf)... found.
+0.121026 gp_libusb1_find_device_lib  (2): Detected defaults: config 1, interface 0, altsetting 0, inep 82, outep 01, intep 83, class 06, subclass 01
+0.121029 gp_abilities_list_detect_usb(2): Found 'Fuji Fujifilm X-T1' (0x4cb,0x2bf)
+0.121086 gp_port_free                (2): Freeing port...
+0.121088 gp_port_close               (2): Closing port...
+0.121112 gp_camera_set_abilities     (2): Setting abilities ('Fuji Fujifilm X-T1')...
+0.121114 gp_setting_set              (2): Setting key 'model' to value 'Fuji Fujifilm X-T1' (gphoto2)
+0.121117 save_settings               (2): Saving 3 setting(s) to file "/home/thegodworm/.gphoto/settings"
+0.121193 gp_port_info_list_lookup_path(2): Looking for path 'usb:003,003' (46 entries available)...
+0.121197 gp_port_info_list_get_info  (2): Getting info of entry 40 (46 available)...
+0.121199 gp_camera_set_port_info     (2): Setting port info for port 'Universal Serial Bus' at 'usb:003,003'...
+0.133230 gp_port_set_timeout         (2): Setting port timeout to 5000 milliseconds.
+0.133244 gp_port_set_settings        (2): Setting settings...
+0.133251 gp_libusb1_update           (2): (old int=0, conf=-1, alt=-1) port usb:003,003, (new int=0, conf=-1, alt=-1) port usb:003,003
+0.133254 gp_libusb1_update           (2): lowlevel libusb1 port not yet opened, no need for libusb changes
+0.133257 gp_setting_set              (2): Setting key 'port' to value 'usb:003,003' (gphoto2)
+0.133259 save_settings               (2): Saving 3 setting(s) to file "/home/thegodworm/.gphoto/settings"
+0.133571 frontend/foreach.c          (2): Now processing ID 0 (originally 0)...
+0.133581 frontend/foreach.c          (2): No recursion. Taking file 0 from folder '/store_10000001'.
+0.133584 gp_camera_folder_list_files (2): Listing files in '/store_10000001'...
+0.133586 gp_camera_init              (2): Initializing camera...
+0.133599 gp_libusb1_find_device_lib  (2): Looking for USB device (vendor 0x4cb, product 0x2bf)... found.
+0.133643 gp_libusb1_find_device_lib  (2): Detected defaults: config 1, interface 0, altsetting 0, inep 82, outep 01, intep 83, class 06, subclass 01
+0.133647 gp_camera_init              (2): Loading '/usr/lib/x86_64-linux-gnu/libgphoto2/2.5.31/ptp2'...
+0.134609 gp_port_open                (2): Opening USB port...
+0.134613 gp_libusb1_open             (2): ()
+0.134650 gp_libusb1_open             (2): claiming interface 0
+0.134734 camera_init                 (2): maxpacketsize 512
+0.134740 gp_port_set_timeout         (2): Setting port timeout to 8000 milliseconds.
+0.134742 ptp                         (2): PTP: Opening session
+0.134805 ptp_usb_sendreq             (2): Sending PTP_OC 0x1002 (Open session) (0x1) request...
+0.134807 gp_port_write               (3): Writing 16 = 0x10 bytes to port...
+0.134864 gp_port_write               (3): Wrote   16 = 0x10 bytes to port: (hexdump of 16 bytes)
+0000  10 00 00 00 01 00 02 10-00 00 00 00 01 00 00 00  ................
+
+0.134868 ptp_usb_getresp             (2): Reading PTP_OC 0x1002 (Open session) response...
+0.134874 gp_port_read                (3): Reading 1024 = 0x400 bytes from port...
+0.135072 gp_port_read                (3): Read    12 = 0xc out of 1024 bytes from port: (hexdump of 12 bytes)
+0000  0c 00 00 00 03 00 1e 20-00 00 00 00              ....... ....    
+
+0.135076 ptp_usb_getresp [usb.c:516] (0): PTP_OC 0x1002 receiving resp failed: PTP Session Already Opened (0x201e)
+0.135078 camera_init [library.c:9864](0): 'ptp_opensession (params, sessionid)' failed: PTP Session Already Opened (0x201e)
+0.135079 gp_port_set_timeout         (2): Setting port timeout to 20000 milliseconds.
+0.135082 ptp_usb_sendreq             (2): Sending PTP_OC 0x1001 (Get device info) request...
+0.135084 gp_port_write               (3): Writing 12 = 0xc bytes to port...
+0.135114 gp_port_write               (3): Wrote   12 = 0xc bytes to port: (hexdump of 12 bytes)
+0000  0c 00 00 00 01 00 01 10-01 00 00 00              ............    
+
+0.135117 ptp_usb_getdata             (2): Reading PTP_OC 0x1001 (Get device info) data...
+0.135118 gp_port_read                (3): Reading 1024 = 0x400 bytes from port...
+0.135441 gp_port_read                (3): Read    603 = 0x25b out of 1024 bytes from port: (hexdump of 603 bytes)
+0000  5b 02 00 00 02 00 01 10-01 00 00 00 64 00 06 00  [...........d...
+0010  00 00 64 00 16 66 00 75-00 6a 00 69 00 66 00 69  ..d..f.u.j.i.f.i
+0020  00 6c 00 6d 00 2e 00 63-00 6f 00 2e 00 6a 00 70  .l.m...c.o...j.p
+0030  00 3a 00 20 00 31 00 2e-00 30 00 3b 00 20 00 00  .:. .1...0.;. ..
+0040  00 00 00 1a 00 00 00 01-10 02 10 03 10 04 10 05  ................
+0050  10 06 10 07 10 08 10 09-10 0a 10 0b 10 0e 10 0f  ................
+0060  10 14 10 15 10 16 10 17-10 18 10 1c 10 0c 90 0d  ................
+0070  90 1d 90 01 98 02 98 03-98 05 98 06 00 00 00 02  ................
+0080  40 03 40 04 40 05 40 0d-40 06 c0 a8 00 00 00 01  @.@.@.@.@.......
+0090  50 03 50 05 50 0a 50 0b-50 0c 50 0e 50 0f 50 11  P.P.P.P.P.P.P.P.
+00a0  50 12 50 15 50 18 50 19-50 1c 50 01 d0 02 d0 03  P.P.P.P.P.P.....
+00b0  d0 04 d0 05 d0 07 d0 08-d0 09 d0 0a d0 0b d0 0c  ................
+00c0  d0 0d d0 0e d0 0f d0 10-d0 11 d0 12 d0 13 d0 14  ................
+00d0  d0 15 d0 16 d0 17 d0 18-d0 19 d0 1a d0 1b d0 1c  ................
+00e0  d0 00 d1 01 d1 02 d1 03-d1 04 d1 05 d1 06 d1 07  ................
+00f0  d1 08 d1 09 d1 0a d1 0b-d1 0c d1 0d d1 0e d1 0f  ................
+0100  d1 10 d1 11 d1 12 d1 13-d1 14 d1 15 d1 16 d1 17  ................
+0110  d1 18 d1 19 d1 1a d1 1b-d1 1c d1 1d d1 1e d1 1f  ................
+0120  d1 20 d1 21 d1 22 d1 23-d1 24 d1 25 d1 26 d1 27  . .!.".#.$.%.&.'
+0130  d1 28 d1 29 d1 2a d1 2b-d1 2c d1 2d d1 2e d1 2f  .(.).*.+.,.-.../
+0140  d1 30 d1 31 d1 32 d1 33-d1 34 d1 35 d1 36 d1 37  .0.1.2.3.4.5.6.7
+0150  d1 38 d1 39 d1 3a d1 3b-d1 3c d1 3d d1 3e d1 3f  .8.9.:.;.<.=.>.?
+0160  d1 40 d1 41 d1 42 d1 43-d1 44 d1 45 d1 46 d1 47  .@.A.B.C.D.E.F.G
+0170  d1 48 d1 49 d1 4a d1 4b-d1 4c d1 4d d1 4e d1 4f  .H.I.J.K.L.M.N.O
+0180  d1 50 d1 51 d1 52 d1 53-d1 54 d1 55 d1 57 d1 58  .P.Q.R.S.T.U.W.X
+0190  d1 59 d1 5a d1 5b d1 5c-d1 5d d1 5e d1 5f d1 60  .Y.Z.[.\.].^._.`
+01a0  d1 61 d1 00 d2 01 d2 02-d2 03 d2 04 d2 05 d2 06  .a..............
+01b0  d2 07 d2 08 d2 09 d2 0a-d2 0b d2 0c d2 0d d2 0e  ................
+01c0  d2 0f d2 10 d2 11 d2 12-d2 13 d2 14 d2 15 d2 16  ................
+01d0  d2 17 d2 18 d2 19 d2 1a-d2 1b d2 06 d4 07 d4 03  ................
+01e0  00 00 00 00 38 01 38 03-b1 03 00 00 00 00 38 01  ....8.8.......8.
+01f0  38 03 b1 09 46 00 55 00-4a 00 49 00 46 00 49 00  8...F.U.J.I.F.I.
+0200  4c 00 4d 00 00 00 05 58-00 2d 00 54 00 31 00 00  L.M....X.-.T.1..
+0210  00 05 35 00 2e 00 35 00-32 00 00 00 1f 35 00 39  ..5...5.2....5.9
+0220  00 33 00 33 00 33 00 31-00 33 00 30 00 33 00 30  .3.3.3.1.3.0.3.0
+0230  00 33 00 34 00 31 00 35-00 31 00 31 00 31 00 39  .3.4.1.5.1.1.1.9
+0240  00 35 00 33 00 42 00 30-00 33 00 30 00 32 00 31  .5.3.B.0.3.0.2.1
+0250  00 45 00 33 00 39 00 41-00 00 00                 .E.3.9.A...     
+
+0.135470 ptp_usb_getresp             (2): Reading PTP_OC 0x1001 (Get device info) response...
+0.135472 gp_port_read                (3): Reading 1024 = 0x400 bytes from port...
+0.135663 gp_port_read                (3): Read    12 = 0xc out of 1024 bytes from port: (hexdump of 12 bytes)
+0000  0c 00 00 00 03 00 01 20-01 00 00 00              ....... ....    
+
+0.135676 print_debug_deviceinfo      (2): Device info:
+0.135678 print_debug_deviceinfo      (2): Manufacturer: FUJIFILM
+0.135679 print_debug_deviceinfo      (2):   Model: X-T1
+0.135681 print_debug_deviceinfo      (2):   device version: 5.52
+0.135682 print_debug_deviceinfo      (2):   serial number: '59333130303415111953B03021E39A'
+0.135684 print_debug_deviceinfo      (2): Vendor extension ID: 0x00000006
+0.135685 print_debug_deviceinfo      (2): Vendor extension version: 100
+0.135687 print_debug_deviceinfo      (2): Vendor extension description: fujifilm.co.jp: 1.0; 
+0.135688 print_debug_deviceinfo      (2): Functional Mode: 0x0000
+0.135690 print_debug_deviceinfo      (2): PTP Standard Version: 100
+0.135691 print_debug_deviceinfo      (2): Supported operations:
+0.135694 print_debug_deviceinfo      (2):   0x1001 (Get device info)
+0.135696 print_debug_deviceinfo      (2):   0x1002 (Open session)
+0.135698 print_debug_deviceinfo      (2):   0x1003 (Close session)
+0.135700 print_debug_deviceinfo      (2):   0x1004 (Get storage IDs)
+0.135702 print_debug_deviceinfo      (2):   0x1005 (Get storage info)
+0.135703 print_debug_deviceinfo      (2):   0x1006 (Get number of objects)
+0.135705 print_debug_deviceinfo      (2):   0x1007 (Get object handles)
+0.135707 print_debug_deviceinfo      (2):   0x1008 (Get object info)
+0.135708 print_debug_deviceinfo      (2):   0x1009 (Get object)
+0.135710 print_debug_deviceinfo      (2):   0x100a (Get thumbnail)
+0.135712 print_debug_deviceinfo      (2):   0x100b (Delete object)
+0.135713 print_debug_deviceinfo      (2):   0x100e (Initiate capture)
+0.135715 print_debug_deviceinfo      (2):   0x100f (Format storage)
+0.135717 print_debug_deviceinfo      (2):   0x1014 (Get device property description)
+0.135719 print_debug_deviceinfo      (2):   0x1015 (Get device property value)
+0.135720 print_debug_deviceinfo      (2):   0x1016 (Set device property value)
+0.135722 print_debug_deviceinfo      (2):   0x1017 (Reset device property value)
+0.135724 print_debug_deviceinfo      (2):   0x1018 (Terminate open capture)
+0.135725 print_debug_deviceinfo      (2):   0x101c (Initiate open capture)
+0.135728 print_debug_deviceinfo      (2):   0x900c (Unknown PTP_OC)
+0.135729 print_debug_deviceinfo      (2):   0x900d (Unknown PTP_OC)
+0.135731 print_debug_deviceinfo      (2):   0x901d (Unknown PTP_OC)
+0.135733 print_debug_deviceinfo      (2):   0x9801 (Get object properties supported)
+0.135735 print_debug_deviceinfo      (2):   0x9802 (Get object property description)
+0.135737 print_debug_deviceinfo      (2):   0x9803 (Get object property value)
+0.135738 print_debug_deviceinfo      (2):   0x9805 (Get object property list)
+0.135740 print_debug_deviceinfo      (2): Events Supported:
+0.135741 print_debug_deviceinfo      (2):   0x4002 (ObjectAdded)
+0.135743 print_debug_deviceinfo      (2):   0x4003 (ObjectRemoved)
+0.135744 print_debug_deviceinfo      (2):   0x4004 (StoreAdded)
+0.135746 print_debug_deviceinfo      (2):   0x4005 (StoreRemoved)
+0.135748 print_debug_deviceinfo      (2):   0x400d (CaptureComplete)
+0.135750 print_debug_deviceinfo      (2):   0xc006 (Unknown Event)
+0.135752 print_debug_deviceinfo      (2): Device Properties Supported:
+0.135757 print_debug_deviceinfo      (2):   0x5001 (Battery Level)
+0.135759 print_debug_deviceinfo      (2):   0x5003 (Image Size)
+0.135762 print_debug_deviceinfo      (2):   0x5005 (White Balance)
+0.135764 print_debug_deviceinfo      (2):   0x500a (Focus Mode)
+0.135773 print_debug_deviceinfo      (2):   0x500b (Exposure Metering Mode)
+0.135775 print_debug_deviceinfo      (2):   0x500c (Flash Mode)
+0.135777 print_debug_deviceinfo      (2):   0x500e (Exposure Program Mode)
+0.135780 print_debug_deviceinfo      (2):   0x500f (Exposure Index (film speed ISO))
+0.135782 print_debug_deviceinfo      (2):   0x5011 (Date & Time)
+0.135784 print_debug_deviceinfo      (2):   0x5012 (Pre-Capture Delay)
+0.135787 print_debug_deviceinfo      (2):   0x5015 (Sharpness)
+0.135789 print_debug_deviceinfo      (2):   0x5018 (Burst Number)
+0.135792 print_debug_deviceinfo      (2):   0x5019 (Burst Interval)
+0.135793 print_debug_deviceinfo      (2):   0x501c (Focus Metering Mode)
+0.135795 print_debug_deviceinfo      (2):   0xd001 (Unknown DPC code)
+0.135797 print_debug_deviceinfo      (2):   0xd002 (Unknown DPC code)
+0.135799 print_debug_deviceinfo      (2):   0xd003 (Unknown DPC code)
+0.135800 print_debug_deviceinfo      (2):   0xd004 (Unknown DPC code)
+0.135802 print_debug_deviceinfo      (2):   0xd005 (Unknown DPC code)
+0.135804 print_debug_deviceinfo      (2):   0xd007 (Unknown DPC code)
+0.135805 print_debug_deviceinfo      (2):   0xd008 (Unknown DPC code)
+0.135807 print_debug_deviceinfo      (2):   0xd009 (Unknown DPC code)
+0.135808 print_debug_deviceinfo      (2):   0xd00a (Unknown DPC code)
+0.135810 print_debug_deviceinfo      (2):   0xd00b (Unknown DPC code)
+0.135812 print_debug_deviceinfo      (2):   0xd00c (Unknown DPC code)
+0.135813 print_debug_deviceinfo      (2):   0xd00d (Unknown DPC code)
+0.135815 print_debug_deviceinfo      (2):   0xd00e (Unknown DPC code)
+0.135817 print_debug_deviceinfo      (2):   0xd00f (Unknown DPC code)
+0.135819 print_debug_deviceinfo      (2):   0xd010 (Unknown DPC code)
+0.135820 print_debug_deviceinfo      (2):   0xd011 (Unknown DPC code)
+0.135822 print_debug_deviceinfo      (2):   0xd012 (Unknown DPC code)
+0.135824 print_debug_deviceinfo      (2):   0xd013 (Unknown DPC code)
+0.135825 print_debug_deviceinfo      (2):   0xd014 (Unknown DPC code)
+0.135827 print_debug_deviceinfo      (2):   0xd015 (Unknown DPC code)
+0.135829 print_debug_deviceinfo      (2):   0xd016 (Unknown DPC code)
+0.135830 print_debug_deviceinfo      (2):   0xd017 (Unknown DPC code)
+0.135832 print_debug_deviceinfo      (2):   0xd018 (Unknown DPC code)
+0.135834 print_debug_deviceinfo      (2):   0xd019 (Unknown DPC code)
+0.135835 print_debug_deviceinfo      (2):   0xd01a (Unknown DPC code)
+0.135837 print_debug_deviceinfo      (2):   0xd01b (Unknown DPC code)
+0.135839 print_debug_deviceinfo      (2):   0xd01c (Unknown DPC code)
+0.135840 print_debug_deviceinfo      (2):   0xd100 (Unknown DPC code)
+0.135842 print_debug_deviceinfo      (2):   0xd101 (Secure Time)
+0.135844 print_debug_deviceinfo      (2):   0xd102 (Device Certificate)
+0.135845 print_debug_deviceinfo      (2):   0xd103 (Revocation Info)
+0.135847 print_debug_deviceinfo      (2):   0xd104 (Unknown DPC code)
+0.135849 print_debug_deviceinfo      (2):   0xd105 (Unknown DPC code)
+0.135850 print_debug_deviceinfo      (2):   0xd106 (Unknown DPC code)
+0.135852 print_debug_deviceinfo      (2):   0xd107 (Unknown DPC code)
+0.135854 print_debug_deviceinfo      (2):   0xd108 (Unknown DPC code)
+0.135855 print_debug_deviceinfo      (2):   0xd109 (Unknown DPC code)
+0.135857 print_debug_deviceinfo      (2):   0xd10a (Unknown DPC code)
+0.135859 print_debug_deviceinfo      (2):   0xd10b (Unknown DPC code)
+0.135860 print_debug_deviceinfo      (2):   0xd10c (Unknown DPC code)
+0.135862 print_debug_deviceinfo      (2):   0xd10d (Unknown DPC code)
+0.135864 print_debug_deviceinfo      (2):   0xd10e (Unknown DPC code)
+0.135865 print_debug_deviceinfo      (2):   0xd10f (Unknown DPC code)
+0.135867 print_debug_deviceinfo      (2):   0xd110 (Unknown DPC code)
+0.135869 print_debug_deviceinfo      (2):   0xd111 (Unknown DPC code)
+0.135870 print_debug_deviceinfo      (2):   0xd112 (Unknown DPC code)
+0.135872 print_debug_deviceinfo      (2):   0xd113 (Unknown DPC code)
+0.135873 print_debug_deviceinfo      (2):   0xd114 (Unknown DPC code)
+0.135878 print_debug_deviceinfo      (2):   0xd115 (Unknown DPC code)
+0.135880 print_debug_deviceinfo      (2):   0xd116 (Unknown DPC code)
+0.135882 print_debug_deviceinfo      (2):   0xd117 (Unknown DPC code)
+0.135884 print_debug_deviceinfo      (2):   0xd118 (Unknown DPC code)
+0.135885 print_debug_deviceinfo      (2):   0xd119 (Unknown DPC code)
+0.135887 print_debug_deviceinfo      (2):   0xd11a (Unknown DPC code)
+0.135888 print_debug_deviceinfo      (2):   0xd11b (Unknown DPC code)
+0.135890 print_debug_deviceinfo      (2):   0xd11c (Unknown DPC code)
+0.135892 print_debug_deviceinfo      (2):   0xd11d (Unknown DPC code)
+0.135893 print_debug_deviceinfo      (2):   0xd11e (Unknown DPC code)
+0.135895 print_debug_deviceinfo      (2):   0xd11f (Unknown DPC code)
+0.135897 print_debug_deviceinfo      (2):   0xd120 (Unknown DPC code)
+0.135898 print_debug_deviceinfo      (2):   0xd121 (Unknown DPC code)
+0.135900 print_debug_deviceinfo      (2):   0xd122 (Unknown DPC code)
+0.135902 print_debug_deviceinfo      (2):   0xd123 (Unknown DPC code)
+0.135903 print_debug_deviceinfo      (2):   0xd124 (Unknown DPC code)
+0.135905 print_debug_deviceinfo      (2):   0xd125 (Unknown DPC code)
+0.135907 print_debug_deviceinfo      (2):   0xd126 (Unknown DPC code)
+0.135908 print_debug_deviceinfo      (2):   0xd127 (Unknown DPC code)
+0.135910 print_debug_deviceinfo      (2):   0xd128 (Unknown DPC code)
+0.135912 print_debug_deviceinfo      (2):   0xd129 (Unknown DPC code)
+0.135913 print_debug_deviceinfo      (2):   0xd12a (Unknown DPC code)
+0.135915 print_debug_deviceinfo      (2):   0xd12b (Unknown DPC code)
+0.135917 print_debug_deviceinfo      (2):   0xd12c (Unknown DPC code)
+0.135918 print_debug_deviceinfo      (2):   0xd12d (Unknown DPC code)
+0.135920 print_debug_deviceinfo      (2):   0xd12e (Unknown DPC code)
+0.135922 print_debug_deviceinfo      (2):   0xd12f (Unknown DPC code)
+0.135923 print_debug_deviceinfo      (2):   0xd130 (Unknown DPC code)
+0.135925 print_debug_deviceinfo      (2):   0xd131 (PlaysForSure ID)
+0.135927 print_debug_deviceinfo      (2):   0xd132 (Unknown DPC code)
+0.135928 print_debug_deviceinfo      (2):   0xd133 (Unknown DPC code)
+0.135930 print_debug_deviceinfo      (2):   0xd134 (Unknown DPC code)
+0.135932 print_debug_deviceinfo      (2):   0xd135 (Unknown DPC code)
+0.135933 print_debug_deviceinfo      (2):   0xd136 (Unknown DPC code)
+0.135935 print_debug_deviceinfo      (2):   0xd137 (Unknown DPC code)
+0.135937 print_debug_deviceinfo      (2):   0xd138 (Unknown DPC code)
+0.135938 print_debug_deviceinfo      (2):   0xd139 (Unknown DPC code)
+0.135940 print_debug_deviceinfo      (2):   0xd13a (Unknown DPC code)
+0.135942 print_debug_deviceinfo      (2):   0xd13b (Unknown DPC code)
+0.135943 print_debug_deviceinfo      (2):   0xd13c (Unknown DPC code)
+0.135945 print_debug_deviceinfo      (2):   0xd13d (Unknown DPC code)
+0.135946 print_debug_deviceinfo      (2):   0xd13e (Unknown DPC code)
+0.135948 print_debug_deviceinfo      (2):   0xd13f (Unknown DPC code)
+0.135950 print_debug_deviceinfo      (2):   0xd140 (Unknown DPC code)
+0.135951 print_debug_deviceinfo      (2):   0xd141 (Unknown DPC code)
+0.135953 print_debug_deviceinfo      (2):   0xd142 (Unknown DPC code)
+0.135955 print_debug_deviceinfo      (2):   0xd143 (Unknown DPC code)
+0.135956 print_debug_deviceinfo      (2):   0xd144 (Unknown DPC code)
+0.135958 print_debug_deviceinfo      (2):   0xd145 (Unknown DPC code)
+0.135960 print_debug_deviceinfo      (2):   0xd146 (Unknown DPC code)
+0.135961 print_debug_deviceinfo      (2):   0xd147 (Unknown DPC code)
+0.135963 print_debug_deviceinfo      (2):   0xd148 (Unknown DPC code)
+0.135965 print_debug_deviceinfo      (2):   0xd149 (Unknown DPC code)
+0.135966 print_debug_deviceinfo      (2):   0xd14a (Unknown DPC code)
+0.135968 print_debug_deviceinfo      (2):   0xd14b (Unknown DPC code)
+0.135970 print_debug_deviceinfo      (2):   0xd14c (Unknown DPC code)
+0.135971 print_debug_deviceinfo      (2):   0xd14d (Unknown DPC code)
+0.135973 print_debug_deviceinfo      (2):   0xd14e (Unknown DPC code)
+0.135975 print_debug_deviceinfo      (2):   0xd14f (Unknown DPC code)
+0.135981 print_debug_deviceinfo      (2):   0xd150 (Unknown DPC code)
+0.135983 print_debug_deviceinfo      (2):   0xd151 (Unknown DPC code)
+0.135984 print_debug_deviceinfo      (2):   0xd152 (Unknown DPC code)
+0.135986 print_debug_deviceinfo      (2):   0xd153 (Unknown DPC code)
+0.135988 print_debug_deviceinfo      (2):   0xd154 (Unknown DPC code)
+0.135989 print_debug_deviceinfo      (2):   0xd155 (Unknown DPC code)
+0.135991 print_debug_deviceinfo      (2):   0xd157 (Unknown DPC code)
+0.135993 print_debug_deviceinfo      (2):   0xd158 (Unknown DPC code)
+0.135994 print_debug_deviceinfo      (2):   0xd159 (Unknown DPC code)
+0.135996 print_debug_deviceinfo      (2):   0xd15a (Unknown DPC code)
+0.135998 print_debug_deviceinfo      (2):   0xd15b (Unknown DPC code)
+0.135999 print_debug_deviceinfo      (2):   0xd15c (Unknown DPC code)
+0.136001 print_debug_deviceinfo      (2):   0xd15d (Unknown DPC code)
+0.136003 print_debug_deviceinfo      (2):   0xd15e (Unknown DPC code)
+0.136004 print_debug_deviceinfo      (2):   0xd15f (Unknown DPC code)
+0.136006 print_debug_deviceinfo      (2):   0xd160 (Unknown DPC code)
+0.136008 print_debug_deviceinfo      (2):   0xd161 (Unknown DPC code)
+0.136009 print_debug_deviceinfo      (2):   0xd200 (Unknown DPC code)
+0.136011 print_debug_deviceinfo      (2):   0xd201 (Unknown DPC code)
+0.136012 print_debug_deviceinfo      (2):   0xd202 (Unknown DPC code)
+0.136014 print_debug_deviceinfo      (2):   0xd203 (Unknown DPC code)
+0.136016 print_debug_deviceinfo      (2):   0xd204 (Unknown DPC code)
+0.136017 print_debug_deviceinfo      (2):   0xd205 (Unknown DPC code)
+0.136019 print_debug_deviceinfo      (2):   0xd206 (Unknown DPC code)
+0.136021 print_debug_deviceinfo      (2):   0xd207 (Unknown DPC code)
+0.136022 print_debug_deviceinfo      (2):   0xd208 (Unknown DPC code)
+0.136024 print_debug_deviceinfo      (2):   0xd209 (Unknown DPC code)
+0.136026 print_debug_deviceinfo      (2):   0xd20a (Unknown DPC code)
+0.136027 print_debug_deviceinfo      (2):   0xd20b (Unknown DPC code)
+0.136029 print_debug_deviceinfo      (2):   0xd20c (Unknown DPC code)
+0.136031 print_debug_deviceinfo      (2):   0xd20d (Unknown DPC code)
+0.136032 print_debug_deviceinfo      (2):   0xd20e (Unknown DPC code)
+0.136034 print_debug_deviceinfo      (2):   0xd20f (Unknown DPC code)
+0.136036 print_debug_deviceinfo      (2):   0xd210 (Unknown DPC code)
+0.136037 print_debug_deviceinfo      (2):   0xd211 (Unknown DPC code)
+0.136039 print_debug_deviceinfo      (2):   0xd212 (Unknown DPC code)
+0.136041 print_debug_deviceinfo      (2):   0xd213 (Unknown DPC code)
+0.136042 print_debug_deviceinfo      (2):   0xd214 (Unknown DPC code)
+0.136044 print_debug_deviceinfo      (2):   0xd215 (Unknown DPC code)
+0.136045 print_debug_deviceinfo      (2):   0xd216 (Unknown DPC code)
+0.136047 print_debug_deviceinfo      (2):   0xd217 (Unknown DPC code)
+0.136049 print_debug_deviceinfo      (2):   0xd218 (Unknown DPC code)
+0.136050 print_debug_deviceinfo      (2):   0xd219 (Unknown DPC code)
+0.136052 print_debug_deviceinfo      (2):   0xd21a (Unknown DPC code)
+0.136054 print_debug_deviceinfo      (2):   0xd21b (Unknown DPC code)
+0.136055 print_debug_deviceinfo      (2):   0xd406 (Session Initiator Info)
+0.136057 print_debug_deviceinfo      (2):   0xd407 (Perceived Device Type)
+0.136063 print_debug_deviceinfo      (2): Device info:
+0.136065 print_debug_deviceinfo      (2): Manufacturer: FUJIFILM
+0.136066 print_debug_deviceinfo      (2):   Model: X-T1
+0.136068 print_debug_deviceinfo      (2):   device version: 5.52
+0.136069 print_debug_deviceinfo      (2):   serial number: '59333130303415111953B03021E39A'
+0.136070 print_debug_deviceinfo      (2): Vendor extension ID: 0x0000000e
+0.136071 print_debug_deviceinfo      (2): Vendor extension version: 100
+0.136073 print_debug_deviceinfo      (2): Vendor extension description: fujifilm.co.jp: 1.0; 
+0.136074 print_debug_deviceinfo      (2): Functional Mode: 0x0000
+0.136075 print_debug_deviceinfo      (2): PTP Standard Version: 100
+0.136077 print_debug_deviceinfo      (2): Supported operations:
+0.136081 print_debug_deviceinfo      (2):   0x1001 (Get device info)
+0.136083 print_debug_deviceinfo      (2):   0x1002 (Open session)
+0.136085 print_debug_deviceinfo      (2):   0x1003 (Close session)
+0.136086 print_debug_deviceinfo      (2):   0x1004 (Get storage IDs)
+0.136088 print_debug_deviceinfo      (2):   0x1005 (Get storage info)
+0.136090 print_debug_deviceinfo      (2):   0x1006 (Get number of objects)
+0.136091 print_debug_deviceinfo      (2):   0x1007 (Get object handles)
+0.136093 print_debug_deviceinfo      (2):   0x1008 (Get object info)
+0.136095 print_debug_deviceinfo      (2):   0x1009 (Get object)
+0.136096 print_debug_deviceinfo      (2):   0x100a (Get thumbnail)
+0.136098 print_debug_deviceinfo      (2):   0x100b (Delete object)
+0.136100 print_debug_deviceinfo      (2):   0x100e (Initiate capture)
+0.136101 print_debug_deviceinfo      (2):   0x100f (Format storage)
+0.136103 print_debug_deviceinfo      (2):   0x1014 (Get device property description)
+0.136105 print_debug_deviceinfo      (2):   0x1015 (Get device property value)
+0.136107 print_debug_deviceinfo      (2):   0x1016 (Set device property value)
+0.136108 print_debug_deviceinfo      (2):   0x1017 (Reset device property value)
+0.136110 print_debug_deviceinfo      (2):   0x1018 (Terminate open capture)
+0.136112 print_debug_deviceinfo      (2):   0x101c (Initiate open capture)
+0.136113 print_debug_deviceinfo      (2):   0x900c (Unknown VendorExtensionID)
+0.136115 print_debug_deviceinfo      (2):   0x900d (Unknown VendorExtensionID)
+0.136117 print_debug_deviceinfo      (2):   0x901d (Unknown VendorExtensionID)
+0.136118 print_debug_deviceinfo      (2):   0x9801 (Unknown VendorExtensionID)
+0.136120 print_debug_deviceinfo      (2):   0x9802 (Unknown VendorExtensionID)
+0.136122 print_debug_deviceinfo      (2):   0x9803 (Unknown VendorExtensionID)
+0.136123 print_debug_deviceinfo      (2):   0x9805 (Unknown VendorExtensionID)
+0.136124 print_debug_deviceinfo      (2): Events Supported:
+0.136126 print_debug_deviceinfo      (2):   0x4002 (ObjectAdded)
+0.136127 print_debug_deviceinfo      (2):   0x4003 (ObjectRemoved)
+0.136129 print_debug_deviceinfo      (2):   0x4004 (StoreAdded)
+0.136130 print_debug_deviceinfo      (2):   0x4005 (StoreRemoved)
+0.136131 print_debug_deviceinfo      (2):   0x400d (CaptureComplete)
+0.136133 print_debug_deviceinfo      (2):   0xc006 (Unknown Event)
+0.136134 print_debug_deviceinfo      (2): Device Properties Supported:
+0.136136 print_debug_deviceinfo      (2):   0x5001 (Battery Level)
+0.136138 print_debug_deviceinfo      (2):   0x5003 (Image Size)
+0.136140 print_debug_deviceinfo      (2):   0x5005 (White Balance)
+0.136142 print_debug_deviceinfo      (2):   0x500a (Focus Mode)
+0.136143 print_debug_deviceinfo      (2):   0x500b (Exposure Metering Mode)
+0.136145 print_debug_deviceinfo      (2):   0x500c (Flash Mode)
+0.136148 print_debug_deviceinfo      (2):   0x500e (Exposure Program Mode)
+0.136150 print_debug_deviceinfo      (2):   0x500f (Exposure Index (film speed ISO))
+0.136153 print_debug_deviceinfo      (2):   0x5011 (Date & Time)
+0.136155 print_debug_deviceinfo      (2):   0x5012 (Pre-Capture Delay)
+0.136157 print_debug_deviceinfo      (2):   0x5015 (Sharpness)
+0.136160 print_debug_deviceinfo      (2):   0x5018 (Burst Number)
+0.136162 print_debug_deviceinfo      (2):   0x5019 (Burst Interval)
+0.136164 print_debug_deviceinfo      (2):   0x501c (Focus Metering Mode)
+0.136167 print_debug_deviceinfo      (2):   0xd001 (Film Simulation)
+0.136169 print_debug_deviceinfo      (2):   0xd002 (FilmSimulationTune)
+0.136171 print_debug_deviceinfo      (2):   0xd003 (Unknown DPC code)
+0.136174 print_debug_deviceinfo      (2):   0xd004 (Unknown DPC code)
+0.136176 print_debug_deviceinfo      (2):   0xd005 (Unknown DPC code)
+0.136178 print_debug_deviceinfo      (2):   0xd007 (DRangeMode)
+0.136180 print_debug_deviceinfo      (2):   0xd008 (ColorMode)
+0.136181 print_debug_deviceinfo      (2):   0xd009 (Unknown DPC code)
+0.136183 print_debug_deviceinfo      (2):   0xd00a (ColorSpace)
+0.136185 print_debug_deviceinfo      (2):   0xd00b (WhitebalanceTune1)
+0.136189 print_debug_deviceinfo      (2):   0xd00c (WhitebalanceTune2)
+0.136191 print_debug_deviceinfo      (2):   0xd00d (Unknown DPC code)
+0.136192 print_debug_deviceinfo      (2):   0xd00e (Unknown DPC code)
+0.136194 print_debug_deviceinfo      (2):   0xd00f (Unknown DPC code)
+0.136196 print_debug_deviceinfo      (2):   0xd010 (Unknown DPC code)
+0.136197 print_debug_deviceinfo      (2):   0xd011 (Unknown DPC code)
+0.136199 print_debug_deviceinfo      (2):   0xd012 (Unknown DPC code)
+0.136201 print_debug_deviceinfo      (2):   0xd013 (Unknown DPC code)
+0.136203 print_debug_deviceinfo      (2):   0xd014 (Unknown DPC code)
+0.136204 print_debug_deviceinfo      (2):   0xd015 (Unknown DPC code)
+0.136206 print_debug_deviceinfo      (2):   0xd016 (Unknown DPC code)
+0.136208 print_debug_deviceinfo      (2):   0xd017 (Color Temperature)
+0.136210 print_debug_deviceinfo      (2):   0xd018 (Quality)
+0.136211 print_debug_deviceinfo      (2):   0xd019 (RecMode)
+0.136213 print_debug_deviceinfo      (2):   0xd01a (LiveViewBrightness)
+0.136215 print_debug_deviceinfo      (2):   0xd01b (ThroughImageZoom)
+0.136216 print_debug_deviceinfo      (2):   0xd01c (NoiseReduction)
+0.136218 print_debug_deviceinfo      (2):   0xd100 (Comment)
+0.136220 print_debug_deviceinfo      (2):   0xd101 (SerialMode)
+0.136222 print_debug_deviceinfo      (2):   0xd102 (ExposureDelay)
+0.136223 print_debug_deviceinfo      (2):   0xd103 (PreviewTime)
+0.136225 print_debug_deviceinfo      (2):   0xd104 (BlackImageTone)
+0.136227 print_debug_deviceinfo      (2):   0xd105 (Illumination)
+0.136228 print_debug_deviceinfo      (2):   0xd106 (FrameGuideMode)
+0.136230 print_debug_deviceinfo      (2):   0xd107 (ViewfinderWarning)
+0.136232 print_debug_deviceinfo      (2):   0xd108 (AutoImageRotation)
+0.136233 print_debug_deviceinfo      (2):   0xd109 (DetectImageRotation)
+0.136235 print_debug_deviceinfo      (2):   0xd10a (ShutterPriorityMode1)
+0.136237 print_debug_deviceinfo      (2):   0xd10b (ShutterPriorityMode2)
+0.136239 print_debug_deviceinfo      (2):   0xd10c (Unknown DPC code)
+0.136240 print_debug_deviceinfo      (2):   0xd10d (Unknown DPC code)
+0.136242 print_debug_deviceinfo      (2):   0xd10e (Unknown DPC code)
+0.136244 print_debug_deviceinfo      (2):   0xd10f (Unknown DPC code)
+0.136245 print_debug_deviceinfo      (2):   0xd110 (Unknown DPC code)
+0.136247 print_debug_deviceinfo      (2):   0xd111 (Unknown DPC code)
+0.136249 print_debug_deviceinfo      (2):   0xd112 (AFIlluminator)
+0.136250 print_debug_deviceinfo      (2):   0xd113 (Beep)
+0.136252 print_debug_deviceinfo      (2):   0xd114 (AELock)
+0.136254 print_debug_deviceinfo      (2):   0xd115 (ISOAutoSetting1)
+0.136256 print_debug_deviceinfo      (2):   0xd116 (ISOAutoSetting2)
+0.136257 print_debug_deviceinfo      (2):   0xd117 (ISOAutoSetting3)
+0.136259 print_debug_deviceinfo      (2):   0xd118 (ExposureStep)
+0.136261 print_debug_deviceinfo      (2):   0xd119 (CompensationStep)
+0.136262 print_debug_deviceinfo      (2):   0xd11a (ExposureSimpleSet)
+0.136264 print_debug_deviceinfo      (2):   0xd11b (CenterPhotometryRange)
+0.136266 print_debug_deviceinfo      (2):   0xd11c (PhotometryLevel1)
+0.136268 print_debug_deviceinfo      (2):   0xd11d (PhotometryLevel2)
+0.136269 print_debug_deviceinfo      (2):   0xd11e (PhotometryLevel3)
+0.136271 print_debug_deviceinfo      (2):   0xd11f (FlashTuneSpeed)
+0.136273 print_debug_deviceinfo      (2):   0xd120 (FlashShutterLimit)
+0.136274 print_debug_deviceinfo      (2):   0xd121 (BuiltinFlashMode)
+0.136276 print_debug_deviceinfo      (2):   0xd122 (FlashManualMode)
+0.136278 print_debug_deviceinfo      (2):   0xd123 (FlashRepeatingMode1)
+0.136279 print_debug_deviceinfo      (2):   0xd124 (FlashRepeatingMode2)
+0.136281 print_debug_deviceinfo      (2):   0xd125 (FlashRepeatingMode3)
+0.136283 print_debug_deviceinfo      (2):   0xd126 (FlashCommanderMode1)
+0.136284 print_debug_deviceinfo      (2):   0xd127 (FlashCommanderMode2)
+0.136286 print_debug_deviceinfo      (2):   0xd128 (FlashCommanderMode3)
+0.136288 print_debug_deviceinfo      (2):   0xd129 (FlashCommanderMode4)
+0.136292 print_debug_deviceinfo      (2):   0xd12a (FlashCommanderMode5)
+0.136294 print_debug_deviceinfo      (2):   0xd12b (FlashCommanderMode6)
+0.136295 print_debug_deviceinfo      (2):   0xd12c (FlashCommanderMode7)
+0.136297 print_debug_deviceinfo      (2):   0xd12d (ModelingFlash)
+0.136299 print_debug_deviceinfo      (2):   0xd12e (Unknown DPC code)
+0.136300 print_debug_deviceinfo      (2):   0xd12f (BKTChange)
+0.136302 print_debug_deviceinfo      (2):   0xd130 (BKTOrder)
+0.136304 print_debug_deviceinfo      (2):   0xd131 (BKTSelection)
+0.136306 print_debug_deviceinfo      (2):   0xd132 (AEAFLockButton)
+0.136307 print_debug_deviceinfo      (2):   0xd133 (CenterButton)
+0.136309 print_debug_deviceinfo      (2):   0xd134 (MultiSelectorButton)
+0.136311 print_debug_deviceinfo      (2):   0xd135 (Unknown DPC code)
+0.136312 print_debug_deviceinfo      (2):   0xd136 (FunctionLock)
+0.136314 print_debug_deviceinfo      (2):   0xd137 (Unknown DPC code)
+0.136316 print_debug_deviceinfo      (2):   0xd138 (Unknown DPC code)
+0.136317 print_debug_deviceinfo      (2):   0xd139 (Unknown DPC code)
+0.136319 print_debug_deviceinfo      (2):   0xd13a (Unknown DPC code)
+0.136321 print_debug_deviceinfo      (2):   0xd13b (Unknown DPC code)
+0.136323 print_debug_deviceinfo      (2):   0xd13c (Unknown DPC code)
+0.136324 print_debug_deviceinfo      (2):   0xd13d (Unknown DPC code)
+0.136326 print_debug_deviceinfo      (2):   0xd13e (Unknown DPC code)
+0.136328 print_debug_deviceinfo      (2):   0xd13f (Unknown DPC code)
+0.136329 print_debug_deviceinfo      (2):   0xd140 (Unknown DPC code)
+0.136331 print_debug_deviceinfo      (2):   0xd141 (Unknown DPC code)
+0.136333 print_debug_deviceinfo      (2):   0xd142 (Unknown DPC code)
+0.136335 print_debug_deviceinfo      (2):   0xd143 (Unknown DPC code)
+0.136336 print_debug_deviceinfo      (2):   0xd144 (Unknown DPC code)
+0.136338 print_debug_deviceinfo      (2):   0xd145 (Password)
+0.136340 print_debug_deviceinfo      (2):   0xd146 (ChangePassword)
+0.136341 print_debug_deviceinfo      (2):   0xd147 (CommandDialSetting1)
+0.136343 print_debug_deviceinfo      (2):   0xd148 (CommandDialSetting2)
+0.136345 print_debug_deviceinfo      (2):   0xd149 (CommandDialSetting3)
+0.136347 print_debug_deviceinfo      (2):   0xd14a (CommandDialSetting4)
+0.136349 print_debug_deviceinfo      (2):   0xd14b (ButtonsAndDials)
+0.136351 print_debug_deviceinfo      (2):   0xd14c (NonCPULensData)
+0.136354 print_debug_deviceinfo      (2):   0xd14d (Unknown DPC code)
+0.136357 print_debug_deviceinfo      (2):   0xd14e (MBD200Batteries)
+0.136359 print_debug_deviceinfo      (2):   0xd14f (AFOnForMBD200Batteries)
+0.136361 print_debug_deviceinfo      (2):   0xd150 (Unknown DPC code)
+0.136364 print_debug_deviceinfo      (2):   0xd151 (Unknown DPC code)
+0.136366 print_debug_deviceinfo      (2):   0xd152 (Unknown DPC code)
+0.136368 print_debug_deviceinfo      (2):   0xd153 (FirmwareVersion)
+0.136370 print_debug_deviceinfo      (2):   0xd154 (ShotCount)
+0.136372 print_debug_deviceinfo      (2):   0xd155 (ShutterExchangeCount)
+0.136374 print_debug_deviceinfo      (2):   0xd157 (WorldClock)
+0.136375 print_debug_deviceinfo      (2):   0xd158 (TimeDifference1)
+0.136377 print_debug_deviceinfo      (2):   0xd159 (TimeDifference2)
+0.136379 print_debug_deviceinfo      (2):   0xd15a (Language)
+0.136380 print_debug_deviceinfo      (2):   0xd15b (FrameNumberSequence)
+0.136382 print_debug_deviceinfo      (2):   0xd15c (VideoMode)
+0.136384 print_debug_deviceinfo      (2):   0xd15d (SetUSBMode)
+0.136385 print_debug_deviceinfo      (2):   0xd15e (Unknown DPC code)
+0.136387 print_debug_deviceinfo      (2):   0xd15f (Unknown DPC code)
+0.136389 print_debug_deviceinfo      (2):   0xd160 (Unknown DPC code)
+0.136390 print_debug_deviceinfo      (2):   0xd161 (CommentWriteSetting)
+0.136392 print_debug_deviceinfo      (2):   0xd200 (LightTune)
+0.136394 print_debug_deviceinfo      (2):   0xd201 (ReleaseMode)
+0.136396 print_debug_deviceinfo      (2):   0xd202 (BKTFrame1)
+0.136397 print_debug_deviceinfo      (2):   0xd203 (BKTFrame2)
+0.136402 print_debug_deviceinfo      (2):   0xd204 (BKTStep)
+0.136403 print_debug_deviceinfo      (2):   0xd205 (ProgramShift)
+0.136405 print_debug_deviceinfo      (2):   0xd206 (FocusAreas)
+0.136407 print_debug_deviceinfo      (2):   0xd207 (PriorityMode)
+0.136408 print_debug_deviceinfo      (2):   0xd208 (Unknown DPC code)
+0.136410 print_debug_deviceinfo      (2):   0xd209 (AFStatus)
+0.136412 print_debug_deviceinfo      (2):   0xd20a (Unknown DPC code)
+0.136413 print_debug_deviceinfo      (2):   0xd20b (DeviceName)
+0.136415 print_debug_deviceinfo      (2):   0xd20c (MediaRecord)
+0.136417 print_debug_deviceinfo      (2):   0xd20d (MediaCapacity)
+0.136418 print_debug_deviceinfo      (2):   0xd20e (FreeSDRAMImages)
+0.136420 print_debug_deviceinfo      (2):   0xd20f (Unknown DPC code)
+0.136422 print_debug_deviceinfo      (2):   0xd210 (Unknown DPC code)
+0.136423 print_debug_deviceinfo      (2):   0xd211 (MediaStatus)
+0.136425 print_debug_deviceinfo      (2):   0xd212 (CurrentState)
+0.136427 print_debug_deviceinfo      (2):   0xd213 (Unknown DPC code)
+0.136428 print_debug_deviceinfo      (2):   0xd214 (Unknown DPC code)
+0.136430 print_debug_deviceinfo      (2):   0xd215 (Copyright)
+0.136432 print_debug_deviceinfo      (2):   0xd216 (Copyright2)
+0.136434 print_debug_deviceinfo      (2):   0xd217 (Unknown DPC code)
+0.136435 print_debug_deviceinfo      (2):   0xd218 (Aperture)
+0.136437 print_debug_deviceinfo      (2):   0xd219 (ShutterSpeed)
+0.136439 print_debug_deviceinfo      (2):   0xd21a (Unknown DPC code)
+0.136441 print_debug_deviceinfo      (2):   0xd21b (DeviceError)
+0.136442 print_debug_deviceinfo      (2):   0xd406 (Unknown DPC code)
+0.136444 print_debug_deviceinfo      (2):   0xd407 (Unknown DPC code)
+0.136446 print_debug_deviceinfo      (2):   0x500d (Exposure Time)
+0.136447 print_debug_deviceinfo      (2):   0x5007 (F-Number)
+0.136449 print_debug_deviceinfo      (2):   0xd38c (LensZoomPosCaps)
+0.136451 print_debug_deviceinfo      (2):   0xd171 (FocusPosition)
+0.136453 print_debug_deviceinfo      (2):   0xd21c (Unknown DPC code)
+0.136454 print_debug_deviceinfo      (2):   0xd347 (Focus Point)
+0.136456 print_debug_deviceinfo      (2):   0xd170 (LensZoomPos)
+0.136458 print_debug_deviceinfo      (2):   0xd242 (BatteryLevel)
+0.136459 print_debug_deviceinfo      (2):   0xd174 (LiveViewImageSize)
+0.136461 print_debug_deviceinfo      (2):   0xd168 (VideoOutOnOff)
+0.136463 print_debug_deviceinfo      (2):   0xd173 (LiveViewImageQuality)
+0.136464 print_debug_deviceinfo      (2):   0xd230 (ForceMode)
+0.136466 print_debug_deviceinfo      (2):   0xd16e (Unknown DPC code)
+0.136468 print_debug_deviceinfo      (2):   0xd372 (FocusArea1)
+0.136469 print_debug_deviceinfo      (2):   0xd020 (FaceDetectionMode)
+0.136471 print_debug_deviceinfo      (2):   0xd022 (RawCompression)
+0.136473 print_debug_deviceinfo      (2):   0xd023 (GrainEffect)
+0.136474 print_debug_deviceinfo      (2):   0xd024 (SetEyeAFMode)
+0.136476 print_debug_deviceinfo      (2):   0xd025 (FocusPoints)
+0.136478 print_debug_deviceinfo      (2):   0xd026 (MFAssistMode)
+0.136479 print_debug_deviceinfo      (2):   0xd027 (InterlockAEAFArea)
+0.136481 print_debug_deviceinfo      (2):   0xd029 (Shadowing)
+0.136483 print_debug_deviceinfo      (2):   0xd16f (CropMode)
+0.136484 print_debug_deviceinfo      (2):   0xd02f (TNumber)
+0.136486 print_debug_deviceinfo      (2):   0xd395 (FocusArea4)
+0.136488 print_debug_deviceinfo      (2):   0xd320 (HighLightTone)
+0.136489 print_debug_deviceinfo      (2):   0xd321 (ShadowTone)
+0.136491 print_debug_deviceinfo      (2):   0xd322 (LongExposureNR)
+0.136493 print_debug_deviceinfo      (2):   0xd323 (FullTimeManualFocus)
+0.136494 print_debug_deviceinfo      (2):   0xd346 (LensISSwitch)
+0.136496 print_debug_deviceinfo      (2):   0xd34a (InstantAFMode)
+0.136498 print_debug_deviceinfo      (2):   0xd34b (PreAFMode)
+0.136500 print_debug_deviceinfo      (2):   0xd34d (LMOMode)
+0.136501 print_debug_deviceinfo      (2):   0xd351 (ISMode)
+0.136503 print_debug_deviceinfo      (2):   0xd35e (FocusCheckMode)
+0.136505 print_debug_deviceinfo      (2):   0xd173 (LiveViewImageQuality)
+0.136509 print_debug_deviceinfo      (2):   0xd365 (FileNamePrefix1)
+0.136510 print_debug_deviceinfo      (2):   0xd366 (FileNamePrefix2)
+0.136512 print_debug_deviceinfo      (2):   0xd374 (FocusArea3)
+0.136514 print_debug_deviceinfo      (2):   0xd310 (TotalShotCount)
+0.136515 print_debug_deviceinfo      (2):   0xd359 (ExposurePreview)
+0.136517 print_debug_deviceinfo      (2):   0xd375 (FrameGuideGridInfo1)
+0.136519 print_debug_deviceinfo      (2):   0xd376 (FrameGuideGridInfo2)
+0.136520 print_debug_deviceinfo      (2):   0xd36e (CustomDispInfo)
+0.136522 print_debug_deviceinfo      (2):   0xd33f (ViewMode1)
+0.136524 print_debug_deviceinfo      (2):   0xd364 (CustomAutoPowerOff)
+0.136525 print_debug_deviceinfo      (2):   0xd34e (LockButtonMode)
+0.136527 print_debug_deviceinfo      (2):   0xd02e (WideDynamicRange)
+0.136529 print_debug_deviceinfo      (2):   0xd36d (LensNameAndSerial)
+0.136530 print_debug_deviceinfo      (2):   0xd38a (LensUnknownData)
+0.136532 print_debug_deviceinfo      (2):   0xd36a (BatteryInfo1)
+0.136534 print_debug_deviceinfo      (2):   0xd36b (BatteryInfo2)
+0.136535 print_debug_deviceinfo      (2):   0xd36f (FunctionLockCategory1)
+0.136537 print_debug_deviceinfo      (2):   0xd370 (FunctionLockCategory2)
+0.136539 print_debug_deviceinfo      (2):   0xd222 (SensitivityFineTune1)
+0.136540 print_debug_deviceinfo      (2):   0xd223 (SensitivityFineTune2)
+0.136542 print_debug_deviceinfo      (2):   0xd38c (LensZoomPosCaps)
+0.136544 print_debug_deviceinfo      (2):   0xd38d (LensFNumberList)
+0.136546 print_debug_deviceinfo      (2):   0xd38e (LensFocalLengthList)
+0.136547 print_debug_deviceinfo      (2):   0xd17b (Unknown DPC code)
+0.136549 camera_prepare_capture      (2): prepare_capture
+0.136555 ptp_usb_sendreq             (2): Sending PTP_OC 0x1016 (Set device property value) (0xd38c) request...
+0.136556 gp_port_write               (3): Writing 16 = 0x10 bytes to port...
+0.136601 gp_port_write               (3): Wrote   16 = 0x10 bytes to port: (hexdump of 16 bytes)
+0000  10 00 00 00 01 00 16 10-02 00 00 00 8c d3 00 00  ................
+
+0.136605 ptp_usb_senddata            (2): Sending PTP_OC 0x1016 (Set device property value) data...
+0.136607 gp_port_write               (3): Writing 14 = 0xe bytes to port...
+0.136633 gp_port_write               (3): Wrote   14 = 0xe bytes to port: (hexdump of 14 bytes)
+0000  0e 00 00 00 02 00 16 10-02 00 00 00 01 00        ..............  
+
+0.136638 ptp_usb_getresp             (2): Reading PTP_OC 0x1016 (Set device property value) response...
+0.136640 gp_port_read                (3): Reading 1024 = 0x400 bytes from port...
+0.137736 gp_port_read                (3): Read    12 = 0xc out of 1024 bytes from port: (hexdump of 12 bytes)
+0000  0c 00 00 00 03 00 19 20-02 00 00 00              ....... ....    
+
+0.137742 ptp_usb_getresp [usb.c:516] (0): PTP_OC 0x1016 receiving resp failed: PTP Device Busy (0x2019)
+0.137744 camera_prepare_capture [config.c:510](0): 'ptp_setdevicepropvalue (params, 0xd38c, &propval, PTP_DTC_UINT16)' failed: PTP Device Busy (0x2019)
+0.137747 ptp_usb_sendreq             (2): Sending PTP_OC 0x1016 (Set device property value) (0xd207) request...
+0.137749 gp_port_write               (3): Writing 16 = 0x10 bytes to port...
+0.137779 gp_port_write               (3): Wrote   16 = 0x10 bytes to port: (hexdump of 16 bytes)
+0000  10 00 00 00 01 00 16 10-03 00 00 00 07 d2 00 00  ................
+
+0.137783 ptp_usb_senddata            (2): Sending PTP_OC 0x1016 (Set device property value) data...
+0.137784 gp_port_write               (3): Writing 14 = 0xe bytes to port...
+0.137812 gp_port_write               (3): Wrote   14 = 0xe bytes to port: (hexdump of 14 bytes)
+0000  0e 00 00 00 02 00 16 10-03 00 00 00 02 00        ..............  
+
+0.137815 ptp_usb_getresp             (2): Reading PTP_OC 0x1016 (Set device property value) response...
+0.137817 gp_port_read                (3): Reading 1024 = 0x400 bytes from port...
+0.139099 gp_port_read                (3): Read    12 = 0xc out of 1024 bytes from port: (hexdump of 12 bytes)
+0000  0c 00 00 00 03 00 19 20-03 00 00 00              ....... ....    
+
+0.139108 ptp_usb_getresp [usb.c:516] (0): PTP_OC 0x1016 receiving resp failed: PTP Device Busy (0x2019)
+0.139110 camera_prepare_capture [config.c:512](0): 'ptp_setdevicepropvalue (params, PTP_DPC_FUJI_PriorityMode, &propval, PTP_DTC_UINT16)' failed: PTP Device Busy (0x2019)
+0.139113 ptp_usb_sendreq             (2): Sending PTP_OC 0x1004 (Get storage IDs) request...
+0.139114 gp_port_write               (3): Writing 12 = 0xc bytes to port...
+0.139144 gp_port_write               (3): Wrote   12 = 0xc bytes to port: (hexdump of 12 bytes)
+0000  0c 00 00 00 01 00 04 10-04 00 00 00              ............    
+
+0.139148 ptp_usb_getdata             (2): Reading PTP_OC 0x1004 (Get storage IDs) data...
+0.139149 gp_port_read                (3): Reading 1024 = 0x400 bytes from port...
+0.139430 gp_port_read                (3): Read    24 = 0x18 out of 1024 bytes from port: (hexdump of 24 bytes)
+0000  18 00 00 00 02 00 04 10-04 00 00 00 02 00 00 00  ................
+0010  01 00 00 10 02 00 00 10-                         ........        
+
+0.139436 ptp_usb_getresp             (2): Reading PTP_OC 0x1004 (Get storage IDs) response...
+0.139439 gp_port_read                (3): Reading 1024 = 0x400 bytes from port...
+0.139669 gp_port_read                (3): Read    12 = 0xc out of 1024 bytes from port: (hexdump of 12 bytes)
+0000  0c 00 00 00 03 00 01 20-04 00 00 00              ....... ....    
+
+0.139686 ptp                         (2): (storage=0xffffffff, handle=0xffffffff)
+0.139689 ptp                         (2): Listing ... 
+0.139696 ptp_usb_sendreq             (2): Sending PTP_OC 0x1007 (Get object handles) (0xffffffff,0x0,0xffffffff) request...
+0.139699 gp_port_write               (3): Writing 24 = 0x18 bytes to port...
+0.139749 gp_port_write               (3): Wrote   24 = 0x18 bytes to port: (hexdump of 24 bytes)
+0000  18 00 00 00 01 00 07 10-05 00 00 00 ff ff ff ff  ................
+0010  00 00 00 00 ff ff ff ff-                         ........        
+
+0.139756 ptp_usb_getdata             (2): Reading PTP_OC 0x1007 (Get object handles) data...
+0.139759 gp_port_read                (3): Reading 1024 = 0x400 bytes from port...
+0.139976 gp_port_read                (3): Read    20 = 0x14 out of 1024 bytes from port: (hexdump of 20 bytes)
+0000  14 00 00 00 02 00 07 10-05 00 00 00 01 00 00 00  ................
+0010  01 00 00 00            -                         ....            
+
+0.139983 ptp_usb_getresp             (2): Reading PTP_OC 0x1007 (Get object handles) response...
+0.139986 gp_port_read                (3): Reading 1024 = 0x400 bytes from port...
+0.140221 gp_port_read                (3): Read    12 = 0xc out of 1024 bytes from port: (hexdump of 12 bytes)
+0000  0c 00 00 00 03 00 01 20-05 00 00 00              ....... ....    
+
+0.140229 ptp                         (2): adding new objectid 0x00000001 (nrofobs=0,j=0)
+0.140233 ptp                         (2): (storage=0x10000001, handle=0xffffffff)
+0.140235 ptp                         (2): Listing ... 
+0.140240 ptp_usb_sendreq             (2): Sending PTP_OC 0x1007 (Get object handles) (0x10000001,0x0,0xffffffff) request...
+0.140244 gp_port_write               (3): Writing 24 = 0x18 bytes to port...
+0.140281 gp_port_write               (3): Wrote   24 = 0x18 bytes to port: (hexdump of 24 bytes)
+0000  18 00 00 00 01 00 07 10-06 00 00 00 01 00 00 10  ................
+0010  00 00 00 00 ff ff ff ff-                         ........        
+
+0.140287 ptp_usb_getdata             (2): Reading PTP_OC 0x1007 (Get object handles) data...
+0.140290 gp_port_read                (3): Reading 1024 = 0x400 bytes from port...
+0.140516 gp_port_read                (3): Read    20 = 0x14 out of 1024 bytes from port: (hexdump of 20 bytes)
+0000  14 00 00 00 02 00 07 10-06 00 00 00 01 00 00 00  ................
+0010  01 00 00 00            -                         ....            
+
+0.140522 ptp_usb_getresp             (2): Reading PTP_OC 0x1007 (Get object handles) response...
+0.140525 gp_port_read                (3): Reading 1024 = 0x400 bytes from port...
+0.140749 gp_port_read                (3): Read    12 = 0xc out of 1024 bytes from port: (hexdump of 12 bytes)
+0000  0c 00 00 00 03 00 01 20-06 00 00 00              ....... ....    
+
+0.140759 ptp                         (2): adding old objectid 0x00000001 (nrofobs=1,j=0)
+0.140762 ptp                         (2): (storage=0x10000002, handle=0xffffffff)
+0.140765 ptp                         (2): Listing ... 
+0.140769 ptp_usb_sendreq             (2): Sending PTP_OC 0x1007 (Get object handles) (0x10000002,0x0,0xffffffff) request...
+0.140772 gp_port_write               (3): Writing 24 = 0x18 bytes to port...
+0.140807 gp_port_write               (3): Wrote   24 = 0x18 bytes to port: (hexdump of 24 bytes)
+0000  18 00 00 00 01 00 07 10-07 00 00 00 02 00 00 10  ................
+0010  00 00 00 00 ff ff ff ff-                         ........        
+
+0.140813 ptp_usb_getdata             (2): Reading PTP_OC 0x1007 (Get object handles) data...
+0.140816 gp_port_read                (3): Reading 1024 = 0x400 bytes from port...
+0.141463 gp_port_read                (3): Read    16 = 0x10 out of 1024 bytes from port: (hexdump of 16 bytes)
+0000  10 00 00 00 02 00 07 10-07 00 00 00 00 00 00 00  ................
+
+0.141476 ptp_usb_getresp             (2): Reading PTP_OC 0x1007 (Get object handles) response...
+0.141479 gp_port_read                (3): Reading 1024 = 0x400 bytes from port...
+0.141689 gp_port_read                (3): Read    12 = 0xc out of 1024 bytes from port: (hexdump of 12 bytes)
+0000  0c 00 00 00 03 00 01 20-07 00 00 00              ....... ....    
+
+0.141716 gp_filesystem_list_files    (2): Listing files in /store_10000001
+0.141720 lookup_folder               (2): Lookup folder '/store_10000001'...
+0.141724 lookup_folder               (2): Folder / is dirty. Listing folders in there to make folder clean...
+0.141727 gp_filesystem_list_folders  (2): Listing folders in /
+0.141728 lookup_folder               (2): Lookup folder '/'...
+0.141730 lookup_folder               (2): Found! / is 0x57caedfd2860
+0.141733 gp_filesystem_list_folders  (2): ... is dirty, getting from camera
+0.141735 folder_list_func            (2): folder_list_func(/)
+0.141738 delete_all_folders          (2): Internally deleting all folders from '/'...
+0.141739 lookup_folder               (2): Lookup folder '/'...
+0.141741 lookup_folder               (2): Found! / is 0x57caedfd2860
+0.141742 recurse_delete_folder       (2): Recurse delete folder 0x57caedfd2860//
+0.141744 append_folder_one           (2): Append one folder store_10000001
+0.141746 append_folder_one           (2): Append one folder store_10000002
+0.141748 gp_filesystem_list_folders  (2): Folder / contains 2 subfolders.
+0.141749 lookup_folder               (2): Done making folder / clean...
+0.141751 gp_filesystem_list_files    (2): Querying folder /store_10000001...
+0.141753 delete_all_files            (2): Delete all files in folder 0x57caee043270/store_10000001
+0.141754 file_list_func              (2): file_list_func(/store_10000001)
+0.141757 ptp                         (2): (storage=0x10000001, handle=0x00000000)
+0.141759 file_list_func              (2): after list folder
+0.141763 ptp_usb_sendreq             (2): Sending PTP_OC 0x1008 (Get object info) (0x1) request...
+0.141765 gp_port_write               (3): Writing 16 = 0x10 bytes to port...
+0.141803 gp_port_write               (3): Wrote   16 = 0x10 bytes to port: (hexdump of 16 bytes)
+0000  10 00 00 00 01 00 08 10-08 00 00 00 01 00 00 00  ................
+
+0.141808 ptp_usb_getdata             (2): Reading PTP_OC 0x1008 (Get object info) data...
+0.141810 gp_port_read                (3): Reading 1024 = 0x400 bytes from port...
+0.142064 gp_port_read                (3): Read    126 = 0x7e out of 1024 bytes from port: (hexdump of 126 bytes)
+0000  7e 00 00 00 02 00 08 10-08 00 00 00 01 00 00 10  ~...............
+0010  01 38 00 00 0d 34 2e 00-08 38 8b 16 00 00 a0 00  .8...4...8......
+0020  00 00 78 00 00 00 20 13-00 00 c0 0c 00 00 00 00  ..x... .........
+0030  00 00 00 00 00 00 00 00-00 00 00 00 00 00 00 00  ................
+0040  0d 44 00 53 00 43 00 46-00 30 00 30 00 30 00 31  .D.S.C.F.0.0.0.1
+0050  00 2e 00 6a 00 70 00 67-00 00 00 10 32 00 30 00  ...j.p.g....2.0.
+0060  32 00 36 00 31 00 31 00-31 00 30 00 54 00 30 00  2.6.1.1.1.0.T.0.
+0070  30 00 32 00 32 00 30 00-30 00 00 00 00 00        0.2.2.0.0.....  
+
+0.142086 ptp_usb_getresp             (2): Reading PTP_OC 0x1008 (Get object info) response...
+0.142088 gp_port_read                (3): Reading 1024 = 0x400 bytes from port...
+0.142291 gp_port_read                (3): Read    12 = 0xc out of 1024 bytes from port: (hexdump of 12 bytes)
+0000  0c 00 00 00 03 00 01 20-08 00 00 00              ....... ....    
+
+0.142332 debug_objectinfo            (2): ObjectInfo for 'DSCF0001.jpg':
+0.142334 debug_objectinfo            (2):   Object ID: 0x00000001
+0.142335 debug_objectinfo            (2):   StorageID: 0x10000001
+0.142337 debug_objectinfo            (2):   ObjectFormat: 0x3801
+0.142338 debug_objectinfo            (2):   ProtectionStatus: 0x0000
+0.142340 debug_objectinfo            (2):   ObjectCompressedSize: 3027981
+0.142341 debug_objectinfo            (2):   ThumbFormat: 0x3808
+0.142342 debug_objectinfo            (2):   ThumbCompressedSize: 5771
+0.142344 debug_objectinfo            (2):   ThumbPixWidth: 160
+0.142345 debug_objectinfo            (2):   ThumbPixHeight: 120
+0.142346 debug_objectinfo            (2):   ImagePixWidth: 4896
+0.142348 debug_objectinfo            (2):   ImagePixHeight: 3264
+0.142349 debug_objectinfo            (2):   ImageBitDepth: 0
+0.142350 debug_objectinfo            (2):   ParentObject: 0x00000000
+0.142352 debug_objectinfo            (2):   AssociationType: 0x0000
+0.142353 debug_objectinfo            (2):   AssociationDesc: 0x00000000
+0.142354 debug_objectinfo            (2):   SequenceNumber: 0x00000000
+0.142356 debug_objectinfo            (2):   ModificationDate: 0x00000000
+0.142357 debug_objectinfo            (2):   CaptureDate: 0x6af25598
+0.142359 gp_filesystem_list_files    (2): Added 'DSCF0001.jpg'
+0.142361 internal_append             (2): Internal append DSCF0001.jpg to folder store_10000001
+0.142363 gp_filesystem_list_files    (2): Listed 'DSCF0001.jpg'
+0.142366 gp_camera_file_delete       (2): Deleting file 'DSCF0001.jpg' in folder '/store_10000001'...
+0.142368 lookup_folder_file          (2): Lookup folder /store_10000001 file DSCF0001.jpg
+0.142370 lookup_folder               (2): Lookup folder '/store_10000001'...
+0.142373 gp_filesystem_delete_file   (2): Deleting 'DSCF0001.jpg' from folder '/store_10000001'...
+0.142376 gp_port_get_timeout         (2): Current port timeout is 20000 milliseconds.
+0.142378 gp_port_set_timeout         (2): Setting port timeout to 150 milliseconds.
+0.142380 gp_port_check_int           (3): Reading 24 = 0x18 bytes from interrupt endpoint...
+0.292563 gp_port_check_int           (3): Reading 24 = 0x18 bytes from interrupt endpoint...
+0.442644 gp_port_set_timeout         (2): Setting port timeout to 20000 milliseconds.
+0.442675 ptp                         (2): (storage=0x10000001, handle=0x00000000)
+0.442691 ptp_usb_sendreq             (2): Sending PTP_OC 0x100b (Delete object) (0x1,0x0) request...
+0.442695 gp_port_write               (3): Writing 20 = 0x14 bytes to port...
+0.442764 gp_port_write               (3): Wrote   20 = 0x14 bytes to port: (hexdump of 20 bytes)
+0000  14 00 00 00 01 00 0b 10-09 00 00 00 01 00 00 00  ................
+0010  00 00 00 00            -                         ....            
+
+0.442772 ptp_usb_getresp             (2): Reading PTP_OC 0x100b (Delete object) response...
+0.442776 gp_port_read                (3): Reading 1024 = 0x400 bytes from port...
+0.444981 gp_port_read                (3): Read    12 = 0xc out of 1024 bytes from port: (hexdump of 12 bytes)
+0000  0c 00 00 00 03 00 01 20-09 00 00 00              ....... ....    
+
+0.446267 gp_camera_free              (2): Freeing camera...
+0.446284 gp_camera_exit              (2): Exiting camera ('Fuji Fujifilm X-T1')...
+0.446304 camera_unprepare_capture    (2): Unprepare_capture
+0.446315 ptp_usb_sendreq             (2): Sending PTP_OC 0x1016 (Set device property value) (0xd207) request...
+0.446334 gp_port_write               (3): Writing 16 = 0x10 bytes to port...
+0.446408 gp_port_write               (3): Wrote   16 = 0x10 bytes to port: (hexdump of 16 bytes)
+0000  10 00 00 00 01 00 16 10-0a 00 00 00 07 d2 00 00  ................
+
+0.446416 ptp_usb_senddata            (2): Sending PTP_OC 0x1016 (Set device property value) data...
+0.446420 gp_port_write               (3): Writing 14 = 0xe bytes to port...
+0.446467 gp_port_write               (3): Wrote   14 = 0xe bytes to port: (hexdump of 14 bytes)
+0000  0e 00 00 00 02 00 16 10-0a 00 00 00 01 00        ..............  
+
+0.446474 ptp_usb_getresp             (2): Reading PTP_OC 0x1016 (Set device property value) response...
+0.446478 gp_port_read                (3): Reading 1024 = 0x400 bytes from port...
+0.447500 gp_port_read                (3): Read    12 = 0xc out of 1024 bytes from port: (hexdump of 12 bytes)
+0000  0c 00 00 00 03 00 19 20-0a 00 00 00              ....... ....    
+
+0.447518 ptp_usb_getresp [usb.c:516] (0): PTP_OC 0x1016 receiving resp failed: PTP Device Busy (0x2019)
+0.447521 camera_unprepare_capture [config.c:630](0): 'ptp_setdevicepropvalue (params, PTP_DPC_FUJI_PriorityMode, &propval, PTP_DTC_UINT16)' failed: PTP Device Busy (0x2019)
+0.447528 camera_exit [library.c:3215](0): 'camera_unprepare_capture (camera, context)' failed: 'Unknown error' (-110)
+0.447530 gp_port_close               (2): Closing port...
+0.448590 _close_async_interrupts     (2): canceling transfer 0:0x57caee0490d0 (status 0)
+0.448652 _close_async_interrupts     (2): canceling transfer 1:0x57caedfeace0 (status 0)
+0.448717 _close_async_interrupts     (2): canceling transfer 2:0x57caedfea7e0 (status 0)
+0.448784 _close_async_interrupts     (2): canceling transfer 3:0x57caee073700 (status 0)
+0.448851 _close_async_interrupts     (2): canceling transfer 4:0x57caee062580 (status 0)
+0.448995 _close_async_interrupts     (2): canceling transfer 5:0x57caee073b80 (status 0)
+0.449062 _close_async_interrupts     (2): canceling transfer 6:0x57caee004ab0 (status 0)
+0.449129 _close_async_interrupts     (2): canceling transfer 7:0x57caedff5b90 (status 0)
+0.449197 _close_async_interrupts     (2): canceling transfer 8:0x57caee0202e0 (status 0)
+0.449263 _close_async_interrupts     (2): canceling transfer 9:0x57caedfe9ac0 (status 0)
+0.449335 _cb_irq                     (2): 0x57caee0490d0 with status 3
+0.449340 _cb_irq                     (2): Transfer 0x57caee0490d0 should be in LIBUSB_TRANSFER_COMPLETED, but is 3!
+0.449347 _cb_irq                     (2): 0x57caedfeace0 with status 3
+0.449350 _cb_irq                     (2): Transfer 0x57caedfeace0 should be in LIBUSB_TRANSFER_COMPLETED, but is 3!
+0.449355 _cb_irq                     (2): 0x57caedfea7e0 with status 3
+0.449358 _cb_irq                     (2): Transfer 0x57caedfea7e0 should be in LIBUSB_TRANSFER_COMPLETED, but is 3!
+0.449363 _cb_irq                     (2): 0x57caee073700 with status 3
+0.449366 _cb_irq                     (2): Transfer 0x57caee073700 should be in LIBUSB_TRANSFER_COMPLETED, but is 3!
+0.449373 _cb_irq                     (2): 0x57caee062580 with status 3
+0.449376 _cb_irq                     (2): Transfer 0x57caee062580 should be in LIBUSB_TRANSFER_COMPLETED, but is 3!
+0.449380 _cb_irq                     (2): 0x57caee073b80 with status 3
+0.449383 _cb_irq                     (2): Transfer 0x57caee073b80 should be in LIBUSB_TRANSFER_COMPLETED, but is 3!
+0.449388 _cb_irq                     (2): 0x57caee004ab0 with status 3
+0.449391 _cb_irq                     (2): Transfer 0x57caee004ab0 should be in LIBUSB_TRANSFER_COMPLETED, but is 3!
+0.449396 _cb_irq                     (2): 0x57caedff5b90 with status 3
+0.449399 _cb_irq                     (2): Transfer 0x57caedff5b90 should be in LIBUSB_TRANSFER_COMPLETED, but is 3!
+0.449407 _cb_irq                     (2): 0x57caee0202e0 with status 3
+0.449410 _cb_irq                     (2): Transfer 0x57caee0202e0 should be in LIBUSB_TRANSFER_COMPLETED, but is 3!
+0.449415 _cb_irq                     (2): 0x57caedfe9ac0 with status 3
+0.449431 _cb_irq                     (2): Transfer 0x57caedfe9ac0 should be in LIBUSB_TRANSFER_COMPLETED, but is 3!
+0.449944 gp_filesystem_reset         (2): resetting filesystem
+0.449960 gp_filesystem_lru_clear     (2): Clearing fscache LRU list...
+0.449965 gp_filesystem_lru_clear     (2): fscache LRU list already empty
+0.449970 delete_all_folders          (2): Internally deleting all folders from '/'...
+0.449974 lookup_folder               (2): Lookup folder '/'...
+0.449981 lookup_folder               (2): Found! / is 0x57caedfd2860
+0.449984 recurse_delete_folder       (2): Recurse delete folder 0x57caedfd2860//
+0.449988 recurse_delete_folder       (2): Recurse delete folder 0x57caee060e60/store_10000002
+0.449991 delete_folder               (2): Delete one folder 0x57caee060e60/store_10000002
+0.449994 delete_all_files            (2): Delete all files in folder 0x57caee060e60/store_10000002
+0.449997 recurse_delete_folder       (2): Recurse delete folder 0x57caee043270/store_10000001
+0.450000 delete_folder               (2): Delete one folder 0x57caee043270/store_10000001
+0.450003 delete_all_files            (2): Delete all files in folder 0x57caee043270/store_10000001
+0.450006 delete_all_files            (2): Delete all files in folder 0x57caedfd2860//
+0.450010 gp_port_free                (2): Freeing port...
+0.450014 gp_port_close               (2): Closing port...
+0.450211 gp_filesystem_reset         (2): resetting filesystem
+0.450214 gp_filesystem_lru_clear     (2): Clearing fscache LRU list...
+0.450215 gp_filesystem_lru_clear     (2): fscache LRU list already empty
+0.450217 delete_all_folders          (2): Internally deleting all folders from '/'...
+0.450218 lookup_folder               (2): Lookup folder '/'...
+0.450219 lookup_folder               (2): Found! / is 0x57caedfd2860
+0.450221 recurse_delete_folder       (2): Recurse delete folder 0x57caedfd2860//
+0.450222 delete_all_files            (2): Delete all files in folder 0x57caedfd2860//
