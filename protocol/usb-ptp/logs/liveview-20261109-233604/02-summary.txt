@@ -1,0 +1,3 @@
+frames requested : 3
+frames delivered : 3
+directory        : protocol/usb-ptp/logs/liveview-20261109-233604
