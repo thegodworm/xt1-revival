@@ -141,9 +141,10 @@ for the decrement. Its cause stays **Unknown**, and the untested arm needs a han
 - **The clock is still +1 h and now +1 day** — EXIF reads `2026:11:10 00:22:02` at a
   23:22 host timestamp. That is 23:22 + 1 h crossing midnight, consistent with `F036`'s
   measurement, not a new fault.
-- **A 3 MB frame is still held** in `/store_10000001`. `--get-file` copies; no delete was
-  issued, because deletion has never been exercised on this body and is gated. Whether the
-  object still lists after retrieval was not re-checked.
+- **A 3 MB frame is still held** in `/store_10000001`, and it is still listed *after*
+  retrieval — re-listed at 23:26 as `#1 DSCF0001.jpg rd 2958 KB`. So `--get-file` copies and
+  does not remove: a stranded frame stays stranded until something deletes it. No delete was
+  issued, because deletion has never been exercised on this body and is gated.
 
 ## Evidence
 
@@ -160,6 +161,7 @@ for the decrement. Its cause stays **Unknown**, and the untested arm needs a han
 | `12-exif.txt` | ISO 1600, 1.9 s, Aperture-priority AE |
 | `13-usb-reset.txt` | reset issued, same device number |
 | `14-reset-counters.txt` | 48862 across the reset |
+| `15-list-files-after-get.txt` | the same object still listed after retrieval |
 
 ## Confidence
 
@@ -169,6 +171,7 @@ for the decrement. Its cause stays **Unknown**, and the untested arm needs a han
 | reading (b) loses its mechanism for host-attached captures | **Confirmed** for this path |
 | reading (b) is Disproved for the no-host case too | **not claimed** — that path is untested |
 | `--wait-event-and-download` does not retrieve a stored object | **Observed** (n=1) |
+| retrieval copies and leaves the object in storage | **Observed** (n=1) |
 | a bare `USBDEVFS_RESET` preserves the count | **Observed** (n=1), same device number |
 | the decrement's cause | **Unknown**, and the re-enumeration arm is untested |
 | `SHOOT WITHOUT LENS` is `ON` | **Inferred** — the release fired |
