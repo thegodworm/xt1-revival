@@ -1,0 +1,23 @@
+CONFIRMED — the encoding holds twice inside one session.
+mode reported : PC SHOOT FIXED
+
+  shuttercounter       48861  (repeated: 48861)
+  /main/other/d154       -1092812800  (repeated: -1092812800)
+  ShotCount >> 16      48861 / 48861   <- equal to shuttercounter in both reads
+  low 16 bits          0 / 0
+
+Both numbers were read in ONE gphoto2 invocation, so one PTP session, with the pairing
+repeated either side of the session. That is the second paired read F036 asked for and
+the 6 November pair is now reproduced on another day.
+
+What this establishes: 0xD154 ShotCount = actuation count << 16. The counter can be read
+as an ordinary property where the status widget is not in the config tree.
+
+What it does NOT establish: that the counter is a trustworthy witness. These are three
+renders of one stored value, most likely, so this is a second READ PATH, not a second
+instrument. F032's zero still rests on F033's mechanical gate.
+
+Live baseline for anything measured from here: 48861. Not 48859 — that is F032's bracket.
+
+Next: F036's "Observed" can be raised to Confirmed, and the queue is unblocked for the
+F032 (a)/(b) separating test, exp-21, exp-20 and Experiment 7 run 6 in this same profile.

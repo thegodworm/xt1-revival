@@ -1,0 +1,1 @@
+RUN: xt1-gphoto2 --get-config shuttercounter --get-config /main/other/d154 --get-config shuttercounter --get-config /main/other/d154

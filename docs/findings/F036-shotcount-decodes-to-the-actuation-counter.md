@@ -2,8 +2,11 @@
 
 **Date:** 2026-11-09, 18:41–18:44 CET · **Experiment:** exp-02 (discover, read-only)
 **Camera:** on the bus in normal mode (`04cb:02bf`), `usb:003,003`, enumerated 18:41:06
-**Writes to the camera:** none. No PTP session opened by this project, no property written,
-no release triggered, no file read, no card operation.
+**Writes to the camera:** none, in either run. exp-02 opened no session at all; the exp-26
+amendment opened read-only sessions — property reads only, no write, no release, no file
+read, no card operation.
+**Amended:** 2026-11-09, 23:18 — the `<<16` decoding is **Confirmed** by a second paired
+read (`exp-26`). See §2.
 
 ---
 
@@ -91,9 +94,31 @@ difference is the whole reason the value looked like noise on two previous days.
 `TotalShotCount (0xD310)` carries the identical word in both summary captures, so the two
 properties are one value read twice, not two counters.
 
-**Confidence: Observed for the relation** (n=3, one paired read, exact in all three). It is
-not Confirmed on the project's standard because one pairing is one session; a second paired
-read would close it.
+**Confidence: Confirmed** — two paired sessions, the second one repeated inside the session.
+The derivation above is left as it was written so the Observed → Confirmed step stays
+auditable.
+
+> **AMENDED 2026-11-09 23:18 — Confirmed, by the second paired read.**
+>
+> `tools/exp-26-counter-crosscheck.sh "PC SHOOT FIXED"` read both properties twice inside
+> **one** gphoto2 invocation, so one PTP session, and the relation held in both:
+>
+> ```
+> pair  shuttercounter   ShotCount      >>16    low16
+> 1     48861            -1092812800    48861   0
+> 2     48861            -1092812800    48861   0
+> ```
+>
+> The 6 November pair is reproduced on another day. Two further things came out of it: the
+> count was still **48861**, so nothing had fired in the four and a half hours since the
+> 18:44 capture, and the body was still in the tethering profile — corroborated by `0xD154`
+> answering at all, since `MTP(PTP)` exposes four properties and not this one. The mode
+> label in the log is operator-supplied, as `D050` requires; the property set is what
+> corroborates it.
+>
+> Log: `protocol/usb-ptp/logs/exp-26-counter-crosscheck-pc-shoot-fixed-20261109-231836/`.
+> Because the pairing is now within one session *and* across two sessions, the only reading
+> left open is what the zero low half means. See Limitations.
 
 **What this does *not* buy.** It is a second **read path**, not a second witness. Both
 properties almost certainly render the same firmware variable that `shuttercounter` already
@@ -210,6 +235,8 @@ host logs by subtracting one hour.
   `/main/status/shuttercounter … Current: 48859`
 - `protocol/usb-ptp/logs/exp-25-iso-drift-20261109-002223/01-iso-entry.txt` — `Choice: 0` …
   `Choice: 20`
+- `protocol/usb-ptp/logs/exp-26-counter-crosscheck-pc-shoot-fixed-20261109-231836/` —
+  `03-paired-read.txt` (four reads, one invocation, exit 0), `04-pairs.tsv`, `VERDICT.txt`
 - kernel log, `--boot=all`: camera enumerations after `F035`'s census at 10:39:32 —
   **11:49:49, 11:55:22, 11:58:35, 18:41:06**, every one `idVendor=04cb, idProduct=02bf,
   bcdDevice= 5.52`
@@ -219,7 +246,7 @@ host logs by subtracting one hour.
 | claim | label |
 |---|---|
 | the body was in `PC SHOOT FIXED` at 18:44, read from the camera | **Confirmed** |
-| `0xD154 ShotCount` = actuation count `<< 16` | **Observed** — n=3, one paired, exact |
+| `0xD154 ShotCount` = actuation count `<< 16` | **Confirmed** — 2 paired sessions, 5 readings |
 | the durable count is **48861** as of 18:44 on 9 November | **Observed** |
 | `0xD201` current and factory have been `4` at every reading | **Confirmed** |
 | `0x500D` enumerates values in `M` and none in `A` | **Observed** |
@@ -231,9 +258,10 @@ host logs by subtracting one hour.
 
 ## Limitations
 
-- **One paired read.** The `<<16` relation rests on a single session where both properties
-  were dumped together. A packed field that happens to be zero in all three samples cannot be
-  excluded from the low 16 bits.
+- **The low 16 bits have only ever been zero.** Five readings across two paired
+  sessions, consistent with the field being reserved — but a value that is zero
+  every time cannot be ruled out from these samples, so the shift is Confirmed
+  while the meaning of the low half stays Unknown.
 - **Not an independent witness.** `0xD154`, `0xD310` and `shuttercounter` are three views of
   what is most likely one stored value, so the second read path does not strengthen `F032`.
 - The `0x500D`/`0x500E` correlation is two sessions in one mode. The `MTP(PTP)` row is not a
@@ -249,8 +277,10 @@ host logs by subtracting one hour.
 
 1. **Use `48861` as the live actuation baseline.** Everything from here compares against it;
    48859 is the fault-window bracket and stays in `F032` unchanged.
-2. **Read `shuttercounter` and `ShotCount` in the same session, once**, to convert the
-   `<<16` relation from Observed to Confirmed — one read-only command, no write, no press.
+2. ~~Read `shuttercounter` and `ShotCount` in the same session, once.~~ **Done 9 November
+   23:18**, live, in the tethering profile: `tools/exp-26-counter-crosscheck.sh` confirmed
+   the relation twice inside one session. The script is kept for re-checking after any
+   event that restarts the body's firmware.
 3. Then the queue as it stands: the `F032` (a)/(b) separating test, `exp-21`, `exp-20`, and
    Experiment 7 run 6 — all of which need the body in this same profile, which this run
    proves it was in two and a half hours before the work stopped.
