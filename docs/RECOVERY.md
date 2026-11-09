@@ -249,6 +249,23 @@ battery comes out.
 
 ---
 
+### After a photograph taken from the computer: the screen lights, nothing answers
+
+Measured on 10 November, twice. A photo taken from the computer arrives on it — a good,
+full-size frame — and immediately afterwards the camera's screen goes dark. When the cable is
+pulled the **screen comes back**, and then the buttons do nothing at all. It is not service
+mode: service mode's screen stays blank, and this one lights up.
+
+That is **Step 1**, not a new fault. The camera believes a frame is still being written, so it
+holds the power switch and ignores its controls. Battery out, five seconds, back in — and
+expect to redo your clock and language afterwards, for the reason in the note under Step 1.
+
+Do not unplug and replug hoping it clears: that was tried for eight minutes on 10 November,
+including a port reset, and it did not. Only removing the power did.
+
+The finding behind this is `F043`. The short version: one photograph per battery pull, until
+something fixes the state the computer leaves behind.
+
 ## Step 1b — the computer may be holding your camera, and this is new
 
 **This machine takes control of the camera about a second after you plug the cable in,

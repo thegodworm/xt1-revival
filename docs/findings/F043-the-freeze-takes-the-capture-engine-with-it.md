@@ -206,6 +206,51 @@ Scope limit: "no answers" is a handful of presses, not a survey. Which controls 
 whether the power switch does anything are not recorded — the body's own switch is the one that
 has historically ended this (`F023`, `F028`), and it has not been tried here.
 
+### 9. What the frozen state probably is — a capture that never finished
+
+Every observation in §2–§8 fits one mechanism, and `RECOVERY.md` Step 1 names it: **a body that
+believes a frame is still in progress holds its power switch and stops answering.** This
+project has written that sentence for a week about the stuck-shutter fault (`F023`, `F028`),
+and it describes tonight's body exactly:
+
+| observation | reading under this mechanism |
+|---|---|
+| `InitiateCapture` refused `0x2019 Device Busy` | the body thinks a capture is already running |
+| `0x1016` writes refused `0x2019` | the same engine, the same busy state |
+| preview refused `-1` | a preview is part of that engine |
+| property **reads** never blocked | reading is outside it |
+| display returns on unplug, buttons still dead | the handover ended; the in-flight belief did not |
+| counter stayed 48862 | the one frame was real and was counted once |
+
+The uncomfortable detail is that **the frame was delivered** — 2,687,148 bytes, valid EXIF — and
+libgphoto2 then deleted the object. From the host's side nothing is pending. From the body's
+side, the capture state may never have been closed.
+
+**Hypothesis, Inferred and testable:** the host capture left the body's capture state open, and
+the body stays busy until power is removed. Four predictions, in the order they can be checked:
+
+1. **A battery pull clears it.** That is `RECOVERY.md` Step 1, and it is the documented
+   interrupt for exactly this belief. Cost: the clock and language, because the backup cell is
+   failing (`D059`). If the body comes back, this hypothesis gains its first support.
+2. **The counter is still 48862 afterwards.** The frame was real; a stuck state is not a
+   second actuation. If it moves, this reading is wrong.
+3. **A second capture in a fresh session re-freezes the body.** That would make it a property
+   of host captures rather than of one unlucky frame, and it is the next experiment after
+   recovery — one photograph, deliberately, to see whether the same thing happens again.
+4. **Terminating the capture state explicitly prevents it.** `0x1018 TerminateOpenCapture`
+   after the download, rather than at session close, or a client that does not lean on
+   libgphoto2's capture wrapper at all — `F030`'s client is the natural place. This is the
+   *avoid it* test, and it is the one that would turn the accessory from one-shot into usable.
+
+One candidate trigger is worth naming and not chasing: `capturemode` reads **`Self-timer`** and
+offers no other choice, so every capture here is a *timed* capture, with a window in which the
+body is armed. A host that downloads and deletes inside that window is doing something no
+photographer does. Changing it means writing `0xD201`, which is barred except with the owner
+present (`D072`) — so it is recorded as a hypothesis, not run.
+
+**Nothing in this section is confirmed until the battery comes out.** It is written down first
+so that the result cannot be explained after the fact.
+
 ## Evidence
 
 - `protocol/usb-ptp/logs/exp-31-shutter-20261110-003731/06-capture-a.txt` — the good frame
@@ -237,6 +282,8 @@ has historically ended this (`F023`, `F028`), and it has not been tried here.
 | the dark screen is the display handover | **Confirmed** — the display returns when the cable is pulled (`F038` §5(a)) |
 | the body answers its own controls with the cable out | **Disproved** — DISP/BACK, MENU/OK, half-press: nothing (§8) |
 | the two failures are one event | **Disproved** — the cable separates them; only the display recovers |
+| the frozen body believes a capture is still in flight | **Inferred** — fits every observation; predicted consequences in §9 |
+| a battery pull clears the frozen state | **Unknown** — documented as the interrupt for this belief, not yet tried here |
 | the two black-screen events are the same failure | **Inferred** — same trigger, same signature, 26 hours apart |
 
 ## Limitations
