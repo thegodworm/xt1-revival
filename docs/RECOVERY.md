@@ -355,6 +355,13 @@ Its own shutter count read **48859** before the fault was first reported (6 Nov 
 **48859** after it was cleared (9 Nov 00:04). **Zero actuations across 49 hours containing
 every reported occurrence**, including the fresh-battery one. → `F032`
 
+> **Updated 9 November, 18:44 — the count has moved since, so there is a new baseline.**
+> The two `48859` readings above are what the fault argument stands on, and they hold: they
+> bracket the episode. They are **not** the current value. The camera's own count read
+> **`48861`** at 18:44 that evening — one or two actuations above the midnight readings — so
+> ordinary use since has advanced it. Anything measured from here compares against
+> **`48861`**. → `F036`
+
 > **Amended 9 Nov 00:27.** The claim that the count "only rises" is **withdrawn** — it was
 > observed going **48860 → 48859** across a USB reset, so an increment can be lost. A static
 > count no longer proves no photographs were taken. → `F034`

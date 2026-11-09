@@ -67,6 +67,12 @@ next, in order. The rest of the file is reference.
    separated. If an increment can be lost on a USB-stack restart, a static count does not
    prove zero exposures, which is why `F032`'s monotonicity pillar is withdrawn. Costs
    nothing but the cable and needs nobody present. → `F034`
+   **The live baseline is `48861`, not `48859`.** Measured 9 November 18:44 from the
+   camera's own `0xD154 ShotCount`, which decodes to the actuation count shifted left 16
+   bits (`48861 << 16`), corroborated by a same-session pair against `shuttercounter` on
+   6 November. `F032`'s fault window stays bracketed at `48859` either side and that
+   finding is untouched — this only fixes what "now" means. Re-reading both properties in
+   one session converts the `<<16` relation from Observed to Confirmed. → `F036`
 
 0b. [🖐] **Experiment 7 run 6.** Run 5 is the first run where the ISO write **landed**
    (`640`, read back in-session), so the question was genuinely put to the camera. It then
