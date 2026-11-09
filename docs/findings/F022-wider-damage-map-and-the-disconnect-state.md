@@ -81,7 +81,10 @@ at all.** From the camera's own `DeviceInfo` in both modes:
 | `MTP(PTP)` | `File Download, File Deletion, File Upload` | **`External Memory`** |
 
 File **download is Confirmed exercised** — this is how every proof frame in F005 and F016
-arrived. File **deletion is advertised in both modes and has never been exercised.**
+arrived. File **deletion is advertised in both modes and was first verified on 9 November**
+([F039](F039-deleteobject-works-and-the-trace-proves-it.md)) — one nominated object in
+`Still`, `0x100B` traced and accepted. The card was not reached, so §1's open question
+stands.
 
 The storage descriptions are the part that matters. The SD card is `External Memory`, and
 it is reachable in `MTP(PTP)` — the mode in which the host already auto-mounts the camera
@@ -218,8 +221,8 @@ image.
 | Shooting/release-mode state changes without the dial | **Observed** — three distinct values on a dead dial |
 | D010's "nothing to write to" worry does not apply to this property class | **Observed** |
 | File deletion is *advertised* over USB in both modes | **Confirmed** — camera's own `DeviceInfo` |
-| File deletion *works* | **Unknown** — advertised, never exercised |
-| Card-resident objects are deletable from a **tethered** session | **Unknown** — storage is `Still`, not `External Memory` |
+| File deletion *works* on tethered `Still` storage | **Confirmed** — `0x100B` traced and accepted, 9 Nov ([F039](F039-deleteobject-works-and-the-trace-proves-it.md)) |
+| Card-resident objects are deletable from a **tethered** session | **Unknown** — storage is `Still`, not `External Memory`; not reached by [F039](F039-deleteobject-works-and-the-trace-proves-it.md) |
 | Review/delete on a computer works today via `MTP(PTP)` | **Inferred** — capability + storage both advertised; owner has not tried it |
 | `expprogram=M` brings the camera out of Toy Camera | **Inferred** — property Confirmed writable, untested from that state |
 | The damage has a common upstream cause rather than one torn trace | **Inferred** — five controls, three locations, flex never examined |

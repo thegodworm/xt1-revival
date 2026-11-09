@@ -368,8 +368,8 @@ Both lines are from the camera's own `DeviceInfo`, not from the driver's injecte
 | operation | status |
 |---|---|
 | **Download** | **Confirmed exercised** — every proof frame in F005/F016 arrived this way |
-| **Deletion** | **advertised in both modes, never exercised.** Destructive; gate it, and only against a frame the owner nominates |
-| **Deletion of card-resident objects from a *tethered* session** | **Unknown** — tether storage is `Still`, not `External Memory`. This is the version the accessory needs |
+| **Deletion** | **Confirmed exercised 9 Nov 2026** on tether storage — one owner-nominated object in `Still`, `0x100B` traced on the wire and accepted, folder empty afterwards, actuation counter unmoved ([F039](../../docs/findings/F039-deleteobject-works-and-the-trace-proves-it.md)). Note the correction there: `--capture-image-and-download` has deleted implicitly since 4 Nov, so "never exercised" was wrong — the *explicit, verified* deletion is what was new. Destructive; still gate it, and only against a frame the owner nominates |
+| **Deletion of card-resident objects from a *tethered* session** | **Unknown** — tether storage is `Still`, not `External Memory`, and `F039` did not reach the card. This is the version the accessory needs |
 | Review/delete on a host via `MTP(PTP)` + file manager | **Inferred available today** — capability and storage both advertised, and the host already auto-mounts the volume ([D012](../../DECISIONS.md)). Untried by the owner |
 
 The storage-description difference is the load-bearing detail: the desk workflow and the
