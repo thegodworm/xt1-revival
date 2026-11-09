@@ -1,0 +1,18 @@
+### capture a -- control: nothing written, expprogram is A
+device number    : 003/008
+gphoto2 exit     : 0
+elapsed          : 2.2s  (self-timer is on; this is not shutter lag)
+counter before   : 48861
+counter after    : 48862
+
+file             : cap-a.jpg, 2687148 bytes
+image            : JPEG image data, Exif standard: [TIFF image data, little-endian, direntries=15, manufactur
+
+--- EXIF, which is the only evidence that counts ---
+ISO                             : 1600
+ExposureTime                    : 0.6
+FNumber                         : undef
+ExposureProgram                 : Aperture-priority AE
+ShutterSpeedValue               : 0.6
+BrightnessValue                 : -8.83
+ImageSize                       : 4896x3264

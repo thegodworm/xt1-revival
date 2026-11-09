@@ -1,0 +1,7 @@
+### bus
+Bus 003 Device 007: ID 04cb:02bf Fuji Photo Film Co., Ltd USB PTP Camera
+
+### mode label (D050)
+capturemode / expprogram are read in 02-baseline.txt; the mode is part of the
+reading, because PC SHOOT FIXED and MTP(PTP) are different bodies as far as
+storage and preview are concerned.

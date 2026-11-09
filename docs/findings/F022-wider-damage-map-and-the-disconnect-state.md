@@ -15,7 +15,8 @@ was prompted by an experiment:
 1. The **album (playback) and delete buttons** are on the left of the rear panel and do
    not work either.
 2. **Disconnecting while in a PC connection mode** leaves the camera's shooting mode at
-   **Toy Camera**, with a random ISO value.
+   **Toy Camera**, with what looked like a random ISO value — now known to be automatic ISO
+   choosing for the scene (`F041` §6), not a fault.
 
 Both are owner reports of on-camera behaviour, which is the one evidence class no host-side
 tool can produce.
@@ -216,7 +217,8 @@ image.
 | Claim | Label |
 |---|---|
 | Album and delete buttons are non-functional | **Confirmed** — owner, on-camera |
-| A disconnect from a PC mode leaves shooting mode at Toy Camera and a random ISO | **Confirmed** — owner, on-camera |
+| A disconnect from a PC mode leaves shooting mode at Toy Camera | **Confirmed** — owner, on-camera |
+| The ISO after a disconnect is "random" | **Amended** — the body is on **automatic** ISO; the values were the meter's choice, not a fault (`F041` §6) |
 | `TOYCAMERA` is in the same firmware enum as `MANUAL`/`PROG` | **Confirmed** — payload, hash-verified |
 | Shooting/release-mode state changes without the dial | **Observed** — three distinct values on a dead dial |
 | D010's "nothing to write to" worry does not apply to this property class | **Observed** |

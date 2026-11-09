@@ -1,0 +1,8 @@
+### capture b -- wrote shutterspeed=1/500
+device number    : 003/008
+gphoto2 exit     : 1
+elapsed          : 0.3s  (self-timer is on; this is not shutter lag)
+counter before   : 48862
+counter after    : 48862
+
+NO FILE -- this capture produced nothing; it counts as INVALID, not as a refusal.

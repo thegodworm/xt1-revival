@@ -1,0 +1,182 @@
+# F043 — the freeze takes the capture engine with it
+
+**Date:** 2026-11-10, 00:37–00:40 · **Experiment:** `exp-31`, `exp-32` (both partly invalid)
+**Camera:** `PC SHOOT FIXED`, `usb:003/008`
+**Writes to the camera:** two refused `0x1016` writes (`0x500d`, `expprogram`), nothing accepted
+
+---
+
+## Task
+
+`exp-31` set out to answer whether a host can choose the shutter speed. It fired one frame
+successfully, and the body's screen went black immediately afterwards — the owner saw it on
+the camera. That is [F038](F038-the-screen-went-dark-and-the-camera-kept-working.md)'s event,
+happening for the second time, and this time with a host capture inside the same run and a
+log of everything that followed.
+
+The question this finding answers is not the shutter question. It is: **what does the body
+still do once the screen goes dark?**
+
+## Method
+
+One capture, then ordinary reads and writes, all with the device number recorded and the
+camera lock held (D024):
+
+```
+xt1-gphoto2 --capture-image-and-download --filename ...   # fires, 2.2 s
+xt1-gphoto2 --set-config shutterspeed=1/500               # refused
+xt1-gphoto2 --capture-image-and-download                  # refused
+xt1-gphoto2 --set-config expprogram=S                     # refused, 16 minutes later
+xt1-gphoto2 --capture-image-and-download                  # refused again, nothing written
+```
+
+## Results
+
+### 1. The frame was real, and the body was healthy when it took it
+
+```
+gphoto2 exit   : 0
+elapsed        : 2.2 s      (self-timer is on: 2 s of that is the timer)
+counter        : 48861 -> 48862
+file           : cap-a.jpg, 2,687,148 bytes, 4896x3264
+EXIF           : ISO 1600, ExposureTime 0.6, ExposureProgram Aperture-priority AE,
+                 BrightnessValue -8.83
+```
+
+A proper photograph of a dim room, taken by the computer, at an exposure the body chose
+itself. Nothing about this frame is in question.
+
+### 2. Then the screen went dark — and the capture engine went with it
+
+In the same session, seconds later, without the cable being touched:
+
+```
+set shutterspeed=1/500
+  -> The property 'Shutter Speed' / 0x500d was not set (0x2019: PTP Device Busy)  x2
+  -> Failed to set new configuration value 1/500
+
+capture
+  -> PTP Device Busy
+  -> ERROR: Could not capture image.
+  -> *** Error (-110: 'I/O in progress') ***
+```
+
+Every later attempt, from 00:38 to 00:39, failed the same way and in **0.3 s** — far too
+fast to have reached a shutter.
+
+### 3. It is the freeze, not the refused write
+
+`exp-32` opened with a control: **a plain capture, nothing written first**. It failed too.
+
+```
+capture D (control: nothing written, expprogram A)
+  gphoto2 exit   : 1
+  elapsed        : 10.4 s   (0.4 s of work, 10 s of my own back-off)
+  counter        : 48862 -> 48862
+  NO FILE
+```
+
+That is the discriminating run. A capture with **no preceding write** refuses identically,
+so the refused `0x500d` write cannot be the cause — the body was already in the state that
+refuses captures, because the state began when the screen went dark.
+
+**My hypothesis of ten minutes ago — "a refused property write wedges the capture engine" —
+is Disproved.** The ordering is the opposite: the freeze came first, and the refusal is a
+symptom.
+
+### 4. What still answers, and what does not
+
+| operation | PTP code | in the frozen state |
+|---|---|---|
+| read the counter | `0x1015 GetDevicePropValue` | **works** — 48862, repeatedly, unchanged |
+| read ISO / program / shutter | `0x1015` | **works** — `2000`, `A`, `0.6s` |
+| list files, download, delete | file operations | **works** — `F038` did all four |
+| **take a photograph** | `0x100E InitiateCapture` | **refused**, `0x2019` |
+| **write any property** | `0x1016 SetDevicePropValue` | **refused**, `0x2019` |
+
+So the body is not dead and it is not disconnected. It answers questions and serves files,
+and it refuses to actuate or to be commanded. `F038`'s headline — *"the camera kept working"*
+— is true of the **file path only**. That correction is in `F038` as of this commit.
+
+The counter is the small mercy: three refused captures left it at **48862**. A body that
+refuses to fire does not invent actuations.
+
+### 5. Two hypotheses from the same half-hour, retracted
+
+Both were mine, both written into a script header before the evidence arrived:
+
+- **"In `A` the shutter is derived, so `0x500d` is refused."** Not established. The write was
+  attempted on a body that had already frozen. Whether `A` refuses `0x500d` is **Unknown**
+  and must be re-asked on a fresh session, before any capture.
+- **"libgphoto2 writing properties during a preview explains the ISO drift."** Disproved
+  separately in the `F041` amendment: the traced preview wrote `0xd38c` and `0xd207`, never
+  `0x500f`.
+
+### 6. What this means for taking photographs
+
+The usable answer tonight is one line: **one host capture per session.**
+
+The sequence that worked is: enumerate → capture → frame delivered → body frozen. The
+sequence that fails is: capture → capture. Nothing in this project has yet seen a second
+host-triggered frame after a first one without the cable being cycled.
+
+That is a constraint on the product, not a detail. An accessory that replaces a shutter
+button for a *walkaround camera* cannot be limited to one frame per re-enumeration, and
+`F040` says a re-enumeration can cost an actuation from the count. Both facts point at the
+same next question: whether the freeze can be cleared **without** a re-enumeration.
+
+## Evidence
+
+- `protocol/usb-ptp/logs/exp-31-shutter-20261110-003731/06-capture-a.txt` — the good frame
+  and its EXIF
+- `.../07-write-fast.txt` — `0x500d` refused `0x2019`, twice
+- `.../05-capture-b.txt` — `InitiateCapture` refused, 0.3 s
+- `protocol/usb-ptp/logs/exp-32-shutter-s-20261110-003922/03-capture-d.txt` — the control:
+  refuses with nothing written
+- `.../06-set-prog.txt` — `expprogram=S` refused, 16 minutes after the freeze
+- Owner, 10 November, looking at the body immediately after the first frame: *"after taking
+  the first photo camera went to black screen"*
+
+## Confidence
+
+| claim | label |
+|---|---|
+| a host capture delivered a real 2.7 MB frame, counter +1 | **Confirmed** |
+| the screen went dark immediately after that capture | **Observed** — owner, on-camera; second occurrence after `F038` |
+| in that state a capture is refused `0x2019 PTP Device Busy` | **Confirmed** — four attempts, two of them with nothing written |
+| in that state property writes are refused `0x2019` | **Confirmed** — `0x500d`, `expprogram` |
+| in that state property reads and file operations still work | **Confirmed** — `F038`, and this run's reads |
+| a refused write *causes* the busy state | **Disproved** — the control capture refused with no preceding write |
+| `A` program refuses `0x500d` | **Unknown** — never asked on an unfrozen body |
+| the freeze clears without a re-enumeration | **Unknown** — untested |
+| the two black-screen events are the same failure | **Inferred** — same trigger, same signature, 26 hours apart |
+
+## Limitations
+
+- **One capture is one sample.** The freeze followed a host capture twice (`F038`, here), but
+  the interval between the frame arriving and the screen going dark is not measured — the
+  owner looked over and saw it dark.
+- The shutter question `exp-31` was built to answer was **not answered**. Both arms were run
+  against a frozen body, so the run is INVALID for shutter control and must be repeated from
+  a fresh session with the writes made *before* the capture.
+- The frozen state has been observed through libgphoto2's error codes only. Whether the body
+  is refusing `0x100E` at the PTP layer or failing lower down is not distinguished; the
+  purpose-built client (`F030`) could tell, and is not built for capture.
+- Nobody has watched the body's own shutter button in the frozen state — it might still fire
+  locally, which would make the freeze a *tether* fault rather than a camera fault and would
+  change the accessory design.
+
+## Next action
+
+1. **Re-ask the shutter question on an unfrozen body, writes first.** From a fresh
+   enumeration: `expprogram=S`, then `shutterspeed=1/500`, read both back, and only then one
+   capture. If the writes are accepted the shutter question is open again; if they are
+   refused `0x2019` on an unfrozen body, the property is refused regardless of program and
+   that is a different finding. This is `exp-31` rewritten with the order reversed.
+2. **Try to clear the freeze without a re-enumeration.** Candidates in cost order: leave it
+   idle and retry (free), `USBDEVFS_RESET` (free, and `F040` says it preserves the counter),
+   an `MTP(PTP)` mode change, the cable. The result decides whether the one-shot limit is a
+   software problem or a hardware one.
+3. **Ask the owner to press the body's own shutter button while frozen** — the cheapest
+   question with the largest design consequence, and it needs no cable work beyond unplugging
+   to prove the handover arm of `F038` at the same time.

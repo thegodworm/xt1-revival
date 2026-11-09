@@ -602,7 +602,18 @@ One warning: do not press the shutter while it is unplugged and still in that mo
 computer attached the photograph has nowhere to go, which is one of the ways this camera gets
 stuck in the first place.
 
-**One loose end, recorded but not explained:** the camera also changed its ISO from 1600 to
-1250 on its own during the session, with nothing written to it. The dull explanation is that
-ISO is on automatic and the meter moved. That would also explain the "random ISO" you have
-seen before. It has not been tested yet.
+**The loose end is closed: it is automatic ISO.** You looked at the body and it was on
+automatic ISO with the program on A. The camera was choosing the ISO for the scene, which is
+exactly its job — the "random ISO" was that, working. Three reads a second apart later
+returned 2500, 2000, 2000 with nothing happening, which is a meter moving, not a fault. The
+one catch: while automatic is in charge, sending the camera a specific ISO does not stick, so
+a computer cannot pin it — that needs the dead dial.
+
+**Update, 10 November — it happened again, and now we know what it costs.** A photograph
+taken from the computer worked — a real 2.7 MB frame — and the screen went black straight
+afterwards, same as before. After that the camera would still answer questions: ISO, the
+shutter count, the file list. It would still hand over files. What it would not do was take
+another photograph, or accept any setting. So the dark screen is not cosmetic: for now it is
+**one photograph per plug-in**, and we have seen it twice. That matters for what this project
+can build, because a replacement shutter button cannot need the cable pulled between shots.
+The next thing to try is whether the camera can be woken without unplugging it.

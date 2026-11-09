@@ -1,0 +1,14 @@
+### verdict
+device        : 003/008
+program       : A -> A -> A
+counter       : 48862 -> 48862 (delta 0, 0 files)
+
+EXIF ExposureTime:
+  D control (body chose) : 
+  E written 1/500        : 
+  F written 1/30         : 
+
+INVALID -- nothing came back.
+
+counter vs files: delta 0 against 0 files -- mismatch, read it with
+                  the device number 003/008 (F040).

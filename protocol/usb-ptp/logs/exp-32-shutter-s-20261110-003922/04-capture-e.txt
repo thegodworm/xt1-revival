@@ -1,0 +1,6 @@
+### capture e -- wrote shutterspeed=1/500 with program A
+device number  : 003/008
+gphoto2 exit   : 1
+elapsed        : 10.4s
+counter        : 48862 -> 48862
+NO FILE

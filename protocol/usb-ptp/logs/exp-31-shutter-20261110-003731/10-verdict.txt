@@ -1,0 +1,16 @@
+### verdict
+device            : 003/008
+counter           : 48861 -> 48862 (delta 1, 1 files)
+program           : A -> A
+shutter written   : 1/500, 1/30
+
+EXIF ExposureTime per capture:
+  A (control) : 0.6
+  B (1/500) : 
+  C (1/30) : 
+
+The two written speeds produced the SAME EXIF exposure time. Either the body is
+not honouring the write, or both writes landed on the same value. Check
+07-write-fast.txt and 08-write-slow.txt before drawing a conclusion.
+
+counter vs files  : delta equals the number of files; no hidden actuation.

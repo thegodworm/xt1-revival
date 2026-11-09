@@ -1,0 +1,41 @@
+### step A - baseline, and a stability control
+device number     : 003/007
+counter           : 48861
+iso read 1        : 2500
+iso read 2        : 2000
+iso read 3        : 2000
+
+xt1-env ready
+  gphoto2 : /home/thegodworm/.local/xt1-tools/usr/bin/gphoto2 (user-local prefix /home/thegodworm/.local/xt1-tools)
+  camera  : Fujifilm X-T1, USB 04cb:02bf
+  logs    : /home/thegodworm/Projects/XT1-Revival/xt1-revival/protocol/usb-ptp/logs
+  use     : xt1-gphoto2 --auto-detect
+xt1-gphoto2: pinned to usb:003,007 (D047)
+Label: Exposure Program
+Readonly: 0
+Type: RADIO
+Current: A
+Choice: 0 M
+Choice: 1 A
+Choice: 2 S
+Choice: 3 Action
+END
+
+xt1-env ready
+  gphoto2 : /home/thegodworm/.local/xt1-tools/usr/bin/gphoto2 (user-local prefix /home/thegodworm/.local/xt1-tools)
+  camera  : Fujifilm X-T1, USB 04cb:02bf
+  logs    : /home/thegodworm/Projects/XT1-Revival/xt1-revival/protocol/usb-ptp/logs
+  use     : xt1-gphoto2 --auto-detect
+xt1-gphoto2: pinned to usb:003,007 (D047)
+Label: Still Capture Mode
+Readonly: 0
+Type: RADIO
+Current: Self-timer
+Choice: 0 Self-timer
+END
+
+### step E - close
+device number     : 003/007
+counter before    : 48861
+counter after     : 48861  (unchanged - previews fired nothing)
+iso at end        : 2000

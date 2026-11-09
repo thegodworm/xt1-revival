@@ -1,0 +1,28 @@
+xt1-env ready
+  gphoto2 : /home/thegodworm/.local/xt1-tools/usr/bin/gphoto2 (user-local prefix /home/thegodworm/.local/xt1-tools)
+  camera  : Fujifilm X-T1, USB 04cb:02bf
+  logs    : /home/thegodworm/Projects/XT1-Revival/xt1-revival/protocol/usb-ptp/logs
+  use     : xt1-gphoto2 --auto-detect
+xt1-gphoto2: pinned to usb:003,008 (D047)
+
+*** Error ***              
+The property 'Shutter Speed' / 0x500d was not set (0x2019: PTP Device Busy)
+
+*** Error ***              
+The property 'Shutter Speed' / 0x500d was not set (0x2019: PTP Device Busy)
+
+*** Error ***              
+Failed to set new configuration value 1/500 for configuration entry shutterspeed.
+*** Error (-1: 'Unspecified error') ***       
+
+For debugging messages, please use the --debug option.
+Debugging messages may help finding a solution to your problem.
+If you intend to send any error or debug messages to the gphoto
+developer mailing list <gphoto-devel@lists.sourceforge.net>, please run
+gphoto2 as follows:
+
+    env LANG=C gphoto2 --debug --debug-logfile=my-logfile.txt --port usb:003,008 --set-config shutterspeed=1/500
+
+Please make sure there is sufficient quoting around the arguments.
+
+asked shutterspeed=1/500, exit 1, body reads 0.6s

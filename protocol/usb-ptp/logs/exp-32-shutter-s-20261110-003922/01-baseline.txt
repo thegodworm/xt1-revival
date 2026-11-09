@@ -1,0 +1,7 @@
+### baseline
+device number : 003/008
+counter       : 48862
+expprogram    : A
+shutterspeed  : 0.6s
+iso           : 1600  (automatic)
+capturemode   : Self-timer

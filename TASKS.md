@@ -83,9 +83,18 @@ next, in order. The rest of the file is reference.
    with the re-enumeration, and not with the reset. Power is confounded with enumeration —
    that separation still needs a deliberate test. **The rule that follows:** a counter read
    carries the device number, because `003/003` and `003/005` are not a comparison. → `F040`
-   **Opened tonight:** ISO read `1250` at 23:40 having read `1600` at 23:33, with nothing
-   written. Auto ISO is the likely cause and the owner's "random ISO" report may have the
-   same mundane explanation, but it is untested. → `F041`
+   **Answered 10 November:** the ISO is on **automatic** (owner, on-camera) with the program
+   on `A`, and three idle reads one second apart returned `2500/2000/2000` — the value moves
+   with nothing happening at all. The drift is the meter, not a fault, and not the preview:
+   `0x500f` is never written in a 2,985-line preview trace. The owner's "random ISO" report
+   has the same mundane cause. **Consequence:** `iso` is not a hold-this-value channel while
+   automatic is in charge (`--set-config iso=1600` returns 0 and reads back 2000), and taking
+   it off automatic needs the dead dial. → `F041` §6
+   **Opened 10 November 00:37:** the black screen recurred immediately after a successful
+   host capture, and in that state `InitiateCapture` and every `0x1016` write return `0x2019`
+   while property reads and file operations keep answering. One host capture per session
+   until this is cleared, which makes it a constraint on the accessory, not a curiosity.
+   → `F043`
 
 0b. [🖐] **Experiment 7 run 6.** Run 5 is the first run where the ISO write **landed**
    (`640`, read back in-session), so the question was genuinely put to the camera. It then

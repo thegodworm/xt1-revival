@@ -24,7 +24,7 @@ findings; where a synthesis and a finding disagree, the finding wins ([D048](DEC
 | **anyone wanting a film look, or a settings backup** | **[`recipes/README.md`](recipes/README.md)** | the recipe schema, the two fields of the directive's own example that cannot be applied, and why `recipe capture` is this body's only settings backup |
 
 Primary sources, authoritative over all five: [`docs/findings/`](docs/findings/)
-(F001–F042), [`DECISIONS.md`](DECISIONS.md) (D001–D073),
+(F001–F043), [`DECISIONS.md`](DECISIONS.md) (D001–D073),
 [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md),
 [`protocol/usb-ptp/capability-matrix.md`](protocol/usb-ptp/capability-matrix.md).
 
@@ -54,7 +54,7 @@ Primary sources, authoritative over all five: [`docs/findings/`](docs/findings/)
 | Firmware: architecture and load base? | **Confirmed** — ARM32, base `0x0193ffb8` | [F013](docs/findings/F013-bootrom-captured-arm32-confirmed.md), [F014](docs/findings/F014-main-module-load-base-solved.md) |
 | How many controls are dead? | **Five, in three locations** — +album/delete (rear-left), 7 Nov. Weakens [D011](DECISIONS.md)'s solder-bridge route | [F022](docs/findings/F022-wider-damage-map-and-the-disconnect-state.md) |
 | Can playback/delete be replaced? | **Advertised in both modes**, download exercised, and deletion **proved on tether storage 9 Nov** (`0x100B` traced and accepted, one nominated frame). Card deletion still untested. Card is reachable as a volume in `MTP(PTP)` today | [F022](docs/findings/F022-wider-damage-map-and-the-disconnect-state.md) §1, [F039](docs/findings/F039-deleteobject-works-and-the-trace-proves-it.md) |
-| What state does the camera land in after a disconnect? | **Toy Camera + random ISO** — owner-observed. Accessory failure mode is *silently wrong pictures*; now a design requirement | [F022](docs/findings/F022-wider-damage-map-and-the-disconnect-state.md), [D052](DECISIONS.md) |
+| What state does the camera land in after a disconnect? | **Toy Camera, and at whatever ISO automatic picks** — owner-observed. **The "random ISO" is explained**: the body is on automatic ISO in program `A`, so the meter chooses per scene (`F041` §6). No fault there. Accessory failure mode is *silently wrong pictures*; now a design requirement | [F022](docs/findings/F022-wider-damage-map-and-the-disconnect-state.md), [D052](DECISIONS.md) |
 | Is release/shooting mode stored state, or a bare dial read? | **Observed: stored.** Three distinct values on a body whose DRIVE dial is dead — retires [D010](DECISIONS.md)'s "nothing to write to" worry | [F022](docs/findings/F022-wider-damage-map-and-the-disconnect-state.md) §3 |
 
 **Milestones 00 and 01 are closed.** The ESP32 build is recommended

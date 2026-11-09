@@ -1,0 +1,1292 @@
+xt1-env ready
+  gphoto2 : /home/thegodworm/.local/xt1-tools/usr/bin/gphoto2 (user-local prefix /home/thegodworm/.local/xt1-tools)
+  camera  : Fujifilm X-T1, USB 04cb:02bf
+  logs    : /home/thegodworm/Projects/XT1-Revival/xt1-revival/protocol/usb-ptp/logs
+  use     : xt1-gphoto2 --auto-detect
+xt1-gphoto2: pinned to usb:003,008 (D047)
+/main/actions/bulb
+Label: Bulb Mode
+Readonly: 0
+Type: TOGGLE
+Current: 2
+END
+/main/actions/autofocusdrive
+Label: Drive Fuji Autofocus
+Readonly: 0
+Type: TOGGLE
+Current: 2
+END
+/main/actions/zoompos
+Label: Fuji Zoom Position
+Readonly: 1
+Type: RANGE
+Current: 1
+Bottom: 1
+Top: 1
+Step: 1
+END
+/main/actions/movie
+Label: Movie Capture
+Readonly: 0
+Type: TOGGLE
+Current: 2
+END
+/main/actions/opcode
+Label: PTP Opcode
+Readonly: 0
+Type: TEXT
+Current: 0x1001,0xparam1,0xparam2
+END
+/main/settings/datetime
+Label: Camera Date and Time
+Readonly: 0
+Type: DATE
+Current: 1794271020
+Printable: mar 10 nov 2026 01:37:00
+Help: Use 'now' as the current time when setting.
+
+END
+/main/settings/imagecomment
+Label: Image Comment
+Readonly: 0
+Type: TEXT
+Current: 
+END
+/main/settings/devicename
+Label: Device Name
+Readonly: 0
+Type: TEXT
+Current: 
+END
+/main/settings/copyright
+Label: Copyright
+Readonly: 0
+Type: TEXT
+Current: 
+END
+/main/settings/cameraaction
+Label: Camera Action
+Readonly: 0
+Type: RADIO
+Current: Shoot
+Choice: 0 Unknown value 0104
+Choice: 1 AF
+Choice: 2 Cancel AF
+Choice: 3 Shoot
+END
+/main/settings/prioritymode
+Label: Priority Mode
+Readonly: 0
+Type: RADIO
+Current: USB
+Choice: 0 Camera
+Choice: 1 USB
+END
+/main/status/serialnumber
+Label: Serial Number
+Readonly: 1
+Type: TEXT
+Current: 59333130303415111953B03021E39A
+END
+/main/status/manufacturer
+Label: Camera Manufacturer
+Readonly: 1
+Type: TEXT
+Current: FUJIFILM
+END
+/main/status/cameramodel
+Label: Camera Model
+Readonly: 1
+Type: TEXT
+Current: X-T1
+END
+/main/status/deviceversion
+Label: Device Version
+Readonly: 1
+Type: TEXT
+Current: 5.52
+END
+/main/status/vendorextension
+Label: Vendor Extension
+Readonly: 1
+Type: TEXT
+Current: fujifilm.co.jp: 1.0; 
+END
+/main/status/lensname
+Label: Lens Name
+Readonly: 1
+Type: TEXT
+Current: ,,
+END
+/main/status/shuttercounter
+Label: Shutter Counter
+Readonly: 1
+Type: TEXT
+Current: 48861
+END
+/main/imgsettings/imageformat
+Label: Image Format
+Readonly: 0
+Type: RADIO
+Current: JPEG Fine
+Choice: 0 RAW
+Choice: 1 JPEG Fine
+Choice: 2 JPEG Normal
+Choice: 3 RAW + JPEG Fine
+Choice: 4 RAW + JPEG Normal
+END
+/main/imgsettings/filmsimulation
+Label: Film Simulation
+Readonly: 0
+Type: RADIO
+Current: PROVIA/Standard
+Choice: 0 PROVIA/Standard
+Choice: 1 Velvia/Vivid
+Choice: 2 ASTIA/Soft
+Choice: 3 PRO Neg.Hi
+Choice: 4 PRO Neg.Std
+Choice: 5 Black & White
+Choice: 6 Black & White+Ye Filter
+Choice: 7 Black & White+R Filter
+Choice: 8 Black & White+G Filter
+Choice: 9 Sepia
+Choice: 10 Classic Chrome
+END
+/main/imgsettings/imagesize
+Label: Image Size
+Readonly: 0
+Type: RADIO
+Current: 4896x3264
+Choice: 0 2496x1664
+Choice: 1 2496x1408
+Choice: 2 1664x1664
+Choice: 3 3456x2304
+Choice: 4 3456x1944
+Choice: 5 2304x2304
+Choice: 6 4896x3264
+Choice: 7 4896x2760
+Choice: 8 3264x3264
+END
+/main/imgsettings/iso
+Label: ISO Speed
+Readonly: 0
+Type: RADIO
+Current: 1600
+Choice: 0 100
+Choice: 1 200
+Choice: 2 250
+Choice: 3 320
+Choice: 4 400
+Choice: 5 500
+Choice: 6 640
+Choice: 7 800
+Choice: 8 1000
+Choice: 9 1250
+Choice: 10 1600
+Choice: 11 2000
+Choice: 12 2500
+Choice: 13 3200
+Choice: 14 4000
+Choice: 15 5000
+Choice: 16 6400
+Choice: 17 12800
+Choice: 18 25600
+Choice: 19 51200
+Choice: 20 4294967295
+END
+/main/imgsettings/colortemperature
+Label: Color Temperature
+Readonly: 0
+Type: RADIO
+Current: 10000
+Choice: 0 2500
+Choice: 1 2550
+Choice: 2 2650
+Choice: 3 2700
+Choice: 4 2800
+Choice: 5 2850
+Choice: 6 2950
+Choice: 7 3000
+Choice: 8 3100
+Choice: 9 3200
+Choice: 10 3300
+Choice: 11 3400
+Choice: 12 3600
+Choice: 13 3700
+Choice: 14 3800
+Choice: 15 4000
+Choice: 16 4200
+Choice: 17 4300
+Choice: 18 4500
+Choice: 19 4800
+Choice: 20 5000
+Choice: 21 5300
+Choice: 22 5600
+Choice: 23 5900
+Choice: 24 6300
+Choice: 25 6700
+Choice: 26 7100
+Choice: 27 7700
+Choice: 28 8300
+Choice: 29 9100
+Choice: 30 10000
+END
+/main/imgsettings/whitebalance
+Label: WhiteBalance
+Readonly: 0
+Type: RADIO
+Current: Automatic
+Choice: 0 Automatic
+Choice: 1 Daylight
+Choice: 2 Tungsten
+Choice: 3 Unknown value 0008
+Choice: 4 Fluorescent Lamp 1
+Choice: 5 Fluorescent Lamp 2
+Choice: 6 Fluorescent Lamp 3
+Choice: 7 Shade
+Choice: 8 Choose Color Temperature
+Choice: 9 Preset Custom 1
+Choice: 10 Preset Custom 2
+Choice: 11 Preset Custom 3
+END
+/main/imgsettings/colorspace
+Label: Color Space
+Readonly: 0
+Type: RADIO
+Current: AdobeRGB
+Choice: 0 sRGB
+Choice: 1 AdobeRGB
+END
+/main/capturesettings/f-number
+Label: F-Number
+Readonly: 0
+Type: RADIO
+Current: (null)
+Choice: 0 f/1,2
+Choice: 1 f/1,4
+Choice: 2 f/1,6
+Choice: 3 f/1,8
+Choice: 4 f/2
+Choice: 5 f/2,2
+Choice: 6 f/2,5
+Choice: 7 f/2,8
+Choice: 8 f/3,2
+Choice: 9 f/3,6
+Choice: 10 f/4
+Choice: 11 f/4,5
+Choice: 12 f/5
+Choice: 13 f/5,6
+Choice: 14 f/6,4
+Choice: 15 f/7,1
+Choice: 16 f/8
+Choice: 17 f/9
+Choice: 18 f/10
+Choice: 19 f/11
+Choice: 20 f/13
+Choice: 21 f/14
+Choice: 22 f/16
+Choice: 23 f/18
+Choice: 24 f/20
+Choice: 25 f/22
+END
+/main/capturesettings/focusmode
+Label: Focus Mode
+Readonly: 0
+Type: RADIO
+Current: Manual
+Choice: 0 Manual
+Choice: 1 Single-Servo AF
+Choice: 2 Continuous-Servo AF
+END
+/main/capturesettings/expprogram
+Label: Exposure Program
+Readonly: 0
+Type: RADIO
+Current: A
+Choice: 0 M
+Choice: 1 A
+Choice: 2 S
+Choice: 3 Action
+END
+/main/capturesettings/capturemode
+Label: Still Capture Mode
+Readonly: 0
+Type: RADIO
+Current: Self-timer
+Choice: 0 Self-timer
+END
+/main/capturesettings/focusmetermode
+Label: Focus Metering Mode
+Readonly: 0
+Type: RADIO
+Current: Single-area AF
+Choice: 0 Single-area AF
+Choice: 1 Dynamic-area AF
+Choice: 2 Group-dynamic AF
+END
+/main/capturesettings/exposuremetermode
+Label: Exposure Metering Mode
+Readonly: 0
+Type: RADIO
+Current: Center Spot
+Choice: 0 Average
+Choice: 1 Multi Spot
+Choice: 2 Center Spot
+END
+/main/capturesettings/capturedelay
+Label: Capture Delay
+Readonly: 0
+Type: RADIO
+Current: 0,000s
+Choice: 0 10,000s
+Choice: 1 2,000s
+Choice: 2 0,000s
+END
+/main/capturesettings/shutterspeed
+Label: Shutter Speed
+Readonly: 0
+Type: RADIO
+Current: 0.6s
+Choice: 0 bulb
+Choice: 1 60m
+Choice: 2 30m
+Choice: 3 15m
+Choice: 4 8m
+Choice: 5 4m
+Choice: 6 2m
+Choice: 7 60s
+Choice: 8 50s
+Choice: 9 40s
+Choice: 10 30s
+Choice: 11 25s
+Choice: 12 20s
+Choice: 13 15s
+Choice: 14 13s
+Choice: 15 10s
+Choice: 16 8s
+Choice: 17 6s
+Choice: 18 5s
+Choice: 19 4s
+Choice: 20 3s
+Choice: 21 2.5s
+Choice: 22 2s
+Choice: 23 1.6s
+Choice: 24 1.3s
+Choice: 25 1s
+Choice: 26 0.8s
+Choice: 27 0.6s
+Choice: 28 1/2
+Choice: 29 0.4s
+Choice: 30 1/3
+Choice: 31 1/4
+Choice: 32 1/5
+Choice: 33 1/6
+Choice: 34 1/8
+Choice: 35 1/10
+Choice: 36 1/13
+Choice: 37 1/15
+Choice: 38 1/20
+Choice: 39 1/25
+Choice: 40 1/30
+Choice: 41 1/40
+Choice: 42 1/50
+Choice: 43 1/60
+Choice: 44 1/80
+Choice: 45 1/100
+Choice: 46 1/125
+Choice: 47 1/160
+Choice: 48 1/200
+Choice: 49 1/250
+Choice: 50 1/320
+Choice: 51 1/400
+Choice: 52 1/500
+Choice: 53 1/640
+Choice: 54 1/800
+Choice: 55 1/1000
+Choice: 56 1/1250
+Choice: 57 1/1600
+Choice: 58 1/2000
+Choice: 59 1/2500
+Choice: 60 1/3200
+Choice: 61 1/4000
+Choice: 62 1/5000
+Choice: 63 1/6400
+Choice: 64 1/8000
+Choice: 65 1/10000
+Choice: 66 1/13000
+Choice: 67 1/16000
+Choice: 68 1/20000
+Choice: 69 1/25000
+Choice: 70 1/32000
+END
+/main/capturesettings/liveviewsize
+Label: Live View Size
+Readonly: 0
+Type: RADIO
+Current: QVGA
+Choice: 0 XGA
+Choice: 1 VGA
+Choice: 2 QVGA
+END
+/main/other/5003
+Label: Image Size
+Readonly: 0
+Type: MENU
+Current: 4896x3264
+Choice: 0 2496x1664
+Choice: 1 2496x1408
+Choice: 2 1664x1664
+Choice: 3 3456x2304
+Choice: 4 3456x1944
+Choice: 5 2304x2304
+Choice: 6 4896x3264
+Choice: 7 4896x2760
+Choice: 8 3264x3264
+END
+/main/other/5005
+Label: White Balance
+Readonly: 0
+Type: MENU
+Current: 2
+Choice: 0 2
+Choice: 1 4
+Choice: 2 6
+Choice: 3 8
+Choice: 4 32769
+Choice: 5 32770
+Choice: 6 32771
+Choice: 7 32774
+Choice: 8 32775
+Choice: 9 32776
+Choice: 10 32777
+Choice: 11 32778
+END
+/main/other/500a
+Label: Focus Mode
+Readonly: 0
+Type: MENU
+Current: 1
+Choice: 0 1
+Choice: 1 32769
+Choice: 2 32770
+END
+/main/other/500b
+Label: Exposure Metering Mode
+Readonly: 0
+Type: MENU
+Current: 4
+Choice: 0 1
+Choice: 1 3
+Choice: 2 4
+END
+/main/other/500e
+Label: Exposure Program Mode
+Readonly: 0
+Type: MENU
+Current: 3
+Choice: 0 1
+Choice: 1 3
+Choice: 2 4
+Choice: 3 6
+END
+/main/other/500f
+Label: Exposure Index (film speed ISO)
+Readonly: 0
+Type: MENU
+Current: 1600
+Choice: 0 100
+Choice: 1 200
+Choice: 2 250
+Choice: 3 320
+Choice: 4 400
+Choice: 5 500
+Choice: 6 640
+Choice: 7 800
+Choice: 8 1000
+Choice: 9 1250
+Choice: 10 1600
+Choice: 11 2000
+Choice: 12 2500
+Choice: 13 3200
+Choice: 14 4000
+Choice: 15 5000
+Choice: 16 6400
+Choice: 17 12800
+Choice: 18 25600
+Choice: 19 51200
+Choice: 20 -1
+END
+/main/other/5011
+Label: Date & Time
+Readonly: 0
+Type: TEXT
+Current: 20261110T013700
+END
+/main/other/5012
+Label: Pre-Capture Delay
+Readonly: 0
+Type: MENU
+Current: 0
+Choice: 0 10000
+Choice: 1 2000
+Choice: 2 0
+END
+/main/other/5015
+Label: Sharpness
+Readonly: 0
+Type: RANGE
+Current: 0
+Bottom: -20
+Top: 20
+Step: 10
+END
+/main/other/501c
+Label: Focus Metering Mode
+Readonly: 0
+Type: MENU
+Current: 32769
+Choice: 0 32769
+Choice: 1 32770
+Choice: 2 32771
+END
+/main/other/d001
+Label: Film Simulation
+Readonly: 0
+Type: MENU
+Current: 1
+Choice: 0 1
+Choice: 1 2
+Choice: 2 3
+Choice: 3 4
+Choice: 4 5
+Choice: 5 6
+Choice: 6 7
+Choice: 7 8
+Choice: 8 9
+Choice: 9 10
+Choice: 10 11
+END
+/main/other/d007
+Label: DRangeMode
+Readonly: 0
+Type: MENU
+Current: 100
+Choice: 0 65535
+Choice: 1 100
+Choice: 2 200
+Choice: 3 400
+END
+/main/other/d008
+Label: ColorMode
+Readonly: 0
+Type: RANGE
+Current: 0
+Bottom: -20
+Top: 20
+Step: 10
+END
+/main/other/d00a
+Label: ColorSpace
+Readonly: 0
+Type: MENU
+Current: 2
+Choice: 0 1
+Choice: 1 2
+END
+/main/other/d00b
+Label: WhitebalanceTune1
+Readonly: 0
+Type: MENU
+Current: 0
+Choice: 0 -9
+Choice: 1 -8
+Choice: 2 -7
+Choice: 3 -6
+Choice: 4 -5
+Choice: 5 -4
+Choice: 6 -3
+Choice: 7 -2
+Choice: 8 -1
+Choice: 9 0
+Choice: 10 1
+Choice: 11 2
+Choice: 12 3
+Choice: 13 4
+Choice: 14 5
+Choice: 15 6
+Choice: 16 7
+Choice: 17 8
+Choice: 18 9
+END
+/main/other/d00c
+Label: WhitebalanceTune2
+Readonly: 0
+Type: MENU
+Current: 0
+Choice: 0 -9
+Choice: 1 -8
+Choice: 2 -7
+Choice: 3 -6
+Choice: 4 -5
+Choice: 5 -4
+Choice: 6 -3
+Choice: 7 -2
+Choice: 8 -1
+Choice: 9 0
+Choice: 10 1
+Choice: 11 2
+Choice: 12 3
+Choice: 13 4
+Choice: 14 5
+Choice: 15 6
+Choice: 16 7
+Choice: 17 8
+Choice: 18 9
+END
+/main/other/d017
+Label: Color Temperature
+Readonly: 0
+Type: MENU
+Current: 10000
+Choice: 0 2500
+Choice: 1 2550
+Choice: 2 2650
+Choice: 3 2700
+Choice: 4 2800
+Choice: 5 2850
+Choice: 6 2950
+Choice: 7 3000
+Choice: 8 3100
+Choice: 9 3200
+Choice: 10 3300
+Choice: 11 3400
+Choice: 12 3600
+Choice: 13 3700
+Choice: 14 3800
+Choice: 15 4000
+Choice: 16 4200
+Choice: 17 4300
+Choice: 18 4500
+Choice: 19 4800
+Choice: 20 5000
+Choice: 21 5300
+Choice: 22 5600
+Choice: 23 5900
+Choice: 24 6300
+Choice: 25 6700
+Choice: 26 7100
+Choice: 27 7700
+Choice: 28 8300
+Choice: 29 9100
+Choice: 30 10000
+END
+/main/other/d018
+Label: Quality
+Readonly: 0
+Type: MENU
+Current: 2
+Choice: 0 1
+Choice: 1 2
+Choice: 2 3
+Choice: 3 4
+Choice: 4 5
+END
+/main/other/d01c
+Label: NoiseReduction
+Readonly: 0
+Type: MENU
+Current: 8192
+Choice: 0 0
+Choice: 1 4096
+Choice: 2 8192
+Choice: 3 12288
+Choice: 4 16384
+END
+/main/other/d100
+Label: Comment
+Readonly: 0
+Type: TEXT
+Current: 
+END
+/main/other/d103
+Label: PreviewTime
+Readonly: 0
+Type: MENU
+Current: 0
+Choice: 0 0
+Choice: 1 5
+Choice: 2 15
+Choice: 3 65535
+END
+/main/other/d106
+Label: FrameGuideMode
+Readonly: 0
+Type: MENU
+Current: 1
+Choice: 0 1
+Choice: 1 2
+Choice: 2 3
+END
+/main/other/d108
+Label: AutoImageRotation
+Readonly: 0
+Type: MENU
+Current: 1
+Choice: 0 1
+Choice: 1 2
+END
+/main/other/d10a
+Label: ShutterPriorityMode1
+Readonly: 0
+Type: MENU
+Current: 1
+Choice: 0 1
+Choice: 1 2
+END
+/main/other/d10b
+Label: ShutterPriorityMode2
+Readonly: 0
+Type: MENU
+Current: 1
+Choice: 0 1
+Choice: 1 2
+END
+/main/other/d112
+Label: AFIlluminator
+Readonly: 0
+Type: MENU
+Current: 1
+Choice: 0 1
+Choice: 1 2
+END
+/main/other/d113
+Label: Beep
+Readonly: 0
+Type: MENU
+Current: 2
+Choice: 0 0
+Choice: 1 1
+Choice: 2 2
+Choice: 3 3
+END
+/main/other/d136
+Label: FunctionLock
+Readonly: 0
+Type: MENU
+Current: 1
+Choice: 0 1
+Choice: 1 2
+Choice: 2 3
+END
+/main/other/d145
+Label: Password
+Readonly: 0
+Type: TEXT
+Current: 0000
+END
+/main/other/d153
+Label: FirmwareVersion
+Readonly: 1
+Type: TEXT
+Current: 1362
+END
+/main/other/d154
+Label: ShotCount
+Readonly: 1
+Type: TEXT
+Current: -1092812800
+END
+/main/other/d155
+Label: ShutterExchangeCount
+Readonly: 1
+Type: TEXT
+Current: 0
+END
+/main/other/d157
+Label: WorldClock
+Readonly: 0
+Type: MENU
+Current: 1
+Choice: 0 1
+Choice: 1 2
+END
+/main/other/d158
+Label: TimeDifference1
+Readonly: 0
+Type: MENU
+Current: 0
+Choice: 0 -23
+Choice: 1 -22
+Choice: 2 -21
+Choice: 3 -20
+Choice: 4 -19
+Choice: 5 -18
+Choice: 6 -17
+Choice: 7 -16
+Choice: 8 -15
+Choice: 9 -14
+Choice: 10 -13
+Choice: 11 -12
+Choice: 12 -11
+Choice: 13 -10
+Choice: 14 -9
+Choice: 15 -8
+Choice: 16 -7
+Choice: 17 -6
+Choice: 18 -5
+Choice: 19 -4
+Choice: 20 -3
+Choice: 21 -2
+Choice: 22 -1
+Choice: 23 0
+Choice: 24 1
+Choice: 25 2
+Choice: 26 3
+Choice: 27 4
+Choice: 28 5
+Choice: 29 6
+Choice: 30 7
+Choice: 31 8
+Choice: 32 9
+Choice: 33 10
+Choice: 34 11
+Choice: 35 12
+Choice: 36 13
+Choice: 37 14
+Choice: 38 15
+Choice: 39 16
+Choice: 40 17
+Choice: 41 18
+Choice: 42 19
+Choice: 43 20
+Choice: 44 21
+Choice: 45 22
+Choice: 46 23
+END
+/main/other/d159
+Label: TimeDifference2
+Readonly: 0
+Type: MENU
+Current: 0
+Choice: 0 3840
+Choice: 1 7680
+Choice: 2 11520
+END
+/main/other/d15a
+Label: Language
+Readonly: 0
+Type: MENU
+Current: 0
+Choice: 0 0
+END
+/main/other/d15b
+Label: FrameNumberSequence
+Readonly: 0
+Type: MENU
+Current: 1
+Choice: 0 1
+Choice: 1 2
+END
+/main/other/d15d
+Label: SetUSBMode
+Readonly: 0
+Type: MENU
+Current: 2
+Choice: 0 1
+Choice: 1 2
+END
+/main/other/d201
+Label: ReleaseMode
+Readonly: 0
+Type: MENU
+Current: 4
+Choice: 0 4
+END
+/main/other/d207
+Label: PriorityMode
+Readonly: 0
+Type: MENU
+Current: 2
+Choice: 0 1
+Choice: 1 2
+END
+/main/other/d208
+Label: PTP Property 0xd208
+Readonly: 0
+Type: MENU
+Current: 772
+Choice: 0 260
+Choice: 1 512
+Choice: 2 4
+Choice: 3 772
+END
+/main/other/d209
+Label: AFStatus
+Readonly: 1
+Type: MENU
+Current: 1
+Choice: 0 1
+Choice: 1 2
+Choice: 2 3
+END
+/main/other/d20b
+Label: DeviceName
+Readonly: 0
+Type: TEXT
+Current: 
+END
+/main/other/d20c
+Label: MediaRecord
+Readonly: 0
+Type: MENU
+Current: 4
+Choice: 0 1
+Choice: 1 2
+Choice: 2 3
+Choice: 3 4
+END
+/main/other/d20d
+Label: MediaCapacity
+Readonly: 1
+Type: TEXT
+Current: 99999,16,38400,11
+END
+/main/other/d20e
+Label: FreeSDRAMImages
+Readonly: 1
+Type: MENU
+Current: 17
+Choice: 0 0
+Choice: 1 1
+END
+/main/other/d211
+Label: MediaStatus
+Readonly: 1
+Type: MENU
+Current: 1
+Choice: 0 1
+Choice: 1 2
+Choice: 2 3
+Choice: 3 4
+Choice: 4 5
+Choice: 5 6
+Choice: 6 7
+END
+/main/other/d215
+Label: Copyright
+Readonly: 0
+Type: TEXT
+Current: 
+END
+/main/other/d216
+Label: Copyright2
+Readonly: 0
+Type: TEXT
+Current: 
+END
+/main/other/d406
+Label: PTP Property 0xd406
+Readonly: 0
+Type: TEXT
+Current: 
+END
+/main/other/d407
+Label: PTP Property 0xd407
+Readonly: 1
+Type: TEXT
+Current: 1
+END
+/main/other/500d
+Label: Exposure Time
+Readonly: 0
+Type: MENU
+Current: 629960
+END
+/main/other/5007
+Label: F-Number
+Readonly: 0
+Type: MENU
+Current: 0
+Choice: 0 120
+Choice: 1 140
+Choice: 2 160
+Choice: 3 180
+Choice: 4 200
+Choice: 5 220
+Choice: 6 250
+Choice: 7 280
+Choice: 8 320
+Choice: 9 360
+Choice: 10 400
+Choice: 11 450
+Choice: 12 500
+Choice: 13 560
+Choice: 14 640
+Choice: 15 710
+Choice: 16 800
+Choice: 17 900
+Choice: 18 1000
+Choice: 19 1100
+Choice: 20 1300
+Choice: 21 1400
+Choice: 22 1600
+Choice: 23 1800
+Choice: 24 2000
+Choice: 25 2200
+END
+/main/other/d38c
+Label: LensZoomPosCaps
+Readonly: 0
+Type: MENU
+Current: 1
+Choice: 0 1
+END
+/main/other/d21c
+Label: PTP Property 0xd21c
+Readonly: 0
+Type: MENU
+Current: 3
+Choice: 0 0
+Choice: 1 1
+Choice: 2 2
+Choice: 3 3
+Choice: 4 4
+Choice: 5 5
+Choice: 6 6
+Choice: 7 7
+Choice: 8 8
+Choice: 9 9
+Choice: 10 10
+Choice: 11 11
+END
+/main/other/d170
+Label: LensZoomPos
+Readonly: 1
+Type: MENU
+Current: 1
+Choice: 0 1
+END
+/main/other/d174
+Label: LiveViewImageSize
+Readonly: 0
+Type: MENU
+Current: 3
+Choice: 0 1
+Choice: 1 2
+Choice: 2 3
+END
+/main/other/d173
+Label: LiveViewImageQuality
+Readonly: 0
+Type: MENU
+Current: 3
+Choice: 0 1
+Choice: 1 2
+Choice: 2 3
+END
+/main/other/d020
+Label: FaceDetectionMode
+Readonly: 0
+Type: MENU
+Current: 2
+Choice: 0 1
+Choice: 1 2
+END
+/main/other/d320
+Label: HighLightTone
+Readonly: 0
+Type: RANGE
+Current: 0
+Bottom: -20
+Top: 20
+Step: 10
+END
+/main/other/d321
+Label: ShadowTone
+Readonly: 0
+Type: RANGE
+Current: 0
+Bottom: -20
+Top: 20
+Step: 10
+END
+/main/other/d346
+Label: LensISSwitch
+Readonly: 0
+Type: MENU
+Current: 2
+Choice: 0 1
+Choice: 1 2
+END
+/main/other/d34a
+Label: InstantAFMode
+Readonly: 0
+Type: MENU
+Current: 1
+Choice: 0 1
+Choice: 1 2
+END
+/main/other/d34b
+Label: PreAFMode
+Readonly: 0
+Type: MENU
+Current: 2
+Choice: 0 1
+Choice: 1 2
+END
+/main/other/d34d
+Label: LMOMode
+Readonly: 0
+Type: MENU
+Current: 2
+Choice: 0 1
+Choice: 1 2
+END
+/main/other/d351
+Label: ISMode
+Readonly: 0
+Type: MENU
+Current: 3
+Choice: 0 1
+Choice: 1 2
+Choice: 2 3
+END
+/main/other/d173
+Label: LiveViewImageQuality
+Readonly: 0
+Type: MENU
+Current: 3
+Choice: 0 1
+Choice: 1 2
+Choice: 2 3
+END
+/main/other/d365
+Label: FileNamePrefix1
+Readonly: 0
+Type: TEXT
+Current: DSCF
+END
+/main/other/d366
+Label: FileNamePrefix2
+Readonly: 0
+Type: TEXT
+Current: DSF
+END
+/main/other/d310
+Label: TotalShotCount
+Readonly: 1
+Type: TEXT
+Current: -1092812800
+END
+/main/other/d359
+Label: ExposurePreview
+Readonly: 0
+Type: MENU
+Current: 1
+Choice: 0 1
+Choice: 1 2
+Choice: 2 3
+END
+/main/other/d375
+Label: FrameGuideGridInfo1
+Readonly: 0
+Type: TEXT
+Current: 0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+END
+/main/other/d376
+Label: FrameGuideGridInfo2
+Readonly: 0
+Type: TEXT
+Current: 0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+END
+/main/other/d33f
+Label: ViewMode1
+Readonly: 0
+Type: MENU
+Current: 1
+Choice: 0 1
+Choice: 1 2
+Choice: 2 3
+Choice: 3 4
+END
+/main/other/d364
+Label: CustomAutoPowerOff
+Readonly: 0
+Type: RANGE
+Current: 0
+Bottom: 0
+Top: 255
+Step: 1
+END
+/main/other/d34e
+Label: LockButtonMode
+Readonly: 0
+Type: MENU
+Current: 1
+Choice: 0 1
+Choice: 1 2
+END
+/main/other/d36d
+Label: LensNameAndSerial
+Readonly: 1
+Type: TEXT
+Current: ,,
+END
+/main/other/d38a
+Label: LensUnknownData
+Readonly: 1
+Type: MENU
+Current: 1
+Choice: 0 1
+Choice: 1 2
+Choice: 2 3
+Choice: 3 4
+Choice: 4 5
+END
+/main/other/d36a
+Label: BatteryInfo1
+Readonly: 1
+Type: RANGE
+Current: 3
+Bottom: 0
+Top: 65535
+Step: 1
+END
+/main/other/d36f
+Label: FunctionLockCategory1
+Readonly: 0
+Type: TEXT
+Current: 65536
+END
+/main/other/d370
+Label: FunctionLockCategory2
+Readonly: 0
+Type: TEXT
+Current: 65536
+END
+/main/other/d38c
+Label: LensZoomPosCaps
+Readonly: 0
+Type: MENU
+Current: 1
+Choice: 0 1
+END
+/main/other/d38d
+Label: LensFNumberList
+Readonly: 1
+Type: TEXT
+Current: 
+END
+/main/other/d38e
+Label: LensFocalLengthList
+Readonly: 1
+Type: TEXT
+Current: 0,0
+END
+/main/other/d17b
+Label: PTP Property 0xd17b
+Readonly: 0
+Type: MENU
+Current: 1
+Choice: 0 1
+END

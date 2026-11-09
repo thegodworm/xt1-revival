@@ -1,0 +1,15 @@
+### verdict
+device            : 003/007
+iso start         : 2000
+iso after preview : 2000
+iso after write   : 2000
+iso after prev 1  : 2000
+iso after prev 2  : 2000
+iso after prev 3  : 2000
+
+TEST 1: the driver DOES write properties during a preview -- see 04-trace-analysis.txt.
+        That makes libgphoto2 a live candidate for the F041 drift.
+
+TEST 2: the ISO did not hold at 1600 across the previews. Either the body is not
+        honouring the write, or something moves it -- this is the F041 drift
+        reproduced under control. See 06-iso-after-write.txt.

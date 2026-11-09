@@ -1,0 +1,6 @@
+### step D - write a fixed ISO and watch it (F041 test 2)
+set-config exit   : 0
+iso after write   : 2000  (asked for 1600)
+preview 1 -> iso 2000
+preview 2 -> iso 2000
+preview 3 -> iso 2000

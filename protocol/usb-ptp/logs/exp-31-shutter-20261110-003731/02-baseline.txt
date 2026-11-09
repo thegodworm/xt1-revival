@@ -1,0 +1,15 @@
+### baseline, 10 November
+device number      : 003/008
+shutter property   : shutterspeed
+shutter counter    : 48861
+
+expprogram         : A
+capturemode        : Self-timer
+iso                : 1600   (automatic -- see F041 amendment)
+f-number           : (null)
+shutterspeed       : 0.6s
+exposurecompensation: 
+imagequality       : 
+imageformat        : JPEG Fine
+drange             : 
+filmsimulation     : PROVIA/Standard

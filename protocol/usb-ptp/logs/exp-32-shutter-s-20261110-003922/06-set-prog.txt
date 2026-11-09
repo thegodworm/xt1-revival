@@ -1,0 +1,55 @@
+xt1-env ready
+  gphoto2 : /home/thegodworm/.local/xt1-tools/usr/bin/gphoto2 (user-local prefix /home/thegodworm/.local/xt1-tools)
+  camera  : Fujifilm X-T1, USB 04cb:02bf
+  logs    : /home/thegodworm/Projects/XT1-Revival/xt1-revival/protocol/usb-ptp/logs
+  use     : xt1-gphoto2 --auto-detect
+xt1-gphoto2: pinned to usb:003,008 (D047)
+
+*** Error ***              
+The property 'Exposure Program' / 0x500e was not set (0x2019: PTP Device Busy)
+
+*** Error ***              
+Property 'expprogram' not found.
+
+*** Error ***              
+Failed to set new configuration value S for configuration entry expprogram.
+*** Error (-2: 'Bad parameters') ***       
+
+For debugging messages, please use the --debug option.
+Debugging messages may help finding a solution to your problem.
+If you intend to send any error or debug messages to the gphoto
+developer mailing list <gphoto-devel@lists.sourceforge.net>, please run
+gphoto2 as follows:
+
+    env LANG=C gphoto2 --debug --debug-logfile=my-logfile.txt --port usb:003,008 --set-config expprogram=S
+
+Please make sure there is sufficient quoting around the arguments.
+
+xt1-env ready
+  gphoto2 : /home/thegodworm/.local/xt1-tools/usr/bin/gphoto2 (user-local prefix /home/thegodworm/.local/xt1-tools)
+  camera  : Fujifilm X-T1, USB 04cb:02bf
+  logs    : /home/thegodworm/Projects/XT1-Revival/xt1-revival/protocol/usb-ptp/logs
+  use     : xt1-gphoto2 --auto-detect
+xt1-gphoto2: pinned to usb:003,008 (D047)
+
+*** Error ***              
+The property 'Exposure Program' / 0x500e was not set (0x2019: PTP Device Busy)
+
+*** Error ***              
+Property 'expprogram' not found.
+
+*** Error ***              
+Failed to set new configuration value M for configuration entry expprogram.
+*** Error (-2: 'Bad parameters') ***       
+
+For debugging messages, please use the --debug option.
+Debugging messages may help finding a solution to your problem.
+If you intend to send any error or debug messages to the gphoto
+developer mailing list <gphoto-devel@lists.sourceforge.net>, please run
+gphoto2 as follows:
+
+    env LANG=C gphoto2 --debug --debug-logfile=my-logfile.txt --port usb:003,008 --set-config expprogram=M
+
+Please make sure there is sufficient quoting around the arguments.
+
+asked expprogram=S, exit 1, body reads A (was A)
