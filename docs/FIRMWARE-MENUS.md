@@ -183,6 +183,13 @@ merely a field to carry forward unchanged. That is the single most valuable offl
 available, it requires no camera, and it is blocked on a disassembler (Ghidra is not installed;
 `tools/install-ghidra-opt.sh` exists for that purpose).
 
+**Update, same day — the first bullet is now the unlikely one.** `fujimod` issue #12 reports an
+X-T1 on 5.52 taking a modified DAT, *reporting a successful update*, and dying with no LED, no
+USB service mode, and no working SD diagnostic. Inferred: the updater does not effectively verify
+the field. The single datapoint in existence on this model is **brick**, not refusal — so the
+"cheap probe" reading of this gate should be treated as disconfirmed until someone demonstrates a
+refusal. See `F047`.
+
 ### (c) "A firmware whose response we know" — the premise is now in doubt
 
 `F046` records that this body enters panorama and advanced-filter modes **on its own**, with no

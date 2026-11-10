@@ -824,5 +824,15 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       fire at random if a shorting control is the author. → `docs/findings/F046-the-body-enters-panorama-on-its-own.md`
 - [ ] Owner: 10 minutes hands-off, watch for mode changes at rest (F046 §4) — this decides
       whether the body is deterministic enough to observe at all.
+- [x] **Prior art surveyed** (F047): fujimod's repo is open but its mod is not; the X-T1 5.52
+      record is static analysis only (11 of 12), not a mod or emulator target.
+- [x] **`ffun` is the G1 answer and it is unpublished** — DAT repack "restoring compression and
+      checksums". `ffre` (SD recovery) is abandoned, XE2-only partial. Ask for both on the
+      FujiHack Discord; both are read-only asks.
+- [x] **Payload is not compressed** — entropy 4.63 bits/byte, ~13 MiB blank tail from `0x1c00000`.
+      So "the checksum covers decompressed bytes" does not explain our 294-candidate miss.
+- [x] **Issue #12 is the flash prior**: a modified X-T1 5.52 DAT was *accepted*, said success, and
+      bricked. Treat the "bad repack is a cheap refusal" hope as disconfirmed until shown otherwise.
+- [ ] Ask fujimod/fffw community for `ffun` and the X-T1 5.52 catalog record.
 - [ ] G3: install `fffw` and confirm the jig reads RAM/boot ROM on this body — the only
       plausible recovery route, and read-only.
