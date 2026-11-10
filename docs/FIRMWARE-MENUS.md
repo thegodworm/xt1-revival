@@ -210,7 +210,7 @@ patch worked.
 Built and checked on 2026-11-10. It moves the stored field by the payload sum delta and refuses to
 write unless the result satisfies its own invariants *and* its negative controls fire.
 
-- **Self-test, both images: 14/14.** Identity repack is byte-exact; a one-byte payload edit moves the
+- **Self-test, both images: 26/26.** Identity repack is byte-exact; a one-byte payload edit moves the
   field by exactly the change in `Σ(plain)` and leaves `K` intact; a field off by one is rejected; a
   header write is refused. The negative controls matter more than the positives here: the tool's
   first run **failed** on a sign error in the delta (it computed `Σplain_old − Σplain_new`), and the

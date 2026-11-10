@@ -392,6 +392,59 @@ def self_test(blob: bytes) -> int:
     check(not verify(blob, bumped), "bumped image verifies",
           "; ".join(verify(blob, bumped)) or "clean")
 
+    # 4b. injection — the same arithmetic plus the guards that keep a stub inside
+    #     its window. Every positive here is paired with a refusal that must fire,
+    #     so a check that silently does nothing cannot pass.
+    site = 0x1000
+    stub = bytes(range(1, 17))
+    inj_off, stored = injection_changes(blob, stub, site, None)
+    check(stored != stub, "injection stores the stub XOR 0xFF",
+          "the container's stored form is not the instruction bytes")
+    injected = apply(blob, {inj_off: stored})
+    check(bytes(b ^ 0xFF for b in parse(injected).payload[site:site + len(stub)]) == stub,
+          "injected image decodes back to the stub",
+          f"{len(stub)} B at payload 0x{site:x}")
+    window = range(inj_off, inj_off + len(stub))
+    field = range(len(src.code) + 12, len(src.code) + 16)
+    inj_moved = diff_offsets(blob, injected)
+    strays = [o for o in inj_moved if o not in window and o not in field]
+    check(not strays, "injection moves nothing outside the window and the field",
+          f"stray at {[hex(o) for o in strays[:4]]}" if strays else f"{len(inj_moved)} byte(s) moved")
+    check(parse(injected).k == src.k, "injection preserves the additive constant",
+          f"0x{parse(injected).k:08x}")
+    check(not verify(blob, injected), "injected image verifies",
+          "; ".join(verify(blob, injected)) or "clean")
+
+    for name, kwargs in (
+        ("unaligned site refused", dict(stub=stub, site=site + 2, cap=None)),
+        ("partial instruction refused", dict(stub=stub[:-1], site=site, cap=None)),
+        ("empty stub refused", dict(stub=b"", site=site, cap=None)),
+        ("stub at the cap refused", dict(stub=stub, site=site, cap=len(stub))),
+        ("window past the payload refused",
+         dict(stub=stub, site=len(src.payload) - len(stub) + 4, cap=None)),
+    ):
+        try:
+            injection_changes(blob, **kwargs)
+            check(False, name, "no exception raised")
+        except Refused as exc:
+            check(True, name, str(exc).splitlines()[0])
+
+    tampered = bytearray(injected)
+    tampered[payload_start + 0x2000] ^= 0x01
+    try:
+        verify_injection(blob, bytes(tampered), (inj_off, inj_off + len(stub)), stub)
+        check(False, "collateral byte rejected",
+              "a change outside the stub window was accepted")
+    except Refused as exc:
+        check(True, "collateral byte rejected", str(exc).splitlines()[0])
+
+    try:
+        verify_injection(blob, injected, (inj_off, inj_off + len(stub)), stub[::-1])
+        check(False, "wrong stub rejected",
+              "an image not holding the injected stub was accepted")
+    except Refused as exc:
+        check(True, "wrong stub rejected", str(exc).splitlines()[0])
+
     # 5. refusals — each of these must raise, not warn
     for name, kwargs in (
         ("header write refused", dict(changes={0x100: b"\x00"})),

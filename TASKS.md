@@ -850,7 +850,7 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
 - [x] **`0x210` explained:** the wiki struct calls it `device_type`; our image and the X-A2 both read
       `1`. Inferred: 1 = camera, 2 = lens.
 - [x] **Delta repack helper built** — `tools/fw-repack.py`: shifts the field by the payload sum
-      delta, self-tests **14/14** on both images (with negative controls), and its
+      delta, self-tests **26/26** on both images (with negative controls), and its
       `--version-bump` output is byte-identical to the upstream patcher's on X-T1 5.52 and
       X-A2 1.30 (`4cf56ba6…` → `0ba90a70…`). Its first run failed on a delta sign error and the
       disagreement check caught it before writing — see `FIRMWARE-MENUS` §6(d).
