@@ -70,6 +70,44 @@ below names the exact file rather than a download.
 Expected and harmless: the clock and language reset, because this body's backup cell is failing
 (`RECOVERY.md`, Step 3). Redo them afterwards.
 
+## Step 0 — record the version before the card goes near the body
+
+The update erases the camera's answer to "what are you running?" and replaces it with our
+claim. So write the answer down first, and again afterwards:
+
+```
+tools/xt1-version-snapshot.sh before      # camera on USB, cable in, card out
+# ... unplug, run the update from the card ...
+tools/xt1-version-snapshot.sh after
+```
+
+It records two independent sources into `protocol/usb-ptp/logs/version-<label>-<time>/`:
+`bcdDevice` from the USB descriptor read through sysfs (the kernel's account, no PTP
+involved — the same figure `F035` found in 53 consecutive enumerations), and `device
+version:` from the PTP `DeviceInfo` through libgphoto2. It runs the `D073` holder check
+first and refuses if another process holds the body, releases gvfs with `pkill -x`, redacts
+the serial, and exits `76` when there is no `04cb` device rather than guessing. Each run also
+appends one line to `protocol/usb-ptp/logs/versions.tsv`, so `before` and `after` are read side
+by side in a single file instead of across two directories.
+
+**The cable comes out before the card goes in.** The updater wants the body to itself; a
+host session during the write is the one thing this procedure must not have.
+
+**What the two numbers mean together:**
+
+| before | after | reading |
+|---|---|---|
+| `5.52` | `5.53` | the container's `version2` field is what the body reports. The arithmetic and the write path both work. |
+| `5.52` | `5.52` | either the update did not take, or the reported version comes from somewhere other than the field we move. Both are worth knowing and they are distinguishable from the screen's own message. |
+| `5.52` | `5.54` / `5.55` | the later images in the ladder, as expected for the step that follows. |
+| anything else before | — | **stop.** A body already at 5.53+ cannot install a 5.53 image, and a version we did not expect means the baseline is not what this document assumes. |
+
+Whether the body's reported string tracks the container's `version2` at all is **Unknown** —
+nobody has measured it on this model. That is precisely why the before/after pair is part
+of the procedure rather than a note.
+
+If the body does not come back, there is no `after` snapshot. Its absence is the outcome.
+
 ## Procedure (Fujifilm's X-series steps, unchanged)
 
 1. Card in the camera. Power on while **holding `DISP/BACK`** — this is also the version-check
@@ -79,8 +117,10 @@ Expected and harmless: the clock and language reset, because this body's backup 
 3. Card back in the body, power on while **holding `DISP/BACK`**.
 4. `MENU/OK` → confirm `BODY` → `OK` → select **OK** with the up button → `OK`.
 5. ~90 seconds. **Do not touch it, do not power it off, do not remove the card.**
-6. On "UPDATE COMPLETE", power off. Then power on holding `DISP/BACK` to read the version, which
-   should now say **5.53**.
+6. On "UPDATE COMPLETE", power off, then power on holding `DISP/BACK`: the version screen should
+   now say **5.53**. Write the screen's literal wording down — it is the camera's own account,
+   and on a body that has blanked its screen before (`F038`) it may be the only one. Then card
+   out, cable in, `tools/xt1-version-snapshot.sh after` (Step 0).
 7. Format the card again in the camera before normal use.
 
 ## What each outcome means
@@ -122,9 +162,10 @@ experiment, as long as the body still runs its updater at all.
 
 ## What to report back
 
-The literal on-screen text, and whether the version line reads 5.53 afterwards. If it refuses,
-the exact wording matters more than anything else — it is the only evidence we will have about
-which gate rejected the image.
+The literal on-screen text, whether the version line reads the number you flashed, and the two
+snapshot logs (`version-before-…`, `version-after-…`). If it refuses, the exact wording matters
+more than anything else — it is the only evidence we will have about which gate rejected the
+image. If the snapshots disagree with each other, say so rather than picking one.
 
 ## What this does not do
 
