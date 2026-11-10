@@ -788,3 +788,17 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
 
 - [ ] 🖐 `sudo apt install gphoto2 libgphoto2-dev tshark` — replaces the `D001`
       workaround and unblocks `usbmon` capture. Not blocking Experiments 0–4.
+
+
+## Firmware menus — the approach change (2026-11-10)
+
+- [x] **Checksum gate tested.** `tools/fw-checksum-probe.py`: 91 candidate algorithms/regions
+      against `0x7b9a6a21`, **no match**. A repack cannot carry a valid field yet.
+- [x] **The menus already exist.** `ISOMENU` (slot 10) and `DRVMENU` (slot 22) are in the
+      407-slot UI table at `0x82d984`, verified in our own carve. The gap is *reaching* them
+      without the dead dials, not adding them. → `docs/FIRMWARE-MENUS.md`
+- [x] **D074** amends D029: firmware work is allowed on the desk; flashing stays barred.
+- [ ] Owner test, free: does the stock menu open, and is ISO in it? This may close half the
+      request with no firmware at all.
+- [ ] G3: install `fffw` and confirm the jig reads RAM/boot ROM on this body — the only
+      plausible recovery route, and read-only.

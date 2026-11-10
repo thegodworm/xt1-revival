@@ -41,6 +41,10 @@ write a `.DAT` — repacking is gated by [D029](../../../DECISIONS.md).
 The stored checksum `0x7b9a6a21` is reported **UNVERIFIED**: the published algorithm does
 not reproduce it and six variants were tried. See F008 §4.
 
+A tool now searches for it: `tools/fw-checksum-probe.py` tried **91** combinations of
+algorithm, region and byte order on 2026-11-10 and matched nothing. That is the gate on
+repacking, stated as arithmetic.
+
 ## Do not flash anything from here
 
 [D029](../../../DECISIONS.md) forbids it. An X-T1 on this exact firmware version has been

@@ -1,6 +1,40 @@
 # Decision log
 
 Newest first. Each entry records what was decided, why, and what would reverse it.
+## D074 — Firmware modification is now a workstream; flashing stays gated on three facts plus an explicit acceptance
+
+**Date:** 2026-11-10 · **Status:** accepted on the owner's instruction · **Amends D029**
+
+The owner asked to change approach: *"lets modify firmware to accommodate additional menus to
+change dial mode and iso via menu plus custom recipes."* That is an instruction to lift
+D029's bar on firmware work, so D029 is **amended** rather than quietly ignored.
+
+**Now allowed**, with no camera contact: static analysis, disassembly, diffing the vendor
+image, building repack tooling, drafting patches, and any offline verification that can be
+constructed. `tools/fw-checksum-probe.py` is the first artifact of this phase.
+
+**Still barred:** `xe2 firmware`, `cfgdata write`/`save`, and any flash of modified code. The
+gate is not reluctance; it is three facts and a sentence, and none of the three facts are in
+place (`docs/FIRMWARE-MENUS.md` §2):
+
+1. **The container checksum is unsolved.** 91 algorithm/span/endianness combinations were
+   tried against `0x7b9a6a21`; none reproduce it. A repack would carry a guessed field.
+2. **No recovery path exists for this model.** `F008` §7 unchanged: `ffre` unfinished,
+   X-T1 absent from FujiMod's dual-boot support, one public X-T1 5.52 datapoint bricked.
+3. **The owner has not accepted an unrecoverable body.** D029's own reversal clause requires
+   this explicitly, and it should be said with `F008` §2 — a real X-T1 on our exact firmware
+   version, dead in a closed issue — in front of them.
+
+**Also recorded:** the request's premise is partly superseded by the firmware itself. `ISOMENU`
+(slot 10) and `DRVMENU` (slot 22) already exist in the 407-slot UI table at `0x82d984`; the gap
+is reaching them without the dead dials, not building them. See `docs/FIRMWARE-MENUS.md` §1.
+
+**Reverses if:** the checksum algorithm is reproduced **and** a recovery path is demonstrated
+(then only the owner's go remains); or the owner accepts the risk explicitly, in which case
+flashing becomes their documented decision rather than an engineering one.
+
+---
+
 
 ---
 
