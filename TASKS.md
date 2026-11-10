@@ -854,5 +854,17 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       `--version-bump` output is byte-identical to the upstream patcher's on X-T1 5.52 and
       X-A2 1.30 (`4cf56ba6…` → `0ba90a70…`). Its first run failed on a delta sign error and the
       disagreement check caught it before writing — see `FIRMWARE-MENUS` §6(d).
+- [x] **`G4` satisfied** (`D075`): the owner accepted an unrecovered body in writing. Flashing is now
+      their documented decision; `G2` (no X-T1 injection address) and `G3` (no recovery) still stand.
+- [x] **First-flash image staged** — `artifacts/5.53-version-only/FWUP0005.DAT` (`0ba90a70…`): stock
+      payload, one byte changed at `0x208` (5.52 → 5.53), checksum field untouched. Built with the
+      same tool that matches the upstream patcher byte for byte.
+- [x] **Rollback image staged** — `artifacts/5.54-stock-payload/FWUP0005.DAT`: stock code under a
+      higher version, because the updater will not reinstall a version it already has.
+- [x] **Correct vendor file name established**: X-series bodies scan for the vendor name for the
+      model (`FWUP0005.DAT`) in the card root — *not* `FPUPDATE.DAT`, which is the older FinePix
+      convention. A mis-named file is simply not offered.
+- [ ] **Run the first flash** (`docs/FIRST-FLASH.md`) — owner's hands, body stable, charged battery.
+      Outcome decides whether payload work is even reachable.
 - [ ] G3: install `fffw` and confirm the jig reads RAM/boot ROM on this body — the only
       plausible recovery route, and read-only.

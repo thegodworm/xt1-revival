@@ -1,0 +1,4 @@
+adb7b698b66b7cf14f0d6b94da6d976e6528720e01dcb2fed5efc43e40bce056  FWUP0005.DAT
+# NOT vendor stock. The stock 5.52 payload, unmodified, with version2 set to 0x54.
+# Exists because the updater will not reinstall a version it already has, so rolling
+# back means going forward to stock code under a higher version number.

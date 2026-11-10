@@ -1,0 +1,116 @@
+# First flash — the smallest modified image, and what each outcome buys
+
+**Status:** procedure written 2026-11-10, not yet performed. Nothing has been written to a card
+by this project, and the camera has not been touched.
+
+The owner has accepted the risk of an unrecovered body (`D075`), so this is no longer a policy
+question. It is still a sequencing question, and the sequence below is deliberate: **the first
+flash is not a patch.** It is the stock 5.52 image with one header field moved from `0x52` to
+`0x53`, which changes exactly one byte in 42.6 MB.
+
+## Why this and not a code patch
+
+Two things are separately unknown, and only one of them can be tested at a time:
+
+1. **Does this body accept a container we built?** — the updater's gates, the write path, and
+   whether the body survives a flash at all.
+2. **Is our payload arithmetic accepted?** — the checksum rule (`F048`), and whether a modified
+   payload boots.
+
+A version bump answers (1) with the smallest possible surface and touches (2) not at all: the
+payload is bit-identical and the checksum field is untouched, so a refusal cannot be blamed on our
+sum and a success cannot be credited to it. If it works, (2) becomes the only remaining question
+before a real patch — and if it fails, we learn the updater works differently from the model in
+`F048` **without** risking a payload we believe in.
+
+There is also a concrete reason a patch cannot be first: there is no X-T1 model header, so no
+injection address, so no patch exists to flash (`G2`).
+
+## The image to use
+
+| | |
+|---|---|
+| path | `reverse-engineering/firmware/artifacts/5.53-version-only/FWUP0005.DAT` |
+| sha256 | `0ba90a70d84a97c0d9ff901a5f73dee82d169eb256914ef632825291a909b4c6` |
+| size | 42,599,472 bytes |
+| built by | `tools/fw-repack.py --version-bump` from stock `4cf56ba6…` |
+| differs from stock | **one byte, at `0x208`**: `0x52` → `0x53` (version 5.52 → 5.53) |
+| identical to stock | payload (all 42.6 MB), model allowlist, checksum field, `device_type` |
+
+Verified with `tools/fw-repack.py --verify`, which re-checks that the field still tracks the
+payload and that the implied constant `K` is unchanged. It is the same arithmetic that produced
+byte-identical output to the upstream patcher.
+
+**The file name matters and must not be changed.** X-series bodies scan the card for the vendor's
+own file name for that model — `FWUP0005.DAT` — copied into the card's root. `FPUPDATE.DAT` is the
+older FinePix convention and this body will not find it. A browser that "helpfully" renames a
+second download to `FWUP0005(1).DAT` produces a file the camera ignores, which is why the copy step
+below names the exact file rather than a download.
+
+## Before starting — stop if any of these is not true
+
+- **A fully charged battery**, in the body. Fujifilm's own caution: if the update is interrupted,
+  the camera may stop working. This body takes no bus power, so the cell is the whole supply.
+- **The body is behaving.** `F046` records it entering panorama/ADV and freezing on its own, and
+  `F043`/`Step 1` record it holding the power switch after a capture. An update takes ~90 seconds
+  and cannot be interrupted or cancelled. **If it has done either of those things in this session,
+  do not start** — power-cycle, confirm it is stable, and try another day. This is the one
+  precondition that is about this particular damaged body rather than about flashing in general.
+- **A card formatted in the camera** (`SET UP → USER SETTING → FORMAT`). Formatting erases it.
+- **Do not** leave a computer attached for the update, and do not press any button during it.
+
+Expected and harmless: the clock and language reset, because this body's backup cell is failing
+(`RECOVERY.md`, Step 3). Redo them afterwards.
+
+## Procedure (Fujifilm's X-series steps, unchanged)
+
+1. Card in the camera. Power on while **holding `DISP/BACK`** — this is also the version-check
+   screen, and it will show `CURRENT` / `NEW` if it has found the file.
+2. With the card formatted and the camera off, put the card in a reader and copy
+   `FWUP0005.DAT` into the **root** of the card. One firmware file only.
+3. Card back in the body, power on while **holding `DISP/BACK`**.
+4. `MENU/OK` → confirm `BODY` → `OK` → select **OK** with the up button → `OK`.
+5. ~90 seconds. **Do not touch it, do not power it off, do not remove the card.**
+6. On "UPDATE COMPLETE", power off. Then power on holding `DISP/BACK` to read the version, which
+   should now say **5.53**.
+7. Format the card again in the camera before normal use.
+
+## What each outcome means
+
+| outcome | what it establishes | what happens next |
+|---|---|---|
+| **No update offered** (version screen shows only `CURRENT`, no `NEW`) | The updater did not accept our file at the scan stage — wrong name, wrong location, or a gate we have not modelled. Nothing is at risk. | We learn the scan stage is stricter than "any `FWUP0005.DAT`". Cheap, informative, no loss. |
+| **Offers the update, then errors before writing** | The container is recognised and a later gate rejects it. Also no loss. | Narrow which field it dislikes — the version itself is the only thing we changed. |
+| **Completes, reports 5.53** | The body accepts a container built on this desk, the write path works, and it survives a flash cycle. **This is the result that unblocks payload work.** | `G3`-independent flashing is now demonstrated for *containers*. The next question is the checksum rule (`F048`), which this test deliberately did not touch. |
+| **Hangs or dies during the update** | The accepted risk. There is no recovery: `ffre` is unfinished and boot-ROM recovery has not been reverse engineered (`F048` §3). | The project ends for this body. Everything above stays true and documented. |
+
+The third row is the whole point. The fourth row is why the first three rows are worth having
+before a single byte of payload changes.
+
+## Rolling back
+
+The updater will not reinstall a version the camera already has, so a straight re-flash of stock
+5.52 will be refused. The rollback is **stock code under a higher version number**:
+
+| | |
+|---|---|
+| path | `reverse-engineering/firmware/artifacts/5.54-stock-payload/FWUP0005.DAT` |
+| sha256 | see that directory's `MANIFEST.sha256` |
+| content | stock 5.52 payload, unmodified, `version2 = 0x54` (displays as 5.54) |
+
+It is the same procedure. Its existence means "go back to stock behaviour" survives any later
+experiment, as long as the body still runs its updater at all.
+
+## What to report back
+
+The literal on-screen text, and whether the version line reads 5.53 afterwards. If it refuses,
+the exact wording matters more than anything else — it is the only evidence we will have about
+which gate rejected the image.
+
+## What this does not do
+
+- It does not test the checksum rule. The field is untouched, so a success says nothing about
+  whether our sum-based arithmetic is what the body wants (`F048`).
+- It does not produce the requested ISO/drive menus. It is the step that decides whether that work
+  can ever reach the body.
+- It cannot be undone by re-flashing 5.52 (`D075`, and see "Rolling back").

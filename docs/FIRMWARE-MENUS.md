@@ -56,8 +56,8 @@ table is a much larger one.
 | **G1 checksum** | can a modified image carry a valid container checksum? | **Demoted, not solved.** 294 candidates found no hash (§6a), because there is none to find: FujiHack's patcher *shifts* the field by the sum difference of the bytes it changes and never recomputes it (`F048`). A repack is a procedure, not a discovery — but whether the camera checks anything at all is still unknown, and `F047` §2 says the one X-T1 datapoint is a brick. |
 | **G2 injection point** | where would a patch go? | **Partly known.** The UI table is located and verified; the container has **no section directory** and there is no module table (`RESEARCH.md` §5), so the mapping from flash address to file offset is per-carve, not systematic. |
 | **G3 recovery** | what happens when it fails? | **Absent.** `F008` §7: `ffre` unfinished and unpublished, X-T1 unsupported for FujiMod dual-boot, and the one public X-T1 5.52 datapoint is a permanent brick. |
-| **G4 acceptance** | does the owner accept an unrecoverable body? | **Not given.** `D029` requires it in as many words. |
-
+| **G4 acceptance** | does the owner accept an unrecoverable body? | **Satisfied.** The owner accepted an unrecoverable body on 2026-11-10 (`D075`). A flash is now their decision, not a gate — but nothing exists to flash yet: no X-T1 injection address (`G2`) and no recovery (`G3`). First experiment is the one-byte version bump in `FIRST-FLASH.md`. |
+\n
 G1 is the one that blocks even a *test*: without the algorithm, any repack carries a field
 we are guessing, and the only way to learn whether the camera checks it is to flash it.
 

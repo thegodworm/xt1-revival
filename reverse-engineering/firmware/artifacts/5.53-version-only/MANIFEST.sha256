@@ -1,0 +1,5 @@
+0ba90a70d84a97c0d9ff901a5f73dee82d169eb256914ef632825291a909b4c6  FWUP0005.DAT
+# NOT vendor stock. X-T1 5.52 with version2 0x52 -> 0x53 and nothing else.
+# Built by tools/fw-repack.py --version-bump from the stock image
+# (sha256 4cf56ba6abb4298a844422c016289228bb0acce0a2ae2c6755c05fffb38e92db).
+# Byte diff: offset 0x208 only. Payload, allowlist and checksum field identical.

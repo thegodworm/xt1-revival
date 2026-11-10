@@ -1,6 +1,40 @@
 # Decision log
 
 Newest first. Each entry records what was decided, why, and what would reverse it.
+## D075 — The owner accepts the risk of an unrecovered body; flashing becomes an owner's decision, not an engineering gate
+
+**Date:** 2026-11-10 · **Status:** accepted on the owner's explicit instruction · **Satisfies gate G4 of D074**
+
+The owner's words: *"I accept the risk of flashing. anyway the camera is good as dead if we cant
+fix it, because the same price for repair is a better camera in second hand."* That is the explicit
+acceptance D029's reversal clause and D074's third condition required. It is recorded as **the
+owner's decision**, not as an engineering judgement — the distinction D074 drew deliberately.
+
+**What this unblocks.** A flash of a modified image is no longer barred by policy. Nothing else in
+the safety rules moves: rule 3 (no writes to unidentified addresses) and rule 10 (not an
+uncontrolled test environment) still govern *how*, and rules 8 and 9 (keep hashes, document
+modifications) still govern *what is kept*. `cfgdata write`/`save` and `xe2 firmware` stay barred
+for the reason in `RECOVERY.md` — calibration memory is not a risk-appetite question.
+
+**What acceptance does not supply.** Two of D074's three facts are still missing, and agreeing to
+lose the body does not create either:
+
+- **G2, an injection point.** There is no X-T1 model header, so there is as yet nothing to patch
+  and nowhere to put it. A flash cannot happen until an image exists.
+- **G3, recovery.** The acceptance is precisely that there is none.
+
+**What it permits today** is therefore not a code patch but the smallest modified container that
+can be built: the version-bump-only image, 5.52 → 5.53, **exactly one byte** different at `0x208`,
+with the payload, the model allowlist and the checksum field bit-identical. That separates "does
+this body accept a container we built?" from every question about payload content, and it is the
+cheapest experiment that can retire the question. Procedure and decision tree:
+`docs/FIRST-FLASH.md`.
+
+**Reverses if:** the owner withdraws the acceptance; or recovery is demonstrated (`G3`), at which
+point flashing becomes reversible and the only remaining gate is `G2`.
+
+---
+
 ## D074 — Firmware modification is now a workstream; flashing stays gated on three facts plus an explicit acceptance
 
 **Date:** 2026-11-10 · **Status:** accepted on the owner's instruction · **Amends D029**
