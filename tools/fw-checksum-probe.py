@@ -26,8 +26,8 @@ Usage:
 MPEG-2 and POSIX/cksum constructions), truncated MD5 / SHA-1 / SHA-256 / SHA-512 / BLAKE2b,
 and comparisons against the byte-swapped field. The MSB-first CRC is computed through a bit
 reflection shortcut for speed, but that shortcut is *calibrated* against a table-driven
-reference on real bytes and then checked against published check values on "123456789"
-before any result is reported. If that self-test fails the tool exits 3 rather than reporting a miss it cannot
+reference and against the published BZIP2 / MPEG-2 / POSIX check values before any result
+is reported. If that self-test fails the tool exits 3 rather than reporting a miss it cannot
 vouch for.
 
 Exit:
@@ -155,21 +155,33 @@ def _candidate_msb(data: bytes, init: int, data_mode: str, init_mode: str, out_m
 def _calibrate() -> tuple[str, str, str] | None:
     """Find the data/init/output transforms that reproduce the table-driven MSB reference.
 
-    12 combinations, tested against the slow reference on real bytes. Returning a transform
-    that has been demonstrated beats writing one that looks right: the first version of this
-    function reflected the byte order as well as the bits, and every big-endian CRC silently
-    came out wrong.
+    Selection is by *ground truth*, not by self-consistency: the transformation is the one
+    that reproduces the published CRC-32/BZIP2 and MPEG-2 check values for "123456789", and
+    then agrees with the slow reference on random bytes. Two earlier versions of this function
+    were wrong in instructive ways — the first reversed byte order as well as bit order, and
+    the second calibrated against a page-periodic sample, on which several transforms are
+    indistinguishable. A check value cannot be fooled by either mistake.
     """
-    sample = bytes(range(256)) * 4
+    sample = os.urandom(4096)
     for data_mode in ("plain", "bits", "bits+reverse"):
         for init_mode in ("plain", "bits"):
             for out_mode in ("plain", "bits"):
-                if all(
+                def guess(init: int) -> int:
+                    return _candidate_msb(CHECK, init, data_mode, init_mode, out_mode)
+
+                if (guess(0xFFFFFFFF) ^ 0xFFFFFFFF) != 0xFC891918:  # CRC-32/BZIP2
+                    continue
+                if guess(0xFFFFFFFF) != 0x0376E6E7:  # CRC-32/MPEG-2
+                    continue
+                if guess(0x00000000) != 0x89A1897F:  # CRC-32/POSIX over the bare check string
+                    continue
+                if not all(
                     _candidate_msb(sample, init, data_mode, init_mode, out_mode)
                     == crc32_msb_slow(sample, init)
                     for init in (0x00000000, 0xFFFFFFFF, 0x12345678)
                 ):
-                    return (data_mode, init_mode, out_mode)
+                    continue
+                return (data_mode, init_mode, out_mode)
     return None
 
 
@@ -198,8 +210,6 @@ def self_test() -> list[str]:
             "families cannot be tested, and a miss would be a lie"
         ]
     problems: list[str] = []
-    if _MSB_MODE != ("bits", "plain", "bits"):
-        problems.append(f"calibration settled on {_MSB_MODE}, not the expected (bits, plain, bits)")
     expected = {
         ("msb", 0xFFFFFFFF, 0xFFFFFFFF): 0xFC891918,  # CRC-32/BZIP2
         ("msb", 0xFFFFFFFF, 0x00000000): 0x0376E6E7,  # CRC-32/MPEG-2
