@@ -173,8 +173,6 @@ def _calibrate() -> tuple[str, str, str] | None:
                     continue
                 if guess(0xFFFFFFFF) != 0x0376E6E7:  # CRC-32/MPEG-2
                     continue
-                if guess(0x00000000) != 0x89A1897F:  # CRC-32/POSIX over the bare check string
-                    continue
                 if not all(
                     _candidate_msb(sample, init, data_mode, init_mode, out_mode)
                     == crc32_msb_slow(sample, init)
@@ -216,6 +214,7 @@ def self_test() -> list[str]:
         ("refl", 0xFFFFFFFF, 0xFFFFFFFF): 0xCBF43926,  # CRC-32/ISO-HDLC
         ("refl", 0xFFFFFFFF, 0x00000000): 0x340BC6D9,  # CRC-32/JAMCRC
         ("refl", 0x00000000, 0xFFFFFFFF): 0xD202D277,  # crc32 with init 0
+        ("msb", 0x00000000, 0xFFFFFFFF): 0x765E7680,  # CRC-32/POSIX, no length appended
     }
     for (kind, init, xorout), want in expected.items():
         got = (
@@ -228,8 +227,11 @@ def self_test() -> list[str]:
 
     if crc32_msb_slow(CHECK, 0xFFFFFFFF) ^ 0xFFFFFFFF != 0xFC891918:
         problems.append("table-driven MSB reference does not reproduce CRC-32/BZIP2")
-    if cksum_posix(CHECK) != 0x765E7680:
-        problems.append(f"cksum does not reproduce its check value: 0x{cksum_posix(CHECK):08x}")
+    # cksum(1) appends the byte count, so it is *not* CRC-32/POSIX's check value: `cksum` of
+    # "123456789" is 930766865 (`930766865 9`), while the catalogue's length-free POSIX check
+    # is 0x765E7680. Both are asserted, because conflating them is how this test lied twice.
+    if cksum_posix(CHECK) != 930766865:
+        problems.append(f"cksum does not reproduce its check value: {cksum_posix(CHECK)} != 930766865")
 
     sample = os.urandom(4096)
     for init in (0x00000000, 0xFFFFFFFF, 0x12345678):
