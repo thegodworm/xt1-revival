@@ -1,0 +1,7 @@
+### snapshot
+label       : 5.53-before
+when        : 2026-11-10T21:14:22+01:00
+git         : 4ca01c0 FIRST-FLASH: bracket every rung with a labelled snapshot, rollback included
+wrapper     : /home/thegodworm/Projects/XT1-Revival/xt1-revival/tools/bin/xt1-gphoto2
+output      : /home/thegodworm/Projects/XT1-Revival/xt1-revival/protocol/usb-ptp/logs/version-5.53-before-20261110-211422
+verdict     : no Fujifilm device (04cb) on the bus; nothing to ask
