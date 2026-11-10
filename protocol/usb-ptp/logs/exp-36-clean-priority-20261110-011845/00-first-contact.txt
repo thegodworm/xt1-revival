@@ -1,0 +1,6 @@
+### who might have touched it first
+gvfsd-gphoto2 : not running
+gvfs monitor  : not running
+gphoto2       : not running
+enumerated    : 2026-11-10T01:17:08+01:00 pop-os kernel: usb 3-2: New USB device found, idVendor=04cb, idProduct=02bf, bcdDevice= 5.52
+now           : 2026-11-10T01:18:45+01:00

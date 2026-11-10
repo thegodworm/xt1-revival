@@ -1,0 +1,7 @@
+### the resting value of 0xD207
+device        : 003/014
+first contact : handback --dry-run (read only), before any gphoto2 session
+current       : 1
+enum          : 1 2
+counter       : 48861
+expprogram    : A

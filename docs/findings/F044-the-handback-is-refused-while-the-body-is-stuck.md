@@ -91,6 +91,24 @@ distinguish, and it moves the candidate from *after* the capture to *before* it.
   itself, the host may not be able to trigger a capture at all — which would itself be an
   answer, but a different one.
 
+### 6. The resting value, measured: `0xD207` is `1` when nothing has happened
+
+`exp-36`, first contact after the body re-enumerated (`003/014`), taken with our own read-only
+client **before any gphoto2 session had opened** — which matters, because libgphoto2 writes
+`0xD207` at session open (`F002`).
+
+```
+current: 1      enum: 1 2      counter: 48861
+```
+
+The healthy body rests at `1` (camera authority) and the **stuck** body reads `2` (§3). That is
+a real change of state caused by the session, and it is the first actual support candidate 2
+has had. The prevention arm now has something to test: write `1` before the capture, or restore
+`1` after it while the body is still answering.
+
+It is still not proof of causation — a body that freezes for another reason could also flip
+this property — but the reading is no longer the uninformative factory value §3 warned about.
+
 ## Evidence
 
 - `protocol/usb-ptp/logs/exp-35-handback-20261110-011417/`

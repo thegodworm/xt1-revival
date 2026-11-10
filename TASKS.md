@@ -109,6 +109,8 @@ next, in order. The rest of the file is reference.
    anything left behind. Also confirmed: the second capture in a session re-freezes the body
    (third occurrence), and the re-enumeration cost one counter increment (`48862 -> 48861`).
    → `F044`
+   **Clean read taken, exp-36:** with the body freshly enumerated and **before any gphoto2
+   session**, our own read-only client reported `0xD207 current: 1` (counter 48861).
 
 0b. [🖐] **Experiment 7 run 6.** Run 5 is the first run where the ISO write **landed**
    (`640`, read back in-session), so the question was genuinely put to the camera. It then
