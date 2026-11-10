@@ -833,6 +833,8 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       So "the checksum covers decompressed bytes" does not explain our 294-candidate miss.
 - [x] **Issue #12 is the flash prior**: a modified X-T1 5.52 DAT was *accepted*, said success, and
       bricked. Treat the "bad repack is a cheap refusal" hope as disconfirmed until shown otherwise.
-- [ ] Ask fujimod/fffw community for `ffun` and the X-T1 5.52 catalog record.
+- [x] **Ask drafted** — `docs/OUTREACH-ask-fujihack.md`: ready-to-paste message, the two
+      attachments worth adding, the identifiers that must not be posted (our serial is in every
+      gphoto2 log), and what each possible answer changes. Sending is the owner's call.
 - [ ] G3: install `fffw` and confirm the jig reads RAM/boot ROM on this body — the only
       plausible recovery route, and read-only.
