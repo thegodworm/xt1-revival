@@ -864,6 +864,19 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
 - [x] **Correct vendor file name established**: X-series bodies scan for the vendor name for the
       model (`FWUP0005.DAT`) in the card root — *not* `FPUPDATE.DAT`, which is the older FinePix
       convention. A mis-named file is simply not offered.
+- [x] **X-T1 model header drafted and loadable** — `reverse-engineering/patches/xt1_552.h`: exact
+      `MODEL_CODE` (55 chars, produced by the patcher's own trimming rule), injection site
+      `0x009f9244` (2 588 bytes, unreferenced entry *and* body, passes `checkFuncSignature`),
+      `MODEL_LOAD_DELTA` 0x0123FFB8. Loaded into the real patcher it prints `Fujifilm X-T1`, and a
+      version bump from that load reproduces `0ba90a70…`. Hacks and screen primitives are
+      deliberately undefined: asking for one exits 7 on a `ReferenceError` and writes no output file
+      (`F049` §4).
+- [x] **Load delta is not an X-T1 quirk** — the X-A2 image solves to `0x00b5ffb8`, so the patcher's
+      "address is also a file offset" assumption is false on both supported models. Injected code
+      must be PC-relative (`F049` §3).
+- [ ] **PTP dispatch site** — FujiHack's `MEM_PTP_9805` is a run-time RAM address (its X-A2 value
+      lands on float data in the file), so it cannot be copied. Static searches all empty (`F049` §5).
+      Next move is a camera-side RAM scan from our own stub, not more static search.
 - [ ] **Run the first flash** (`docs/FIRST-FLASH.md`) — owner's hands, body stable, charged battery.
       Outcome decides whether payload work is even reachable.
 - [ ] G3: install `fffw` and confirm the jig reads RAM/boot ROM on this body — the only
