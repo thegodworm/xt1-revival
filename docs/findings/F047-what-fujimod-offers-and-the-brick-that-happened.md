@@ -55,7 +55,7 @@ catalog of exactly the addresses `EXP-13`, `D073` and the jig work have been aim
 
 ## 3. Our own measurement: this payload is not compressed
 
-The vrsion of `ffun`'s story that would have rescued our checksum work — *"the checksum covers the
+The version of `ffun`'s story that would have rescued our checksum work — *"the checksum covers the
 decompressed image"* — does not apply to this file. Measured today on `FWUP0005.DAT`
 (de-obfuscated payload, 42,598,940 bytes):
 
@@ -66,11 +66,11 @@ decompressed image"* — does not apply to this file. Measured today on `FWUP000
 | `0x0400000..0x0800000` | 6.924 | 5.6 % |
 | `0x1000000..0x1400000` | 3.976 | 30.2 % |
 | `0x1800000..0x1c00000` | 6.474 | 9.7 % |
-| `0x1c00000..0x1e00000` | 0.455 | 0.1 % |
+| `0x1c00000..0x2000000` | 0.455 | 0.9 % |
 | `0x2000000..end` | **0.000** | 0.0 % |
 
 Compressed data sits near 8.0 bits/byte. This sits between 4 and 7, contains 110 runs of 40+
-printable characters in the first 8 MiB (longest 428), and has **~13 MiB of blank flash** from
+printable characters in the first 8 MiB (longest 428), and has **~12.6 MiB of blank flash** from
 `0x1c00000` to the end. So the bytes we sum are the bytes that run: there is no decompression step
 between the DAT and the loadable image, and no hidden stream for a checksum to cover.
 
