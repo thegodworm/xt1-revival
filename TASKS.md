@@ -811,6 +811,8 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
 - [x] **Deep checksum sweep** — `tools/fw-checksum-probe.py --deep`: non-reflected CRC-32
       (BZIP2/MPEG-2/cksum), truncated MD5/SHA-1/SHA-256/SHA-512/BLAKE2, byte-swapped field
       comparison, over seven spans. Self-tested against published check values before reporting.
+      **Result: 294 candidates, no match.** The self-test rejected three wrong implementations of
+      its own before printing that number.
 - [x] **Only one firmware image exists on disk** — so a checksum hit can be *credible* but not
       *confirmed*. A second `.DAT` at a different version is the cheapest fix; no camera needed.
 - [x] **The hazard is not the checksum, it is the unknown verifier.** If the updater checks the

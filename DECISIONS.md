@@ -18,7 +18,8 @@ gate is not reluctance; it is three facts and a sentence, and none of the three 
 place (`docs/FIRMWARE-MENUS.md` §2):
 
 1. **The container checksum is unsolved.** 91 algorithm/span/endianness combinations were
-   tried against `0x7b9a6a21`; none reproduce it. A repack would carry a guessed field.
+   tried against `0x7b9a6a21`; none reproduce it. (294 with the deep sweep later the same day —
+   `docs/FIRMWARE-MENUS.md` §6a.) A repack would carry a guessed field.
 2. **No recovery path exists for this model.** `F008` §7 unchanged: `ffre` unfinished,
    X-T1 absent from FujiMod's dual-boot support, one public X-T1 5.52 datapoint bricked.
 3. **The owner has not accepted an unrecoverable body.** D029's own reversal clause requires

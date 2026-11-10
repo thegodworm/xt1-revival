@@ -53,7 +53,7 @@ table is a much larger one.
 
 | gate | question | status (2026-11-10) |
 |---|---|---|
-| **G1 checksum** | can a modified image carry a valid container checksum? | **Blocked.** `tools/fw-checksum-probe.py` tried 91 combinations of algorithm, span and endianness against the stored `0x7b9a6a21`. None matched. |
+| **G1 checksum** | can a modified image carry a valid container checksum? | **Blocked.** `tools/fw-checksum-probe.py --deep` tried **294** combinations of algorithm, span and endianness against the stored `0x7b9a6a21`. None matched (§6a). |
 | **G2 injection point** | where would a patch go? | **Partly known.** The UI table is located and verified; the container has **no section directory** and there is no module table (`RESEARCH.md` §5), so the mapping from flash address to file offset is per-carve, not systematic. |
 | **G3 recovery** | what happens when it fails? | **Absent.** `F008` §7: `ffre` unfinished and unpublished, X-T1 unsupported for FujiMod dual-boot, and the one public X-T1 5.52 datapoint is a permanent brick. |
 | **G4 acceptance** | does the owner accept an unrecoverable body? | **Not given.** `D029` requires it in as many words. |
@@ -147,6 +147,18 @@ to be taken seriously rather than dismissed as numerology.
   nothing about keyed constructions, checksums over data we cannot see (an intermediate
   compression stage), or a field that is not a checksum at all — a build id, a timestamp, a
   version stamp.
+
+**Result, 2026-11-10.** 294 candidates over seven spans — **no match.** The families now
+excluded over those spans: reflected and non-reflected CRC-32 at both initial registers and both
+final-xor forms, POSIX `cksum` (byte count appended), adler32, byte and word sums in both byte
+orders, ones-complement forms, and the first and last four bytes of MD5 / SHA-1 / SHA-256 /
+SHA-512 / BLAKE2b in both byte orders — plus every comparison against the byte-swapped field.
+
+The tool's self-test rejected **three** wrong implementations of its own before any of those
+numbers was printed (a reflection that also reversed byte order, a calibration on a
+page-periodic sample, and a `cksum` expectation that confused `cksum(1)` with CRC-32/POSIX).
+That is the only reason this miss is worth citing: an unvalidated sweep would have produced the
+same sentence with none of the standing.
 
 **There is one image on disk.** That is the binding limitation on this whole line of attack, and
 it is fixable without the camera: a second official `.DAT` for this model at a different version

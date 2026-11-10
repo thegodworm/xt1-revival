@@ -41,9 +41,10 @@ write a `.DAT` — repacking is gated by [D029](../../../DECISIONS.md).
 The stored checksum `0x7b9a6a21` is reported **UNVERIFIED**: the published algorithm does
 not reproduce it and six variants were tried. See F008 §4.
 
-A tool now searches for it: `tools/fw-checksum-probe.py` tried **91** combinations of
-algorithm, region and byte order on 2026-11-10 and matched nothing. That is the gate on
-repacking, stated as arithmetic.
+A tool now searches for it: `tools/fw-checksum-probe.py --deep` tried **294** combinations of
+algorithm, region and byte order on 2026-11-10 and matched nothing — including the big-endian
+CRC-32 constructions (BZIP2, MPEG-2, POSIX `cksum`) and truncated MD5/SHA-1/SHA-256/SHA-512/
+BLAKE2b. That is the gate on repacking, stated as arithmetic.
 
 ## Do not flash anything from here
 
