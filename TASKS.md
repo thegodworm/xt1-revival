@@ -849,7 +849,10 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       family) is the closest template.
 - [x] **`0x210` explained:** the wiki struct calls it `device_type`; our image and the X-A2 both read
       `1`. Inferred: 1 = camera, 2 = lens.
-- [ ] Port the delta rule into `tools/` with a self-check, then diff its output against the
-      patcher's version-bump-only behaviour (`node` is available: v24.22.2).
+- [x] **Delta repack helper built** — `tools/fw-repack.py`: shifts the field by the payload sum
+      delta, self-tests **14/14** on both images (with negative controls), and its
+      `--version-bump` output is byte-identical to the upstream patcher's on X-T1 5.52 and
+      X-A2 1.30 (`4cf56ba6…` → `0ba90a70…`). Its first run failed on a delta sign error and the
+      disagreement check caught it before writing — see `FIRMWARE-MENUS` §6(d).
 - [ ] G3: install `fffw` and confirm the jig reads RAM/boot ROM on this body — the only
       plausible recovery route, and read-only.

@@ -201,3 +201,27 @@ now with hardware behind it.
 That does not cancel the firmware work. It reorders it: **isolating the damaged cluster is worth
 more than any patch**, because until the body is deterministic there is no way to tell whether a
 patch worked.
+
+### (d) The repack is reproducible — `tools/fw-repack.py`
+
+Built and checked on 2026-11-10. It moves the stored field by the payload sum delta and refuses to
+write unless the result satisfies its own invariants *and* its negative controls fire.
+
+- **Self-test, both images: 14/14.** Identity repack is byte-exact; a one-byte payload edit moves the
+  field by exactly the change in `Σ(plain)` and leaves `K` intact; a field off by one is rejected; a
+  header write is refused. The negative controls matter more than the positives here: the tool's
+  first run **failed** on a sign error in the delta (it computed `Σplain_old − Σplain_new`), and the
+  changed-region-versus-whole-payload disagreement check caught it before a file was written.
+- **Parity with the upstream patcher, byte-for-byte.** `node cli.js … "increment version"` and
+  `--version-bump` produce identical files: `4cf56ba6…` → `0ba90a70…` on X-T1 5.52 (5.52 → 5.53,
+  field untouched at `0x7b9a6a21`), and identical output on X-A2 1.30 (1.30 → 1.31, field untouched
+  at `0x8fd4b3a3`). The patcher recognises the X-A2 as `xa2_130` and reports "no C header info file
+  found" for the X-T1 — as F048 §4 predicted — yet the version bump still works on both, because it
+  needs no model header.
+- **Cross-model.** Two different constants (`0xf7336111` on X-T1, `0x1fa7fd33` on X-A2) survive
+  edits to their own image, so the rule is not tuned to one file.
+
+What parity does **not** establish: that a camera accepts the output. Both runs change only `0x208`,
+so nothing here exercises the payload path a real patch would use, and G2 (where to write) and G3
+(recovery) are untouched. The tool prints that caveat on every write and refuses to overwrite its
+input.
