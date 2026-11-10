@@ -893,14 +893,16 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       allowlist, K and the field arithmetic, decodes "stub" images back to `stub-delay/stub.bin`, and
       fails on unlisted files. Real tree: five directories hold. Four deliberate faults — an edited
       byte, a renamed directory, a stray `.DAT`, a stray `.bin` — each fail it with exit 1.
-- [x] **Version snapshot step in the flash procedure** — `tools/xt1-version-snapshot.sh before|after`:
+- [x] **Version snapshot step in the flash procedure** — `tools/xt1-version-snapshot.sh 5.53-before|5.53-after`:
       records `bcdDevice` from the USB descriptor (sysfs, no PTP) and `device version:` from the PTP
       `DeviceInfo` (libgphoto2 debug), runs the `D073` holder check, releases gvfs with `pkill -x`,
       redacts the serial, distinguishes "agreed", "one source only" and "sources disagree", and
       appends a line per run to `protocol/usb-ptp/logs/versions.tsv` so before and after are read
       in one file.
-      `FIRST-FLASH` step 0 now requires a before/after pair, and says whether the reported string even
-      tracks the container's `version2` is **Unknown** until one of these runs.
+      `FIRST-FLASH` step 0 now brackets **every rung** with a labelled pair — `5.53-before`/`5.53-after`,
+      `5.54-…`, and the `5.55-…` rollback — and the ladder table states what each side should read, so a
+      `-before` that does not match the rung below is a stop rather than a judgement call. Whether the
+      reported string even tracks the container's `version2` stays **Unknown** until one of these runs.
 - [ ] **Decide which 5.53 variant goes first** — container test or stub. They share a version number,
       so a body can take only one. Both routes now exist: `5.53` → `5.54-stub` → `5.55` rollback, or
       `5.53-stub` directly. The rollback is 5.55 either way (`F050` §6).

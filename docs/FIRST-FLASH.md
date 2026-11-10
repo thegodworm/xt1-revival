@@ -70,15 +70,17 @@ below names the exact file rather than a download.
 Expected and harmless: the clock and language reset, because this body's backup cell is failing
 (`RECOVERY.md`, Step 3). Redo them afterwards.
 
-## Step 0 — record the version before the card goes near the body
+## Step 0 — a version snapshot brackets every rung
 
 The update erases the camera's answer to "what are you running?" and replaces it with our
-claim. So write the answer down first, and again afterwards:
+claim. So write the answer down before the card goes near the body, and read it again after.
+The label names the version being **installed**, not the one currently on the body, so each pair
+reads as one line of the ladder:
 
 ```
-tools/xt1-version-snapshot.sh before      # camera on USB, cable in, card out
+tools/xt1-version-snapshot.sh 5.53-before   # camera on USB, cable in, card out
 # ... unplug, run the update from the card ...
-tools/xt1-version-snapshot.sh after
+tools/xt1-version-snapshot.sh 5.53-after    # same rung, after the card comes out
 ```
 
 It records two independent sources into `protocol/usb-ptp/logs/version-<label>-<time>/`:
@@ -87,26 +89,28 @@ involved — the same figure `F035` found in 53 consecutive enumerations), and `
 version:` from the PTP `DeviceInfo` through libgphoto2. It runs the `D073` holder check
 first and refuses if another process holds the body, releases gvfs with `pkill -x`, redacts
 the serial, and exits `76` when there is no `04cb` device rather than guessing. Each run also
-appends one line to `protocol/usb-ptp/logs/versions.tsv`, so `before` and `after` are read side
-by side in a single file instead of across two directories.
+appends one line to `protocol/usb-ptp/logs/versions.tsv`, so a pair is read side by side in a
+single file instead of across two directories. A label is the version plus `-before` or `-after`
+and nothing else; the ladder table below uses exactly those names.
 
 **The cable comes out before the card goes in.** The updater wants the body to itself; a
 host session during the write is the one thing this procedure must not have.
 
-**What the two numbers mean together:**
+**What a pair means.** A rising number says the container's `version2` field is what the body
+reports, and that the arithmetic and the write path both work. A flat pair is either an update
+that did not take, or a reported version that comes from somewhere other than the field we move
+— both worth having, and distinguishable from the screen's own message. A **falling** pair is
+neither of those: stop and record it. Which `before` and `after` each rung should read is in the
+ladder table below, not left to judgement at the bench.
 
-| before | after | reading |
-|---|---|---|
-| `5.52` | `5.53` | the container's `version2` field is what the body reports. The arithmetic and the write path both work. |
-| `5.52` | `5.52` | either the update did not take, or the reported version comes from somewhere other than the field we move. Both are worth knowing and they are distinguishable from the screen's own message. |
-| `5.52` | `5.54` / `5.55` | the later images in the ladder, as expected for the step that follows. |
-| anything else before | — | **stop.** A body already at 5.53+ cannot install a 5.53 image, and a version we did not expect means the baseline is not what this document assumes. |
+**A rung whose `after` snapshot cannot be taken is still recorded.** Run it anyway: with no `04cb`
+device on the bus the script writes a `no device` line to `versions.tsv` and exits `76`. That line
+*is* the outcome — the body did not come back. A rung with neither an `after` line nor a `76` line
+was not finished, whatever the screen said.
 
 Whether the body's reported string tracks the container's `version2` at all is **Unknown** —
-nobody has measured it on this model. That is precisely why the before/after pair is part
-of the procedure rather than a note.
-
-If the body does not come back, there is no `after` snapshot. Its absence is the outcome.
+nobody has measured it on this model. That is precisely why every rung is bracketed by a pair
+rather than annotated with one.
 
 ## Procedure (Fujifilm's X-series steps, unchanged)
 
@@ -118,9 +122,10 @@ If the body does not come back, there is no `after` snapshot. Its absence is the
 4. `MENU/OK` → confirm `BODY` → `OK` → select **OK** with the up button → `OK`.
 5. ~90 seconds. **Do not touch it, do not power it off, do not remove the card.**
 6. On "UPDATE COMPLETE", power off, then power on holding `DISP/BACK`: the version screen should
-   now say **5.53**. Write the screen's literal wording down — it is the camera's own account,
-   and on a body that has blanked its screen before (`F038`) it may be the only one. Then card
-   out, cable in, `tools/xt1-version-snapshot.sh after` (Step 0).
+   now show the version you installed (`5.53` on the first rung). Write the screen's literal
+   wording down — it is the camera's own account, and on a body that has blanked its screen
+   before (`F038`) it may be the only one. Then card out, cable in, and the `-after` snapshot for
+   **this rung** (Step 0) — `5.53-after` for the first flash, not `after`.
 7. Format the card again in the camera before normal use.
 
 ## What each outcome means
@@ -135,18 +140,7 @@ If the body does not come back, there is no `after` snapshot. Its absence is the
 The third row is the whole point. The fourth row is why the first three rows are worth having
 before a single byte of payload changes.
 
-## Rolling back
-
-The updater will not reinstall a version the camera already has, so a straight re-flash of stock
-5.52 will be refused. The rollback is **stock code under a higher version number**:
-
-| | |
-|---|---|
-| path | `reverse-engineering/firmware/artifacts/5.55-stock-payload/FWUP0005.DAT` |
-| sha256 | see that directory's `MANIFEST.sha256` |
-| content | stock 5.52 payload, unmodified, `version2 = 0x55` (displays as 5.55) |
-
-The full ladder, with every step strictly above the one before it:
+## The ladder, and the snapshot for each rung
 
 ```
 5.52 stock  ->  5.53 container test  ->  5.54 + stub  ->  5.55 rollback
@@ -157,13 +151,53 @@ The two 5.53 images are alternatives for the first step, not a sequence: they ca
 number, so a body will take one and refuse the other. `5.54-stub` exists so that the container test
 can be followed by the probe without skipping a version.
 
-It is the same procedure. Its existence means "go back to stock behaviour" survives any later
-experiment, as long as the body still runs its updater at all.
+| rung | image (full sha256 in its `MANIFEST.sha256`) | lands at | `-before` reads | `-after` reads |
+|---|---|---|---|---|
+| **1** container test | `5.53-version-only/FWUP0005.DAT` (`0ba90a70…`) | 5.53 | `5.52` | `5.53` |
+| **1′** stub first, alternative to rung 1 | `5.53-stub/FWUP0005.DAT` (`117fc525…`) | 5.53 | `5.52` | `5.53` |
+| **2** the probe | `5.54-stub/FWUP0005.DAT` (`c6a685bd…`) | 5.54 | `5.53` | `5.54` |
+| **3** rollback | `5.55-stock-payload/FWUP0005.DAT` (`534168b7…`) | 5.55 | any of `5.52`, `5.53`, `5.54` | `5.55` |
+
+Every row is bracketed by its own pair, using the labels in that row: `tools/xt1-version-snapshot.sh
+5.54-before` before the card goes in, `5.54-after` once it comes out (Step 0). `5.54-before`
+duplicating `5.53-after` is deliberate — it is the check that the body still reports what the
+previous rung left it at, and `F026` has this one leaving a mode on its own between sessions. If a
+`-before` reads anything other than the value in the table, **stop**: either the rung below did not
+land, or the body is not where this document assumes it is, and a refusal at that point would be
+unattributable.
+
+Rung 3 is not tied to the rung above it: it works from any version below 5.55, which is the whole
+point of a rollback. What it must not read is `5.55` itself — the updater will refuse to reinstall
+the version already on the body — or nothing at all.
+
+## Rolling back
+
+The updater will not reinstall a version the camera already has, so a straight re-flash of stock
+5.52 will be refused. The rollback is **stock code under a higher version number**:
+
+| | |
+|---|---|
+| path | `reverse-engineering/firmware/artifacts/5.55-stock-payload/FWUP0005.DAT` |
+| sha256 | `534168b7…` (full value in that directory's `MANIFEST.sha256`) |
+| content | stock 5.52 payload, unmodified, `version2 = 0x55` (displays as 5.55) |
+
+It is the same procedure as any other rung, including the pair:
+
+```
+tools/xt1-version-snapshot.sh 5.55-before   # whatever it reads now, written down
+# ... install 5.55-stock-payload from the card ...
+tools/xt1-version-snapshot.sh 5.55-after    # must read 5.55
+```
+
+Its existence means "go back to stock behaviour" survives any later experiment, as long as the
+body still runs its updater at all.
 
 ## What to report back
 
-The literal on-screen text, whether the version line reads the number you flashed, and the two
-snapshot logs (`version-before-…`, `version-after-…`). If it refuses, the exact wording matters
+The literal on-screen text, whether the version line reads the number you flashed, and the pair
+for every rung you ran — the whole of `versions.tsv`, which accumulates every run, plus the
+`version-<label>-…` directories it points at. **Do not send only the `-after`.** The `-before` is
+what makes the `-after` mean anything. If it refuses, the exact wording matters
 more than anything else — it is the only evidence we will have about which gate rejected the
 image. If the snapshots disagree with each other, say so rather than picking one.
 
