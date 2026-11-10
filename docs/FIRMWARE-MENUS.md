@@ -87,7 +87,7 @@ both free:
 
 If a surviving button can be made to emit the drive-menu state, that is a small patch: one
 handler, one table entry. It is the *smallest* firmware change that answers the request, and
-it is blocked by G1–G4 like every other firmware change. Worth preferring over "build a new
+it is blocked by G2 and G3 (G1 is a procedure, G4 is given) like every other firmware change. Worth preferring over "build a new
 menu" purely because it touches one code path instead of a UI framework.
 
 ### Route C — custom recipes inside the camera (firmware, large)
@@ -119,8 +119,11 @@ is unfinished and the failure mode is the only copy of this body.
 4. **Then, and only then,** a patch on paper: which handler to change, what it emits, how to
    verify it without flashing.
 
-Nothing in this document authorises a flash. G4 is the owner's sentence to write, and it
-should be written with `F008` §2 in front of them.
+**Update (D075):** this paragraph originally said that nothing here authorised a flash and
+that G4 was the owner's sentence to write. That sentence has been written: flashing is now
+the owner's documented decision, not a gate. What remains is technical — no X-T1 injection
+address (`G2`) and no recovery (`G3`) — and the first experiment is the one-byte version
+bump in [`FIRST-FLASH.md`](FIRST-FLASH.md), which changes no payload and no checksum.
 
 ## 6. What "bruteforce the firmware" can and cannot mean
 
