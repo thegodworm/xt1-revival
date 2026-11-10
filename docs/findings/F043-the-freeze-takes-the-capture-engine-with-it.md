@@ -270,6 +270,13 @@ value, reading `2` after a freeze is not evidence that anything was left behind.
 "authority never came back" mechanism therefore has **no** supporting observation yet, only
 the absence of a disproof.
 
+**(iv) The body may not need the battery.** Between the freeze and 01:18 the cable was cycled
+(01:16:40 device 13, 26 s off, 01:17:08 device 14) and `0xD207` then read **`1`** — the value a
+healthy body has — where it had read `2` while stuck. If a single capture now fires, the freeze
+clears with a replug and `RECOVERY.md` is being too pessimistic in sending the owner for the
+battery. **Unconfirmed:** the frozen body answered reads too, so a property reading is not a
+capture, and this needs the one shot it would cost to check.
+
 ## Evidence
 
 - `protocol/usb-ptp/logs/exp-31-shutter-20261110-003731/06-capture-a.txt` — the good frame
