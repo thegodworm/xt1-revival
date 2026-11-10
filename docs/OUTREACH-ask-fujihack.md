@@ -11,34 +11,31 @@ that the X-T1 5.52 catalog record already contains the map we are rebuilding by 
 
 ## The message, ready to paste
 
-> **X-T1 5.52 (`FWUP0005.DAT`) — two read-only asks from someone working the outside of the camera**
+> **X-T1 5.52 (`FWUP0005.DAT`) — two read-only asks from someone working outside the camera**
 >
-> I am documenting an X-T1 whose ISO, drive and shutter-speed controls are dead, and working
-> strictly from outside the body: USB PTP, plus static analysis of the public 5.52 image. I am not
-> flashing anything and I am not asking for a mod.
+> I am documenting an X-T1 whose ISO, drive and shutter-speed controls are dead, working strictly
+> from outside the body: USB PTP plus static analysis of the public 5.52 image. I am not flashing
+> anything and not asking for a mod.
 >
-> **1. `ffun` / the DAT checksum, for X-T1 5.52.** `FWUP0005.DAT` carries `0x7b9a6a21` at `0x20C`.
-> I tried 294 candidates across seven spans — byte, `u16` and `u32` sums in both byte orders,
-> ones-complement forms, zlib CRC-32 (ISO-HDLC, JAMCRC, BZIP2, MPEG-2), POSIX `cksum`, adler32,
+> **1. `ffun` / the DAT checksum for 5.52.** `FWUP0005.DAT` carries `0x7b9a6a21` at `0x20C`. I tried
+> 294 candidates across seven spans — byte, `u16` and `u32` sums in both byte orders,
+> ones-complement, zlib CRC-32 (ISO-HDLC, JAMCRC, BZIP2, MPEG-2), POSIX `cksum`, adler32,
 > `crc_hqx`, and the first and last four bytes of MD5 / SHA-1 / SHA-256 / SHA-512 / BLAKE2b in both
-> byte orders — including the payload with the field zeroed and the XOR-`0xFF`-deobfuscated form.
-> No match. The payload is not compressed (4.63 bits/byte, 12.6 MiB of blank flash at the tail), so
-> "the checksum covers the decompressed image" does not explain it.
-> **Does `ffun` verify or recompute this field for 5.52, and what is it — checksum, build id, version
-> stamp?** If the honest answer is "the updater never verifies it", that is equally useful to me.
+> byte orders — including the payload with the field zeroed and the XOR-`0xFF` form. No match. The
+> payload is not compressed (4.63 bits/byte, 12.6 MiB blank tail), so "checksum over the
+> decompressed image" does not explain it. **Does `ffun` verify or recompute this field for 5.52,
+> and what is it — checksum, build id, version stamp?** "The updater never verifies it" would be
+> equally useful.
 >
 > **2. The X-T1 5.52 catalog record.** fujimod.com lists service-mode entry, the debug gate, FF80
 > memory access, the bulk-read source, the flash reader, state-dump regions and the USB restart
-> request as located for this firmware. I am reconstructing the same map independently from
-> `04cb:ff80` and PTP, and I would rather cross-check than duplicate the work. Addresses and their
-> evidence would be plenty — I do not need a tool.
+> request as located for this firmware. I am rebuilding that map independently from `04cb:ff80` and
+> PTP. Addresses and evidence would be plenty — no tool needed.
 >
-> **3. Cheaper still:** has anyone *demonstrated* SD-card boot recovery on an X-T1? The only report I
-> can find (fujimod #12) had a black screen, no `04cb:ff80`, and no response to a crafted SD
-> diagnostic.
+> **3. Cheaper:** has anyone *demonstrated* SD-card boot recovery on an X-T1? The only report I find
+> (fujimod #12) had a black screen, no `04cb:ff80`, and no response to a crafted SD diagnostic.
 >
-> Happy to share my header notes and the probe's output, which is self-tested against published CRC
-> check values so it does not report a miss it cannot vouch for.
+> Happy to share the probe output; it is self-tested against published CRC check values.
 
 ## Attach, if they want detail
 
@@ -50,8 +47,9 @@ that the X-T1 5.52 catalog record already contains the map we are rebuilding by 
 
 ## Do **not** include
 
-- **The body's serial number.** It is in every gphoto2 log we have, so do not paste our logs; quote
-  lines instead. `5933…` identifies the owner's specific camera.
+- **The body's serial number.** It is in the header of every gphoto2 log we have, and it
+  identifies the owner's specific camera, so do not paste our logs — quote single lines instead, and
+  check them for it first.
 - USB bus/device paths from our sessions, the shutter counter, or calibration-bank content.
 - Anything from `protocol/usb-ptp/logs/` in bulk. Those files are ours; the ask does not need them.
 
