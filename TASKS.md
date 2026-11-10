@@ -888,6 +888,11 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       form, refusing unaligned/partial/oversized writes and any collateral byte (the collateral check
       caught the version bump itself). `artifacts/5.53-stub/FWUP0005.DAT` (`117fc525…`): 5.53 with the
       24-byte probe, differing from the version-only image at exactly the stub window and the field.
+- [x] **`--check` sweep over the staged artifacts** — `fw-repack.py --check --header xt1_552.h`
+      validates each directory against its manifest hashes, the version its name promises, the model
+      allowlist, K and the field arithmetic, decodes "stub" images back to `stub-delay/stub.bin`, and
+      fails on unlisted files. Real tree: five directories hold. Four deliberate faults — an edited
+      byte, a renamed directory, a stray `.DAT`, a stray `.bin` — each fail it with exit 1.
 - [ ] **Decide which 5.53 variant goes first** — container test or stub. They share a version number,
       so a body can take only one. Both routes now exist: `5.53` → `5.54-stub` → `5.55` rollback, or
       `5.53-stub` directly. The rollback is 5.55 either way (`F050` §6).

@@ -50,6 +50,13 @@ below names the exact file rather than a download.
 
 ## Before starting — stop if any of these is not true
 
+- **The image is the one its directory claims.** Run
+  `python3 tools/fw-repack.py --check --header reverse-engineering/patches/xt1_552.h reverse-engineering/firmware/official/FWUP0005.DAT`
+  and require `VERDICT: holds`. It checks every staged file against its manifest hash, the version its
+  directory name promises, the model allowlist and the checksum arithmetic, and it fails on a file
+  present but unlisted. A truncated copy, a leftover from an earlier build, or a 5.54 file sitting in a
+  5.53 directory all fail it — and a stale image is worse than a missing one, because it looks like the
+  step you meant to take.
 - **A fully charged battery**, in the body. Fujifilm's own caution: if the update is interrupted,
   the camera may stop working. This body takes no bus power, so the cell is the whole supply.
 - **The body is behaving.** `F046` records it entering panorama/ADV and freezing on its own, and

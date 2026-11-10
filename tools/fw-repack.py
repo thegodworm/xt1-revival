@@ -43,6 +43,7 @@ Usage
     tools/fw-repack.py --write payload+0x40=ff FWUP0005.DAT -o /tmp/edit.dat
     tools/fw-repack.py --inject stub.bin --header xt1_552.h --version-bump FWUP0005.DAT -o /tmp/stub.dat
     tools/fw-repack.py --verify FWUP0005.DAT /tmp/edit.dat
+    tools/fw-repack.py --check --header xt1_552.h FWUP0005.DAT
 
 Exit codes: 0 success · 1 refusal or usage error · 3 self-check failure.
 A refusal is an outcome, not a crash: the tool prints why and writes nothing.
@@ -476,6 +477,113 @@ def self_test(blob: bytes) -> int:
 
 
 # --------------------------------------------------------------------------- #
+# staged-artifact sweep
+# --------------------------------------------------------------------------- #
+
+def manifest_entries(path: Path) -> dict[str, str]:
+    """filename -> sha256 from a MANIFEST.sha256; comments and blank lines ignored."""
+    entries: dict[str, str] = {}
+    for lineno, line in enumerate(path.read_text().splitlines(), 1):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split()
+        if (len(parts) != 2 or len(parts[0]) != 64
+                or any(c not in "0123456789abcdefABCDEF" for c in parts[0])):
+            raise Refused(f"{path.name}:{lineno}: not a `<sha256>  <file>` line")
+        entries[parts[1]] = parts[0].lower()
+    return entries
+
+
+def check_artifacts(stock_blob: bytes, root: Path, header: Path | None = None) -> int:
+    """Every staged image must match its manifest, its version label, and this model.
+
+    The point is not to re-run the build. It is to make it impossible to pick up a
+    file that is not what its directory says it is: a stale image is worse than a
+    missing one, because it looks like the step you meant to take.
+    """
+    stock = parse(stock_blob)
+    problems: list[str] = []
+    rows: list[str] = []
+    site = stub = None
+    if header is not None:
+        site = read_header_macros(header, ("FIRM_IMG_PROPS",))["FIRM_IMG_PROPS"]
+        stub_path = root / "stub-delay/stub.bin"
+        stub = stub_path.read_bytes() if stub_path.is_file() else None
+
+    dirs = sorted(d for d in root.iterdir() if d.is_dir()) if root.is_dir() else []
+    if not dirs:
+        print(f"fw-repack: no artifact directories under {root}", file=sys.stderr)
+        return 1
+
+    for d in dirs:
+        before = len(problems)
+        entries: dict[str, str] = {}
+        manifest = d / "MANIFEST.sha256"
+        if not manifest.is_file():
+            problems.append(f"{d.name}: no MANIFEST.sha256")
+        else:
+            try:
+                entries = manifest_entries(manifest)
+            except Refused as exc:
+                problems.append(f"{d.name}: {exc}")
+            for name, want in entries.items():
+                f = d / name
+                if not f.is_file():
+                    problems.append(f"{d.name}/{name}: in the manifest, missing on disk")
+                elif hashlib.sha256(f.read_bytes()).hexdigest() != want:
+                    problems.append(f"{d.name}/{name}: sha256 differs from its manifest "
+                                    f"(stale copy, truncated transfer, or edited in place)")
+            for f in sorted(d.iterdir()):
+                if f.is_file() and f.name != "MANIFEST.sha256" and f.name not in entries:
+                    problems.append(f"{d.name}/{f.name}: on disk but not in the manifest")
+
+        m = re.match(r"^(\d+)\.(\d+)", d.name)
+        expected = f"{int(m.group(1))}.{m.group(2)}" if m else None
+        note = "no .DAT"
+        for dat in sorted(d.glob("*.DAT")):
+            blob = dat.read_bytes()
+            label = f"{d.name}/{dat.name}"
+            try:
+                c = parse(blob)
+            except Refused as exc:
+                problems.append(f"{label}: {exc}")
+                continue
+            if c.device != 1:
+                problems.append(f"{label}: device_type {c.device}, not a camera image")
+            if c.code != stock.code:
+                problems.append(f"{label}: model allowlist differs from stock")
+            if c.k != stock.k:
+                problems.append(f"{label}: additive constant 0x{c.k:08x} != stock 0x{stock.k:08x}")
+            if expected and c.version != expected:
+                problems.append(f"{label}: version is {c.version}, the directory name says {expected}")
+            problems.extend(f"{label}: {p}" for p in verify(stock_blob, blob))
+            if stub is not None and "stub" in d.name:
+                got = bytes(b ^ XOR for b in c.payload[site:site + len(stub)])
+                if got != stub:
+                    problems.append(f"{label}: does not decode to artifacts/stub-delay/stub.bin")
+            elif "stub" not in d.name and c.payload != stock.payload:
+                problems.append(f"{label}: no stub in its name, but the payload is not stock")
+            note = f"{c.version:<7} diff {len(diff_offsets(stock_blob, blob)):>2} B"
+        rows.append(f"  {'OK  ' if len(problems) == before else 'FAIL'} {d.name:<24} {note}")
+
+    print(f"staged artifacts under {root}")
+    for row in rows:
+        print(row)
+    if stub is None:
+        print("  (no --header given: hashes and versions checked, stub contents not)")
+    print()
+    if problems:
+        print("VERDICT: unusable — do not flash any of these")
+        for p in problems:
+            print(f"  - {p}")
+        return 1
+    print(f"VERDICT: holds — {len(dirs)} directories match their manifests, their versions "
+          f"and this model")
+    return 0
+
+
+# --------------------------------------------------------------------------- #
 # CLI
 # --------------------------------------------------------------------------- #
 
@@ -529,6 +637,10 @@ def main(argv=None) -> int:
                     help="increment the minor version exactly as the upstream patcher does")
     ap.add_argument("--set-version", metavar="MAJOR.MINOR",
                     help="set an explicit version (minor read as hex, like the container)")
+    ap.add_argument("--check", action="store_true",
+                    help="validate every staged artifact against its manifest, version label and model")
+    ap.add_argument("--artifacts", metavar="DIR", type=Path, default=None,
+                    help="artifact root for --check (default: ../artifacts next to the stock image)")
     ap.add_argument("--write", metavar="OFFSET=HEX", action="append", default=[],
                     help="replace payload bytes at OFFSET (hex, or payload+0xNN); repeatable")
     ap.add_argument("--inject", metavar="STUB", type=Path, default=None,
@@ -560,6 +672,10 @@ def main(argv=None) -> int:
             print(f"self-test on {args.dat}")
             print()
             return self_test(blob)
+
+        if args.check:
+            root = args.artifacts or (args.dat.parent.parent / "artifacts")
+            return check_artifacts(blob, root, header=args.header)
 
         if args.verify:
             if not args.verify.is_file():
