@@ -31,9 +31,8 @@ with one caveat that must travel with that sentence, because an earlier draft of
 document stated the stronger version and it was not supported.
 
 The names are in the enum. **That is all membership proves** (`D038`, `F011` §3). The same
-table carries `IRDACONNECT`, `IRDACONNECT`/`IRDACONNECT`-class entries, thirteen `DPS*`
-PictBridge slots, `3D2RECSEQUENCE`, `PETSEARCH` and `SELFTIMERLOVEMODE` — features this body
-does not have. So `ISOMENU` and `DRVMENU` are evidence that Fujifilm's shared UI-state
+table carries the whole `IRDA*` family, thirteen `DPS*` PictBridge slots, `3D2RECSEQUENCE`,
+`PETSEARCH` and `SELFTIMERLOVEMODE` — features this body does not have. So `ISOMENU` and `DRVMENU` are evidence that Fujifilm's shared UI-state
 namespace contains ISO and drive screens, **not** proof that this build can display them.
 
 - **Confirmed:** both strings exist in the image at those offsets, in that table.
