@@ -101,6 +101,13 @@ next, in order. The rest of the file is reference.
    libgphoto2 opens only for preview, while a still is a one-shot `0x100e` with nothing to
    close. Arm A traces a still capture to settle it; arm B sends `0x1018` only if a `0x101c`
    appears; arm C retries. Unrun because the body is off the bus.
+   **Second harness, also unrun:** `tools/exp-35-handback.sh` with `xt1-ptp.py handback`. It
+   tests the authority-handover candidate: `0xD207` is documented in the codec as **Camera=1 /
+   USB=2**, libgphoto2 writes it at session open *and* close, and `D053` already says a
+   session that takes the camera must hand it back. The run fires once, confirms the body is
+   stuck, then writes each value the camera advertises (starting with 1) and retries. A
+   *refused write* would mean the handback cannot be delivered while stuck, and the fix would
+   have to happen before the capture instead of after it.
 
 0b. [🖐] **Experiment 7 run 6.** Run 5 is the first run where the ISO write **landed**
    (`640`, read back in-session), so the question was genuinely put to the camera. It then

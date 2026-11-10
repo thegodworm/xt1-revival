@@ -12,6 +12,10 @@
     tools/xt1-ptp.py terminate-capture --txn N sends TerminateOpenCapture (0x1018) for one
                                                open-capture transaction id. Built for F043:
                                                the freeze looks like an unfinished capture.
+    tools/xt1-ptp.py handback --dry-run        READ-ONLY. what 0xD207 offers right now.
+    tools/xt1-ptp.py handback --value N        write 0xD207 (authority handover), for F043's
+                                               second candidate: hand the body back and see
+                                               whether it will take another photograph.
 
 WHY THIS TOOL EXISTS
 --------------------
@@ -432,6 +436,77 @@ def cmd_terminate_capture(args: argparse.Namespace) -> int:
         return 4
 
 
+# ------------------------------------------------------------------------- handback
+
+def cmd_handback(args: argparse.Namespace) -> int:
+    """Read, and optionally write, 0xD207 -- the camera/USB authority handover.
+
+    F043 §9's second candidate: the body may be stuck because authority was handed to this
+    host and never handed back. 0xD207 is already on the write allowlist (it is the property
+    libgphoto2 itself sets at session open and close), so this adds no new reach -- only a
+    way to point at it deliberately, with the camera's own enumeration as the boundary.
+
+    --dry-run sends nothing and prints what the camera offers. A value outside the camera's
+    own enumeration is refused HERE, by this host, and never reported as a camera answer.
+    """
+    out = log_dir("exp-35-handback")
+    code = ptp.DPC_FUJI_PRIORITY_MODE
+    try:
+        with PTPDevice(verbose=args.verbose) as dev:
+            desc, exchange = dev.get_prop_desc(code)
+            if desc is None:
+                print(f"camera answered {ptp.response_name(exchange.response_code or 0)} "
+                      f"for 0x{code:04x} — nothing to read")
+                (out / "handback.txt").write_text(
+                    f"0x{code:04x} descriptor refused: {exchange.describe()}\n")
+                return 3
+
+            enum = list(desc.enum or [])
+            # Machine-readable lines first: exp-35 parses these, and a parsed claim is
+            # harder to misread than a sentence.
+            print(f"current: {desc.current}")
+            print("enum: " + " ".join(str(v) for v in enum))
+            print()
+            for line in desc.describe().splitlines():
+                print("  " + line)
+            (out / "handback.txt").write_text(desc.describe() + "\n")
+
+            if args.dry_run:
+                print("\n dry run — nothing was sent.")
+                return 0
+            if args.value is None:
+                print("error: give --value N, or --dry-run to look", file=sys.stderr)
+                return 2
+            if enum and args.value not in enum:
+                print(f"\n REFUSED BY THIS HOST: {args.value} is not in the camera's own "
+                      f"enumeration {enum}. Nothing was sent.")
+                return 5
+
+            print(f"\n writing 0xD207 <- {args.value!r}")
+            exchange = dev.set_prop_value(code, args.value, desc.datatype)
+            after, _ = dev.get_prop_value(code, desc.datatype)
+            print(" " + exchange.describe())
+            print(f" read back: {after!r}")
+            if not exchange.camera_answered:
+                return 4
+            if exchange.ok and after == args.value:
+                print("\n ACCEPTED — the handover value changed. Whether the body now takes "
+                      "another\n photograph is a separate question; the experiment answers it.")
+                return 0
+            if exchange.ok:
+                print("\n MISMATCH — no error, but the value is not the one asked for.")
+                return 3
+            print(f"\n camera answered {ptp.response_name(exchange.response_code)}. "
+                  "The write did not take.")
+            return 3
+    except HostRefusal as exc:
+        print(f"\n HOST REFUSAL — {exc}")
+        return 5
+    except PTPTransportError as exc:
+        print(f"\n TRANSPORT FAILED — {exc}")
+        return 4
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -454,6 +529,10 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--txn", type=int, required=True,
                    help="transaction id of the open capture (libgphoto2 does not print it)")
 
+    h = sub.add_parser("handback", help="read or write 0xD207, the authority handover")
+    h.add_argument("--value", type=int, help="value to write; must be in the camera's enum")
+    h.add_argument("--dry-run", action="store_true", help="read only, send nothing")
+
     args = parser.parse_args(argv)
     if args.command == "probe":
         return cmd_probe(args)
@@ -463,6 +542,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_ask_drive(args)
     if args.command == "terminate-capture":
         return cmd_terminate_capture(args)
+    if args.command == "handback":
+        return cmd_handback(args)
     return 2
 
 
