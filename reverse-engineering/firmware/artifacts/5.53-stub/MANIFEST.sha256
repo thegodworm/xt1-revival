@@ -8,4 +8,4 @@
 # 4-byte checksum field. Nothing else moved.
 # SAME version as the version-only image, so the two are alternatives, not a sequence:
 # the updater will not reinstall a version the body already has. Rollback is the
-# 5.54 stock-payload image, which is above both.
+# 5.55 stock-payload image, which is above all of them.

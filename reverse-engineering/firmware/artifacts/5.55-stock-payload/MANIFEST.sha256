@@ -1,0 +1,7 @@
+534168b71a31f9789825d8f3e9682cd53de394829ca1f6d1f0f645e2fc147f57  FWUP0005.DAT
+# NOT vendor stock. X-T1 5.55 = the stock 5.52 payload, unmodified, with version2 0x52 -> 0x55.
+# Built by tools/fw-repack.py --set-version 5.55 from the stock image
+# (sha256 4cf56ba6abb4298a844422c016289228bb0acce0a2ae2c6755c05fffb38e92db).
+# Diff vs stock: one byte, 0x208. Payload, model allowlist and checksum field are identical.
+# This is the rollback: it must sit above every experimental image (5.53, 5.54) for the updater to
+# accept it, and it contains none of this project's code.

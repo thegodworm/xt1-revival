@@ -23,8 +23,9 @@ sum and a success cannot be credited to it. If it works, (2) becomes the only re
 before a real patch — and if it fails, we learn the updater works differently from the model in
 `F048` **without** risking a payload we believe in.
 
-There is also a concrete reason a patch cannot be first: there is no X-T1 model header, so no
-injection address, so no patch exists to flash (`G2`).
+There is also a concrete reason a patch cannot be first: the X-T1 header now names an injection site,
+but nothing has ever run there. Testing both unknowns at once would make a failure ambiguous — a
+refusal could be the container or the payload, and there would be no way to tell (`G2`).
 
 ## The image to use
 
@@ -94,9 +95,20 @@ The updater will not reinstall a version the camera already has, so a straight r
 
 | | |
 |---|---|
-| path | `reverse-engineering/firmware/artifacts/5.54-stock-payload/FWUP0005.DAT` |
+| path | `reverse-engineering/firmware/artifacts/5.55-stock-payload/FWUP0005.DAT` |
 | sha256 | see that directory's `MANIFEST.sha256` |
-| content | stock 5.52 payload, unmodified, `version2 = 0x54` (displays as 5.54) |
+| content | stock 5.52 payload, unmodified, `version2 = 0x55` (displays as 5.55) |
+
+The full ladder, with every step strictly above the one before it:
+
+```
+5.52 stock  ->  5.53 container test  ->  5.54 + stub  ->  5.55 rollback
+5.52 stock  ->  5.53 + stub          (skips the container test)
+```
+
+The two 5.53 images are alternatives for the first step, not a sequence: they carry the same version
+number, so a body will take one and refuse the other. `5.54-stub` exists so that the container test
+can be followed by the probe without skipping a version.
 
 It is the same procedure. Its existence means "go back to stock behaviour" survives any later
 experiment, as long as the body still runs its updater at all.

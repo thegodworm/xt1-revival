@@ -859,7 +859,7 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
 - [x] **First-flash image staged** — `artifacts/5.53-version-only/FWUP0005.DAT` (`0ba90a70…`): stock
       payload, one byte changed at `0x208` (5.52 → 5.53), checksum field untouched. Built with the
       same tool that matches the upstream patcher byte for byte.
-- [x] **Rollback image staged** — `artifacts/5.54-stock-payload/FWUP0005.DAT`: stock code under a
+- [x] **Rollback image staged** — `artifacts/5.55-stock-payload/FWUP0005.DAT`: stock code under a
       higher version, because the updater will not reinstall a version it already has.
 - [x] **Correct vendor file name established**: X-series bodies scan for the vendor name for the
       model (`FWUP0005.DAT`) in the card root — *not* `FPUPDATE.DAT`, which is the older FinePix
@@ -889,7 +889,8 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       caught the version bump itself). `artifacts/5.53-stub/FWUP0005.DAT` (`117fc525…`): 5.53 with the
       24-byte probe, differing from the version-only image at exactly the stub window and the field.
 - [ ] **Decide which 5.53 variant goes first** — container test or stub. They share a version number,
-      so a body can take only one; the other needs 5.54 and pushes the rollback to 5.55 (`F050` §6).
+      so a body can take only one. Both routes now exist: `5.53` → `5.54-stub` → `5.55` rollback, or
+      `5.53-stub` directly. The rollback is 5.55 either way (`F050` §6).
 - [ ] **Run the first flash** (`docs/FIRST-FLASH.md`) — owner's hands, body stable, charged battery.
       Outcome decides whether payload work is even reachable.
 - [ ] G3: install `fffw` and confirm the jig reads RAM/boot ROM on this body — the only

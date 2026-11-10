@@ -34,7 +34,7 @@
 @ enough that a handful of calls is survivable. An in-order ARM core spends about
 @ four cycles per iteration (subs plus a taken bne), so 0.34 s at 400 MHz,
 @ 0.67 s at 200 MHz, 1.3 s at 100 MHz. If the body takes tens of seconds to come
-@ up, the site is hot; pull the battery and reflash the 5.54 rollback image.
+@ up, the site is hot; pull the battery and reflash the 5.55 rollback image.
 
 	.arm
 	.text

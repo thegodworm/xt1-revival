@@ -89,7 +89,7 @@ is the prologue before it will describe anything.
 | body does not boot at all | something reached it without a call frame (bad LR/SP), i.e. the site is a jump target, not a function entry |
 
 The first two outcomes are both useful and neither is a failure. The third is the bricked case the
-owner accepted in D075, and the recovery is the 5.54 rollback image.
+owner accepted in D075, and the recovery is the 5.55 rollback image.
 
 ## 5. What it costs if the bet is wrong
 
@@ -134,12 +134,22 @@ when the value actually differs.
 they are alternatives, not a sequence: once a body has installed 5.53 it will not reinstall 5.53.
 
 ```
-5.52 stock  ->  5.53 container test   OR   5.53 + stub   ->  5.54 rollback
+5.52 stock  ->  5.53 container test  ->  5.54 + stub  ->  5.55 rollback
+5.52 stock  ->  5.53 + stub          (skips the container test)
 ```
 
-Both 5.53 variants sit below the rollback, which is the property that matters. Choosing the stub first
-skips the container test; choosing the container test first means the stub needs a 5.54 variant and
-the rollback moves to 5.55.
+Every step is strictly above the one before it, so each is installable on a body that took the previous
+step, and the rollback stays above all of them. The two 5.53 images are alternatives for the first step,
+not a sequence.
+
+| artifact | what it is | differs from |
+|---|---|---|
+| `5.53-version-only/` | container test: stock payload, version moved | stock, at `0x208` |
+| `5.53-stub/` | 5.53 plus the probe | version-only, at the stub window and the field |
+| `5.54-stub/` | the same probe at 5.54 | `5.53-stub`, at `0x208` |
+| `5.55-stock-payload/` | rollback: stock payload, none of our code | stock, at `0x208` |
+
+Hashes live in each directory's `MANIFEST.sha256`.
 
 ## Next action
 
