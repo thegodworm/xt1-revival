@@ -808,5 +808,19 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
 - [x] **No host-side observer exists.** `0xD212 FUJI_CurrentState` is advertised but answers
       `0x201b` on query in both logged sessions, so the screen state cannot be read over USB.
       The check is done by eye.
+- [x] **Deep checksum sweep** — `tools/fw-checksum-probe.py --deep`: non-reflected CRC-32
+      (BZIP2/MPEG-2/cksum), truncated MD5/SHA-1/SHA-256/SHA-512/BLAKE2, byte-swapped field
+      comparison, over seven spans. Self-tested against published check values before reporting.
+- [x] **Only one firmware image exists on disk** — so a checksum hit can be *credible* but not
+      *confirmed*. A second `.DAT` at a different version is the cheapest fix; no camera needed.
+- [x] **The hazard is not the checksum, it is the unknown verifier.** If the updater checks the
+      field, a bad repack is refused; if it doesn't, a bad repack bricks. Disassembling the
+      update path settles that offline, and is the highest-value firmware-side task. Ghidra
+      still not installed (`tools/install-ghidra-opt.sh`).
+- [x] **F046: the body enters panorama/ADV on its own** (owner's report). Spurious input means
+      a patched build cannot be validated by unexplained behaviour, and a dial-binding patch may
+      fire at random if a shorting control is the author. → `docs/findings/F046-the-body-enters-panorama-on-its-own.md`
+- [ ] Owner: 10 minutes hands-off, watch for mode changes at rest (F046 §4) — this decides
+      whether the body is deterministic enough to observe at all.
 - [ ] G3: install `fffw` and confirm the jig reads RAM/boot ROM on this body — the only
       plausible recovery route, and read-only.

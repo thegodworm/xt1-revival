@@ -20,16 +20,28 @@ repacking is blocked by arithmetic, not by effort, and no amount of menu work ch
 
 Usage:
     tools/fw-checksum-probe.py FWUP0005.DAT
+    tools/fw-checksum-probe.py --deep FWUP0005.DAT
+
+--deep adds the families the default sweep leaves out: non-reflected CRC-32 (the BZIP2,
+MPEG-2 and POSIX/cksum constructions), truncated MD5 / SHA-1 / SHA-256 / SHA-512 / BLAKE2b,
+and comparisons against the byte-swapped field. The MSB-first CRC is computed through a bit
+reflection shortcut for speed, so it is checked against published check values on
+"123456789" *and* against a table-driven reference on random data before any result is
+reported. If that self-test fails the tool exits 3 rather than reporting a miss it cannot
+vouch for.
 
 Exit:
     0  at least one candidate reproduced the stored checksum
     1  no candidate matched (the gate stands)
     2  the file could not be read or parsed
+    3  the tool's own self-test failed — no result is trustworthy, none is reported
 """
 
 from __future__ import annotations
 
 import binascii
+import hashlib
+import os
 import struct
 import sys
 import zlib
@@ -38,6 +50,8 @@ from pathlib import Path
 XOR_KEY = 0xFF
 HDR_SIZE = 0x214
 CKSUM_OFF = 0x20C
+
+CHECK = b"123456789"
 
 
 def spans(blob: bytes) -> dict[str, bytes]:
@@ -84,13 +98,137 @@ def algorithms(data: bytes) -> dict[str, int]:
     return out
 
 
+# --------------------------------------------------------------------------- deep families
+
+
+def _rev_bits_table() -> bytes:
+    return bytes(int(f"{i:08b}"[::-1], 2) for i in range(256))
+
+
+REV_BITS = _rev_bits_table()
+
+
+def _bitrev32(value: int) -> int:
+    return int(f"{value & 0xFFFFFFFF:032b}"[::-1], 2)
+
+
+def _table_msb(poly: int) -> tuple[int, ...]:
+    table = []
+    for byte in range(256):
+        crc = byte << 24
+        for _ in range(8):
+            crc = ((crc << 1) ^ poly) & 0xFFFFFFFF if crc & 0x80000000 else (crc << 1) & 0xFFFFFFFF
+        table.append(crc)
+    return tuple(table)
+
+
+_TBL_MSB = _table_msb(0x04C11DB7)
+
+
+def crc32_msb_slow(data: bytes, init: int) -> int:
+    """MSB-first CRC-32, no final xor. Table-driven reference; too slow for the whole image."""
+    crc = init & 0xFFFFFFFF
+    table = _TBL_MSB
+    for byte in data:
+        crc = ((crc << 8) & 0xFFFFFFFF) ^ table[((crc >> 24) ^ byte) & 0xFF]
+    return crc
+
+
+def _crc32_refl_raw(data: bytes, init: int) -> int:
+    """Reflected CRC-32 register initialised to `init`, without the final inversion."""
+    return zlib.crc32(data, init ^ 0xFFFFFFFF) ^ 0xFFFFFFFF
+
+
+def crc32_msb_fast(data: bytes, init: int) -> int:
+    """MSB-first CRC-32 by bit reflection: reverse byte and bit order, run zlib, reflect back."""
+    reversed_data = data[::-1].translate(REV_BITS)
+    return _bitrev32(_crc32_refl_raw(reversed_data, _bitrev32(init)))
+
+
+def cksum_posix(data: bytes) -> int:
+    """POSIX `cksum`: MSB-first CRC-32, init 0, byte count appended little-endian, result inverted."""
+    length = len(data)
+    extra = length.to_bytes(max(1, (length.bit_length() + 7) // 8), "little")
+    return crc32_msb_fast(data + extra, 0) ^ 0xFFFFFFFF
+
+
+def self_test() -> list[str]:
+    """Validate every shortcut against published check values before trusting any result."""
+    problems: list[str] = []
+    expected = {
+        ("msb", 0xFFFFFFFF, 0xFFFFFFFF): 0xFC891918,  # CRC-32/BZIP2
+        ("msb", 0xFFFFFFFF, 0x00000000): 0x0376E6E7,  # CRC-32/MPEG-2
+        ("refl", 0xFFFFFFFF, 0xFFFFFFFF): 0xCBF43926,  # CRC-32/ISO-HDLC
+        ("refl", 0xFFFFFFFF, 0x00000000): 0x340BC6D9,  # CRC-32/JAMCRC
+        ("refl", 0x00000000, 0xFFFFFFFF): 0xD202D277,  # crc32 with init 0
+    }
+    for (kind, init, xorout), want in expected.items():
+        got = (
+            crc32_msb_fast(CHECK, init) ^ xorout
+            if kind == "msb"
+            else _crc32_refl_raw(CHECK, init) ^ xorout
+        )
+        if got != want:
+            problems.append(f"{kind} init=0x{init:08x} xorout=0x{xorout:08x}: got 0x{got:08x}, want 0x{want:08x}")
+
+    if crc32_msb_slow(CHECK, 0xFFFFFFFF) ^ 0xFFFFFFFF != 0xFC891918:
+        problems.append("table-driven MSB reference does not reproduce CRC-32/BZIP2")
+    if cksum_posix(CHECK) != 0x765E7680:
+        problems.append(f"cksum does not reproduce its check value: 0x{cksum_posix(CHECK):08x}")
+
+    sample = os.urandom(4096)
+    for init in (0x00000000, 0xFFFFFFFF, 0x12345678):
+        if crc32_msb_fast(sample, init) != crc32_msb_slow(sample, init):
+            problems.append(f"fast and reference MSB CRC disagree at init 0x{init:08x}")
+    return problems
+
+
+def deep_algorithms(data: bytes) -> dict[str, int]:
+    """The families the default sweep leaves out. Slower, but still all 32-bit."""
+    out: dict[str, int] = {}
+
+    for init in (0x00000000, 0xFFFFFFFF):
+        for xorout in (0x00000000, 0xFFFFFFFF):
+            out[f"CRC-32 MSB init 0x{init:08x} xorout 0x{xorout:08x}"] = (
+                crc32_msb_fast(data, init) ^ xorout
+            )
+            out[f"CRC-32 refl init 0x{init:08x} xorout 0x{xorout:08x}"] = (
+                _crc32_refl_raw(data, init) ^ xorout
+            )
+
+    out["cksum/POSIX (byte count appended)"] = cksum_posix(data)
+
+    for name, digest in (
+        ("MD5", hashlib.md5(data).digest()),
+        ("SHA-1", hashlib.sha1(data).digest()),
+        ("SHA-256", hashlib.sha256(data).digest()),
+        ("SHA-512", hashlib.sha512(data).digest()),
+        ("BLAKE2b-8", hashlib.blake2b(data, digest_size=8).digest()),
+    ):
+        out[f"{name} first 4 LE"] = int.from_bytes(digest[:4], "little")
+        out[f"{name} first 4 BE"] = int.from_bytes(digest[:4], "big")
+        out[f"{name} last 4 LE"] = int.from_bytes(digest[-4:], "little")
+        out[f"{name} last 4 BE"] = int.from_bytes(digest[-4:], "big")
+    return out
+
+
 def main(argv: list[str]) -> int:
-    if len(argv) != 2:
+    deep = "--deep" in argv
+    args = [a for a in argv[1:] if a != "--deep"]
+    if len(args) != 1:
         print(__doc__.strip().splitlines()[0])
-        print("usage: tools/fw-checksum-probe.py FWUP0005.DAT", file=sys.stderr)
+        print("usage: tools/fw-checksum-probe.py [--deep] FWUP0005.DAT", file=sys.stderr)
         return 2
 
-    path = Path(argv[1])
+    if deep:
+        problems = self_test()
+        if problems:
+            print("self-test FAILED — refusing to report a result:", file=sys.stderr)
+            for line in problems:
+                print(f"  {line}", file=sys.stderr)
+            return 3
+
+    path = Path(args[0])
     try:
         blob = path.read_bytes()
     except OSError as exc:
@@ -101,33 +239,50 @@ def main(argv: list[str]) -> int:
         return 2
 
     stored, = struct.unpack_from("<I", blob, CKSUM_OFF)
+    swapped = int.from_bytes(stored.to_bytes(4, "little"), "big")
     print(f"file      : {path}  ({len(blob)} bytes)")
-    print(f"stored    : 0x{stored:08x}")
+    print(f"stored    : 0x{stored:08x}   (byte-swapped: 0x{swapped:08x})")
+    print(f"mode      : {'deep' if deep else 'default'}")
     print()
 
     hits: list[tuple[str, str, int]] = []
     total = 0
+    per_span: dict[str, int] = {}
     for span_name, data in spans(blob).items():
-        for algo_name, value in algorithms(data).items():
+        candidates = algorithms(data)
+        if deep:
+            candidates.update(deep_algorithms(data))
+        per_span[span_name] = len(candidates)
+        for algo_name, value in candidates.items():
             total += 1
-            if value == stored:
+            if value in (stored, swapped):
                 hits.append((span_name, algo_name, value))
 
-    print(f"candidates tried : {total}")
+    for span_name, count in per_span.items():
+        print(f"  {count:4d} candidates over  {span_name}")
+    print(f"\ncandidates tried : {total}")
+    print("by chance a single candidate matches with probability 2^-32, so a hit here is")
+    print("unlikely to be coincidence; it still needs a second image to be a confirmation.")
+
     if hits:
         print("\nMATCHES\n")
         for span_name, algo_name, value in hits:
-            print(f"  0x{value:08x}  {algo_name}  over  {span_name}")
+            note = "  (byte-swapped field)" if value == swapped and value != stored else ""
+            print(f"  0x{value:08x}  {algo_name}  over  {span_name}{note}")
         print("\n A match is a candidate algorithm, not a verified one: it has to reproduce the")
         print(" stored value on a second image (or on a repack the camera accepts) before any")
         print(" repack can be trusted with the body.")
         return 0
 
-    print("no candidate reproduced the stored value.")
+    print("\nno candidate reproduced the stored value.")
     print()
     print(" That is the gate, stated as arithmetic: we cannot compute the one field a modified")
     print(" image must carry. Until it is found, a repack is a file with a field we are guessing,")
     print(" and the camera on the other end is the only copy of this model we have.")
+    print()
+    print(" What a miss does and does not say: it disproves these families over these spans.")
+    print(" It says nothing about constructions that are keyed, that cover data we cannot see")
+    print(" (an intermediate compression stage), or that are not checksums at all.")
     return 1
 
 

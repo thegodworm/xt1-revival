@@ -121,3 +121,64 @@ is unfinished and the failure mode is the only copy of this body.
 
 Nothing in this document authorises a flash. G4 is the owner's sentence to write, and it
 should be written with `F008` §2 in front of them.
+
+## 6. What "bruteforce the firmware" can and cannot mean
+
+The owner's instruction was to brute-force the old firmware into one *whose response we know*.
+That phrase contains three different programmes. Only the first is available, and the third is
+the one the hardware now forbids.
+
+### (a) Brute-force the checksum — available, bounded, running
+
+`tools/fw-checksum-probe.py --deep` sweeps the plausible constructions over seven candidate
+spans, with the MSB-first CRC computed through a reflection shortcut that is validated against
+published check values (`CRC-32/BZIP2`, `MPEG-2`, `ISO-HDLC`, `JAMCRC`, POSIX `cksum`) before it
+reports anything, and cross-checked against a table-driven reference on random data.
+
+The statistics are worth stating, because they cut both ways:
+
+- **A hit is credible.** Any single candidate matches a 32-bit field by chance with probability
+  2⁻³². Even a few hundred candidates leave coincidence at roughly 1 in 10⁷, so a match deserves
+to be taken seriously rather than dismissed as numerology.
+- **A hit is not yet a confirmation.** One image is one equation. A candidate that reproduces it
+  must also reproduce the field on a **second** image at a different version before anything is
+  repacked — otherwise it is a coincidence with a plausible story.
+- **A miss is a real result.** It disproves the families tested over the spans tested, and says
+  nothing about keyed constructions, checksums over data we cannot see (an intermediate
+  compression stage), or a field that is not a checksum at all — a build id, a timestamp, a
+  version stamp.
+
+**There is one image on disk.** That is the binding limitation on this whole line of attack, and
+it is fixable without the camera: a second official `.DAT` for this model at a different version
+is the difference between a guess and a proof.
+
+### (b) Brute-force patch variants — unavailable, and the hazard is the unknown
+
+Flashing variant after variant is not a plan. There is one public datapoint of an X-T1 on this
+exact version dying permanently, no recovery path, and no second body. But the reason to refuse
+is sharper than risk aversion:
+
+**It is not known whether the updater verifies this field at all.**
+
+- If it **does** verify, a bad repack is a cheap refusal at the update screen.
+- If it **does not**, a bad repack flashes and bricks.
+
+Those are opposite outcomes from the same unknown, and the difference decides whether a checksum
+error is a safe probe or a fatal one. That is not a reason to try it — it is the reason the
+question must be answered offline first: **disassemble the update path and look for the verify
+routine.** If no verification exists, the checksum stops being a gate for flashing and becomes
+merely a field to carry forward unchanged. That is the single most valuable offline result
+available, it requires no camera, and it is blocked on a disassembler (Ghidra is not installed;
+`tools/install-ghidra-opt.sh` exists for that purpose).
+
+### (c) "A firmware whose response we know" — the premise is now in doubt
+
+`F046` records that this body enters panorama and advanced-filter modes **on its own**, with no
+host and no input. A build can only have a *known* response on an instrument that injects no
+events of its own. On this body, an unexplained behaviour after a flash could not be attributed
+to the patch, to the fault, or to the flash procedure — which is `SAFETY.md` rule 10's scenario,
+now with hardware behind it.
+
+That does not cancel the firmware work. It reorders it: **isolating the damaged cluster is worth
+more than any patch**, because until the body is deterministic there is no way to tell whether a
+patch worked.
