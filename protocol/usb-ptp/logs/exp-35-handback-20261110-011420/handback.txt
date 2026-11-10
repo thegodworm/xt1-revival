@@ -1,0 +1,9 @@
+property   : 0xd207  Fuji PriorityMode
+datatype   : UINT16
+camera says: READ-WRITE
+current    : 2
+factory    : 2
+form       : enum
+enumerates : 2 value(s)
+             1
+             2  <- current

@@ -1,0 +1,5 @@
+### baseline
+device number : 003/012
+counter       : 48861
+expprogram    : A
+capturemode   : Self-timer

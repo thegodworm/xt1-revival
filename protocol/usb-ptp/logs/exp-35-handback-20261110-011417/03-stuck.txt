@@ -1,0 +1,7 @@
+### the stuck control
+started stuck  : no
+counter        : 48861 -> 48862 -> 48862
+second capture : refused — stuck
+*** Error ***              
+PTP Device Busy
+ERROR: Could not capture image.

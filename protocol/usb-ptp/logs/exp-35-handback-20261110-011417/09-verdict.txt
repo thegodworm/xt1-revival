@@ -1,0 +1,12 @@
+### verdict
+device            : 003/012
+counter           : 48861 -> 48862 (delta 1)
+second capture    : refused before the handback
+started stuck     : no
+0xD207 current    : 2
+0xD207 enum       : 1 2
+handback value    : none worked
+
+The handback could not even be WRITTEN while the body was stuck — the camera
+answered rather than accepting. So if 0xD207 is the lever, it has to be pulled
+before the capture, not after it. That is the next run.

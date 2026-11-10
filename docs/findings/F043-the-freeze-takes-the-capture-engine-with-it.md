@@ -251,6 +251,25 @@ present (`D072`) — so it is recorded as a hypothesis, not run.
 **Nothing in this section is confirmed until the battery comes out.** It is written down first
 so that the result cannot be explained after the fact.
 
+### 10. The handback arm, 01:14 — tried, refused, and the reading is the factory value
+
+`F044` ran §9's candidate 2 end to end. Two results belong here.
+
+**(i) Prediction 3 is Confirmed.** After a frame was delivered, the next capture in the same
+session was refused in 0.2 s with `0x2019`. That is the third occurrence (`F038`, `F043` §2,
+now `F044`), and one host capture per session is a measured property of this body.
+
+**(ii) The handback could not be delivered.** `SetDevicePropValue 0xD207 <- 1` answered
+`0x2019 DeviceBusy` and the read-back stayed `2`. So a body that refuses to capture also
+refuses to be handed back, which moves candidate 2 from *after* the capture to *before* it —
+if it is a candidate at all.
+
+**(iii) The caveat that stops this being support for the hypothesis.** The stuck body reads
+`0xD207 = 2`, with `factory = 2` in the same descriptor. Since `2` is the property's factory
+value, reading `2` after a freeze is not evidence that anything was left behind. §9's
+"authority never came back" mechanism therefore has **no** supporting observation yet, only
+the absence of a disproof.
+
 ## Evidence
 
 - `protocol/usb-ptp/logs/exp-31-shutter-20261110-003731/06-capture-a.txt` — the good frame
@@ -283,6 +302,9 @@ so that the result cannot be explained after the fact.
 | the body answers its own controls with the cable out | **Disproved** — DISP/BACK, MENU/OK, half-press: nothing (§8) |
 | the two failures are one event | **Disproved** — the cable separates them; only the display recovers |
 | the frozen body believes a capture is still in flight | **Inferred** — fits every observation; predicted consequences in §9 |
+| a second capture in a fresh session re-freezes the body | **Confirmed** — three occurrences, the third at 01:14 (`F044`) |
+| `D207 <- 1` can be written while the body is stuck | **Disproved** — `0x2019`, read-back unchanged (`F044` §4) |
+| the stuck body is left holding USB authority | **Not established** — it reads `2`, which is also the factory value |
 | a battery pull clears the frozen state | **Unknown** — documented as the interrupt for this belief, not yet tried here |
 | the two black-screen events are the same failure | **Inferred** — same trigger, same signature, 26 hours apart |
 
