@@ -836,5 +836,20 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
 - [x] **Ask drafted** — `docs/OUTREACH-ask-fujihack.md`: ready-to-paste message, the two
       attachments worth adding, the identifiers that must not be posted (our serial is in every
       gphoto2 log), and what each possible answer changes. Sending is the owner's call.
+- [x] **FujiHack surveyed** (`F048`): its patcher shifts the checksum by a sum delta instead of
+      recomputing it, so `G1` is a *procedure* — the absolute value and its constant `K` are never
+      needed. Measured: `Σ(plain payload)` misses the stored field by `0xf7336111` on X-T1 5.52 and
+      `0x1fa7fd33` on X-A2 1.30, so the wiki's "add up all the bytes" is wrong as stated even for a
+      model the project supports.
+- [x] **Second official image obtained** for cross-checking: X-A2 1.30 `FWUP0006.DAT`,
+      38,405,156 bytes, `sha256 1fcde485…`, held in `/tmp` (vendor file, not committed).
+- [x] **No X-T1 model header** in `fujihack/model/` or `data.js`: the X-T1 is parseable but not
+      patchable with existing tooling. A port needs a model code, a dead function to inject into and
+      a PTP dispatch site — that is `G2` stated concretely, and the X-A2 (same EXR Processor II
+      family) is the closest template.
+- [x] **`0x210` explained:** the wiki struct calls it `device_type`; our image and the X-A2 both read
+      `1`. Inferred: 1 = camera, 2 = lens.
+- [ ] Port the delta rule into `tools/` with a self-check, then diff its output against the
+      patcher's version-bump-only behaviour (`node` is available: v24.22.2).
 - [ ] G3: install `fffw` and confirm the jig reads RAM/boot ROM on this body — the only
       plausible recovery route, and read-only.

@@ -79,7 +79,8 @@ That is not the same as making flashing safe, and the distinction matters:
 ## 4. No X-T1 port exists, and the port template is visible
 
 `fujihack/model/` contains: `hs20exr_104`, `xa1_150`, `xa2_130`, `xf1_101`, `xpro1_382`, `xt10_131`,
-`xt20_210`, `xt2_440`, `xt4_150`, `z3_102`. `data.js` mirrors that list. **No X-T1** — so the X-T1
+`xt20_210`, `xt2_440`, `xt4_150`, `z3_102` (plus the shared `stub.h` and `template.h`).
+`data.js` mirrors the ten models. **No X-T1** — so the X-T1
 is *parseable* but not *patchable* by the existing tooling.
 
 `data.js` also shows exactly what a port needs, which is the useful part:
