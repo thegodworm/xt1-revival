@@ -9,6 +9,9 @@
                                                SetDevicePropValue for 0xD201.
     tools/xt1-ptp.py ask-drive --sweep         asks for every plausible release mode,
                                                one at a time, restoring as it goes.
+    tools/xt1-ptp.py terminate-capture --txn N sends TerminateOpenCapture (0x1018) for one
+                                               open-capture transaction id. Built for F043:
+                                               the freeze looks like an unfinished capture.
 
 WHY THIS TOOL EXISTS
 --------------------
@@ -377,6 +380,58 @@ def cmd_ask_drive(args: argparse.Namespace) -> int:
     return 0
 
 
+# ------------------------------------------------------------------ terminate-capture
+
+# 0x1018 TerminateOpenCapture. PTP pairs it with 0x101c InitiateOpenCapture and NOT with the
+# one-shot 0x100e InitiateCapture -- a still capture has nothing to terminate. Defined here
+# rather than in the codec because nothing else in this project sends it, and a constant in
+# a shared module invites it being used casually.
+OP_TERMINATE_OPEN_CAPTURE = 0x1018
+
+
+def cmd_terminate_capture(args: argparse.Namespace) -> int:
+    """Send exactly one TerminateOpenCapture. No property is written and nothing is captured.
+
+    The parameter is the TransactionID of the 0x101c that opened the capture. libgphoto2 does
+    not print that id in its debug log, so a caller reading a trace cannot know it -- hence
+    --txn. A wrong id is a camera-side rejection that changes nothing, which is why sweeping
+    a few is safe; every response is reported rather than only the last.
+    """
+    out = log_dir("exp-34-terminate")
+    print("=" * 66)
+    print(" xt1-ptp terminate-capture — send 0x1018 TerminateOpenCapture")
+    print(f" transaction id      : {args.txn}")
+    print(f" logs                : {out}")
+    print("=" * 66)
+    print("\n This closes an OPEN capture. It writes no property and takes no photograph.\n")
+
+    try:
+        with PTPDevice(verbose=args.verbose) as dev:
+            exchange = dev.transact(OP_TERMINATE_OPEN_CAPTURE, [args.txn], expect_data=False)
+            line = (f"txn {args.txn}: {exchange.describe()}"
+                    if exchange.camera_answered
+                    else f"txn {args.txn}: NOT ANSWERED — {exchange.note or 'no response'}")
+            print(" " + line)
+            (out / f"terminate-txn-{args.txn}.txt").write_text(
+                line + "\n\n" + "\n".join(dev.transcript) + "\n")
+            if not exchange.camera_answered:
+                return 4
+            if exchange.ok:
+                print("\n ACCEPTED — the body closed an open capture. Whether that was the "
+                      "capture\n this project left behind is a separate question; the retry "
+                      "answers it.")
+                return 0
+            print(f"\n camera answered {ptp.response_name(exchange.response_code)}. "
+                  "Nothing changed.")
+            return 3
+    except HostRefusal as exc:
+        print(f"\n HOST REFUSAL — {exc}")
+        return 5
+    except PTPTransportError as exc:
+        print(f"\n TRANSPORT FAILED — {exc}")
+        return 4
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -394,6 +449,11 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--sweep", action="store_true",
                    help=f"ask about each of {DRIVE_CANDIDATES} in turn")
 
+    t = sub.add_parser("terminate-capture",
+                       help="send TerminateOpenCapture (0x1018) for one transaction id")
+    t.add_argument("--txn", type=int, required=True,
+                   help="transaction id of the open capture (libgphoto2 does not print it)")
+
     args = parser.parse_args(argv)
     if args.command == "probe":
         return cmd_probe(args)
@@ -401,6 +461,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_desc(args)
     if args.command == "ask-drive":
         return cmd_ask_drive(args)
+    if args.command == "terminate-capture":
+        return cmd_terminate_capture(args)
     return 2
 
 

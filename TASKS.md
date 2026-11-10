@@ -95,6 +95,12 @@ next, in order. The rest of the file is reference.
    while property reads and file operations keep answering. One host capture per session
    until this is cleared, which makes it a constraint on the accessory, not a curiosity.
    → `F043`
+   **Harness built 10 November, unrun:** `tools/exp-34-terminate-capture.sh` plus
+   `xt1-ptp.py terminate-capture` ask whether the freeze is a *closeable* capture at all. The
+   protocol says it probably is not — `0x1018` terminates an **open** capture (`0x101c`), which
+   libgphoto2 opens only for preview, while a still is a one-shot `0x100e` with nothing to
+   close. Arm A traces a still capture to settle it; arm B sends `0x1018` only if a `0x101c`
+   appears; arm C retries. Unrun because the body is off the bus.
 
 0b. [🖐] **Experiment 7 run 6.** Run 5 is the first run where the ISO write **landed**
    (`640`, read back in-session), so the question was genuinely put to the camera. It then
