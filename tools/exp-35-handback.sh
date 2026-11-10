@@ -81,20 +81,29 @@ capture() {  # tag -> sets CAP_RC, leaves cap-<tag>.jpg
 }
 
 # ---- step 1: fire once. This is the capture expected to leave the body stuck.
-echo "step 1: capture 1 (expect the body to go busy afterwards)"
+#
+# If the body is ALREADY stuck when this run starts -- it has been since the last session,
+# because nobody has pulled the battery -- that is not a reason to stop. Starting stuck tests
+# the most interesting branch of the handback question directly: can this state be written to
+# at all? The two paths are labelled separately so the result cannot be read as the other one.
+STUCK_AT_START="no"
+echo "step 1: capture 1"
 capture 1
 COUNTER_1="$(read_counter)"
-[ -s "$OUT_ABS/cap-1.jpg" ] && echo "  frame: $(stat -c %s "$OUT_ABS/cap-1.jpg") bytes, counter $COUNTER_BEFORE -> $COUNTER_1" \
-                            || echo "  NO FRAME (exit $CAP_RC) — nothing to test"
-
-if [ ! -s "$OUT_ABS/cap-1.jpg" ]; then
-  echo "INVALID — the first capture did not fire, so there is no stuck state to revive." \
+if [ -s "$OUT_ABS/cap-1.jpg" ]; then
+  echo "  frame: $(stat -c %s "$OUT_ABS/cap-1.jpg") bytes, counter $COUNTER_BEFORE -> $COUNTER_1"
+elif grep -qi 'busy' "$OUT/02-capture-1.txt"; then
+  STUCK_AT_START="yes"
+  echo "  REFUSED BUSY — the body was already stuck before this run fired anything."
+  echo "  Continuing: the stuck state is exactly what the handback is meant to clear."
+else
+  echo "  NO FRAME (exit $CAP_RC), and not a busy refusal — this run cannot say anything." \
     | tee "$OUT/09-verdict.txt"
   exit 1
 fi
 
-# ---- step 2: is it actually stuck?
-echo "step 2: capture 2, no intervention (this is the control)"
+# ---- step 2: establish (or re-confirm) that a capture really fails.
+echo "step 2: capture 2, no intervention (the control)"
 capture 2
 if [ -s "$OUT_ABS/cap-2.jpg" ]; then
   echo "  SECOND FRAME ARRIVED with no intervention — the body did not freeze this time."
@@ -109,6 +118,7 @@ COUNTER_2="$(read_counter)"
 
 {
   echo "### the stuck control"
+  echo "started stuck  : $STUCK_AT_START"
   echo "counter        : $COUNTER_BEFORE -> $COUNTER_1 -> $COUNTER_2"
   echo "second capture : $([ "$STUCK" = yes ] && echo 'refused — stuck' || echo 'DELIVERED — not stuck')"
   [ "$STUCK" = yes ] && grep -m3 -i 'busy\|error' "$OUT/02-capture-2.txt"
@@ -166,6 +176,7 @@ DELTA="$(awk -v a="$COUNTER_BEFORE" -v b="$COUNTER_AFTER" 'BEGIN{print b-a}')"
   echo "device            : $DEVNO"
   echo "counter           : $COUNTER_BEFORE -> $COUNTER_AFTER (delta $DELTA)"
   echo "second capture    : $([ "$STUCK" = yes ] && echo 'refused before the handback' || echo 'worked before the handback')"
+  echo "started stuck     : $STUCK_AT_START"
   echo "0xD207 current    : ${CURRENT:-unreadable}"
   echo "0xD207 enum       : ${ENUM:-unreadable}"
   echo "handback value    : ${FIXED_AT:-none worked}"
