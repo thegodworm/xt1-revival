@@ -1,0 +1,3 @@
+INVALID for the causal question — the raw 0x100E was not accepted (refused),
+so this run says nothing about whether a capture can freeze a body. The refusal is still
+recorded: a body that will not take a host InitiateCapture is its own finding.

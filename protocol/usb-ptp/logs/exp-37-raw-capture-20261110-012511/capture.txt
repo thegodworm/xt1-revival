@@ -1,0 +1,20 @@
+before: 1
+capture 1: refused 0x2019 DeviceBusy (2 ms)
+capture 2: refused 0x2019 DeviceBusy (2 ms)
+after: 1
+
+device 04cb:02bf at bus 3 addr 14
+interface 0, bulk in 0x82, out 0x01, max packet 512
+-> OpenSession(0x0001) txn=1
+<- 0x2001 OK
+session 1 open
+-> GetDevicePropDesc(0xd207) txn=2
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> 0x100e(0xffffffff, 0x0000) txn=3
+<- 0x2019 DeviceBusy
+-> 0x100e(0xffffffff, 0x0000) txn=4
+<- 0x2019 DeviceBusy
+-> GetDevicePropDesc(0xd207) txn=5
+<- data phase, 16 byte(s)
+<- 0x2001 OK

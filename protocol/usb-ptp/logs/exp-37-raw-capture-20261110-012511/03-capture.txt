@@ -1,0 +1,14 @@
+==================================================================
+ xt1-ptp capture — InitiateCapture, no property written
+ attempts            : 2, gap 3s
+ storage / format    : 0xffffffff / 0x00000000
+ logs                : /home/thegodworm/Projects/XT1-Revival/xt1-revival/protocol/usb-ptp/logs/exp-37-raw-capture-20261110-012511
+==================================================================
+
+ 0x100E only. Nothing is downloaded and no value is set, so a capture here cannot
+ be blamed on a write this tool made.
+
+before: 1
+capture 1: refused 0x2019 DeviceBusy (2 ms)
+capture 2: refused 0x2019 DeviceBusy (2 ms)
+after: 1

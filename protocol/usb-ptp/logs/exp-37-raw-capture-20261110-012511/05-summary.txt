@@ -1,0 +1,7 @@
+device|003/014
+before|1
+first|refused
+second|refused
+after|1
+counter|48861
+rc|3

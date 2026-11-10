@@ -277,6 +277,10 @@ clears with a replug and `RECOVERY.md` is being too pessimistic in sending the o
 battery. **Unconfirmed:** the frozen body answered reads too, so a property reading is not a
 capture, and this needs the one shot it would cost to check.
 
+**(v) The write is separated from the capture.** `F045` fired `0x100E` from our own client
+with no property written anywhere in the session: capture 1 `refused`, capture 2 `refused`,
+`0xD207` `1` → `1`, counter `48861`. Headline: **the raw capture was not accepted**.
+
 ## Evidence
 
 - `protocol/usb-ptp/logs/exp-31-shutter-20261110-003731/06-capture-a.txt` — the good frame

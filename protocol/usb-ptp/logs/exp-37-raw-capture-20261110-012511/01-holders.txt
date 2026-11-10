@@ -1,0 +1,4 @@
+### who else holds it (D073)
+device      : 003/014
+gphoto2     : not running
+gvfsd       : not running

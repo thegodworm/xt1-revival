@@ -16,6 +16,11 @@
     tools/xt1-ptp.py handback --value N        write 0xD207 (authority handover), for F043's
                                                second candidate: hand the body back and see
                                                whether it will take another photograph.
+    tools/xt1-ptp.py capture --times 2         fire 0x100E InitiateCapture and write NOTHING.
+                                               Built for F045: libgphoto2 puts a 0xD207 write
+                                               in front of every capture it makes, so asking
+                                               whether the capture or the write is the cause
+                                               needs a capture with no write in front of it.
 
 WHY THIS TOOL EXISTS
 --------------------
@@ -436,6 +441,72 @@ def cmd_terminate_capture(args: argparse.Namespace) -> int:
         return 4
 
 
+# --------------------------------------------------------------------------- capture
+
+# 0x100E InitiateCapture. It is on the camera's own advertised operation list (F004) and is the
+# operation libgphoto2 sends for a still. What is unusual here is everything that is NOT sent
+# with it: no SetDevicePropValue before or after, and no attempt to fetch the object. F044 §6
+# leaves 0xD207 as the one reading that separates a healthy body (1) from a stuck one (2), and
+# libgphoto2 writes 2 at session open -- so every capture this project has made so far had that
+# write in front of it. This is the only way to ask which of the two the freeze belongs to.
+OP_INITIATE_CAPTURE = 0x100E
+
+
+def cmd_capture(args: argparse.Namespace) -> int:
+    """Fire the shutter without writing a property. The object is left on the camera."""
+    out = log_dir("exp-37-raw-capture")
+    code = ptp.DPC_FUJI_PRIORITY_MODE
+    print("=" * 66)
+    print(" xt1-ptp capture — InitiateCapture, no property written")
+    print(f" attempts            : {args.times}, gap {args.gap:g}s")
+    print(f" storage / format    : 0x{args.storage:08x} / 0x{args.format:08x}")
+    print(f" logs                : {out}")
+    print("=" * 66)
+    print("\n 0x100E only. Nothing is downloaded and no value is set, so a capture here cannot\n"
+          " be blamed on a write this tool made.\n")
+
+    try:
+        with PTPDevice(verbose=args.verbose) as dev:
+            desc, _ = dev.get_prop_desc(code)
+            before = desc.current if desc else None
+            print(f"before: {before!r}")
+            rows: list[str] = []
+            refused = 0
+            for i in range(1, args.times + 1):
+                t0 = time.monotonic()
+                exchange = dev.transact(OP_INITIATE_CAPTURE,
+                                        [args.storage, args.format], expect_data=False)
+                ms = (time.monotonic() - t0) * 1000
+                if exchange.ok:
+                    print(f"capture {i}: ok 0x{exchange.response_code:04x} ({ms:.0f} ms)")
+                    rows.append(f"capture {i}: ok 0x{exchange.response_code:04x} ({ms:.0f} ms)")
+                elif exchange.camera_answered:
+                    refused += 1
+                    print(f"capture {i}: refused 0x{exchange.response_code:04x} "
+                          f"{ptp.response_name(exchange.response_code)} ({ms:.0f} ms)")
+                    rows.append(f"capture {i}: refused 0x{exchange.response_code:04x} "
+                                f"{ptp.response_name(exchange.response_code)} ({ms:.0f} ms)")
+                else:
+                    print(f"capture {i}: NOT ANSWERED — {exchange.note or 'no response'}")
+                    rows.append(f"capture {i}: not answered")
+                if i < args.times:
+                    time.sleep(args.gap)
+
+            desc2, _ = dev.get_prop_desc(code)
+            after = desc2.current if desc2 else None
+            print(f"after: {after!r}")
+            (out / "capture.txt").write_text(
+                "\n".join([f"before: {before!r}", *rows, f"after: {after!r}", "",
+                           *dev.transcript]) + "\n")
+            return 3 if refused else 0
+    except HostRefusal as exc:
+        print(f"\n HOST REFUSAL — {exc}")
+        return 5
+    except PTPTransportError as exc:
+        print(f"\n TRANSPORT FAILED — {exc}")
+        return 4
+
+
 # ------------------------------------------------------------------------- handback
 
 def cmd_handback(args: argparse.Namespace) -> int:
@@ -529,6 +600,15 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--txn", type=int, required=True,
                    help="transaction id of the open capture (libgphoto2 does not print it)")
 
+    c = sub.add_parser("capture",
+                       help="InitiateCapture (0x100E) with no property written at all")
+    c.add_argument("--times", type=int, default=2, help="how many releases to ask for")
+    c.add_argument("--gap", type=float, default=3.0, help="seconds between releases")
+    c.add_argument("--storage", type=lambda v: int(v, 0), default=0xFFFFFFFF,
+                   help="StorageID parameter (default 0xFFFFFFFF, as libgphoto2 sends)")
+    c.add_argument("--format", type=lambda v: int(v, 0), default=0,
+                   help="ObjectFormatCode parameter (default 0 = unspecified)")
+
     h = sub.add_parser("handback", help="read or write 0xD207, the authority handover")
     h.add_argument("--value", type=int, help="value to write; must be in the camera's enum")
     h.add_argument("--dry-run", action="store_true", help="read only, send nothing")
@@ -542,6 +622,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_ask_drive(args)
     if args.command == "terminate-capture":
         return cmd_terminate_capture(args)
+    if args.command == "capture":
+        return cmd_capture(args)
     if args.command == "handback":
         return cmd_handback(args)
     return 2
