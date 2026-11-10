@@ -26,10 +26,25 @@ hold (`carve-0x00700000-0x00840000.bin`, flash base `0x00700000`):
 Slot stride is 30 bytes, table extent `0x82d984 .. 0x830918`. All five names are present in
 the image we hold, at exactly the offsets `F011` derived from three independent anchors.
 
-**So "add a menu for ISO and drive mode" is not the right description of the gap.** The
-firmware already has both screens. What is missing is a way to *reach* them without the
-physical dial, because on this body the ISO dial and the drive dial are the things that
-open them.
+**So "add a menu for ISO and drive mode" is probably not the right description of the gap** —
+with one caveat that must travel with that sentence, because an earlier draft of this
+document stated the stronger version and it was not supported.
+
+The names are in the enum. **That is all membership proves** (`D038`, `F011` §3). The same
+table carries `IRDACONNECT`, `IRDACONNECT`/`IRDACONNECT`-class entries, thirteen `DPS*`
+PictBridge slots, `3D2RECSEQUENCE`, `PETSEARCH` and `SELFTIMERLOVEMODE` — features this body
+does not have. So `ISOMENU` and `DRVMENU` are evidence that Fujifilm's shared UI-state
+namespace contains ISO and drive screens, **not** proof that this build can display them.
+
+- **Confirmed:** both strings exist in the image at those offsets, in that table.
+- **Unknown:** whether this body implements either screen, and whether any surviving control
+  can reach it. `F014` found **zero** code references to either name, searching the
+  relocated main module — consistent with the names being emitted by a module we have not
+  mapped, and equally consistent with the screens not existing on this build.
+
+The cheap resolution is not firmware work; it is pressing buttons (§5, and
+`docs/MENU-ROUTE-CHECK.md`). If the menu route works, the gap is a *binding* problem, and if
+it does not, the gap is a *build* problem. Nothing should be designed before that is answered.
 
 That distinction decides the cost of everything below: reaching an existing screen is a
 binding problem, while building a new one from scratch inside a 40 MiB image with no section
@@ -57,11 +72,17 @@ both free:
 1. **Does the stock menu open, and does it contain ISO?** On this model ISO is a shooting-menu
    item as well as a dial. If the menu is reachable, ISO is already solved and no firmware is
    involved.
-2. **`DRVMENU` is a screen with no button of its own** — the dial opens it. Whether any
-   surviving control can open it is unknown, and so is whether the tethering opcodes
-   `0x902B`, `0x902C`, `0x902D` (advertised only in PC SHOOT mode, `F004`) drive it. Those are
-   **vendor opcodes with unknown semantics**, and `SAFETY.md` forbids fuzzing them
-   speculatively, so they are a gated investigation, not a sweep.
+2. **`DRVMENU`'s only door is in the dead cluster.** Whatever control opens the drive
+   screen — on the owner's report the drive control itself is dead along with the ISO and
+   shutter-speed dials — is unavailable, so whether *another* surviving control can open it
+   is unknown. So is whether the tethering opcodes `0x902B`, `0x902C`, `0x902D` (advertised
+   only in PC SHOOT mode, `F004`) drive it. Those are **vendor opcodes with unknown
+   semantics**, and `SAFETY.md` forbids fuzzing them speculatively, so they are a gated
+   investigation, not a sweep.
+3. **The host cannot watch the screen.** `0xD212 FUJI_CurrentState` is exactly the property
+   that would mirror the UI, and the camera answers its query with `0x201b` — every session
+   on record, in both MTP and PC SHOOT profiles. There is no read-only UI-state channel,
+   which is why the check below is done by eye and written down.
 
 ### Route B — patch the binding (firmware, small)
 

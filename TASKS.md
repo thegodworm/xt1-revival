@@ -798,7 +798,15 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       407-slot UI table at `0x82d984`, verified in our own carve. The gap is *reaching* them
       without the dead dials, not adding them. → `docs/FIRMWARE-MENUS.md`
 - [x] **D074** amends D029: firmware work is allowed on the desk; flashing stays barred.
-- [ ] Owner test, free: does the stock menu open, and is ISO in it? This may close half the
-      request with no firmware at all.
+- [ ] **Owner test, free:** does the stock menu open, and is ISO in it? Full procedure and a
+      fill-in table in `docs/MENU-ROUTE-CHECK.md`. This may close half the request, or all of
+      it, with no firmware at all.
+- [x] **Correction to the entry above:** the enum carrying `ISOMENU`/`DRVMENU` proves the
+      strings are in the binary, not that this build shows them — the same table carries
+      `IRDACONNECT` and 13 PictBridge slots on a body with no IR port (D038). `F014` found zero
+      code references to either name. §1 of `docs/FIRMWARE-MENUS.md` amended.
+- [x] **No host-side observer exists.** `0xD212 FUJI_CurrentState` is advertised but answers
+      `0x201b` on query in both logged sessions, so the screen state cannot be read over USB.
+      The check is done by eye.
 - [ ] G3: install `fffw` and confirm the jig reads RAM/boot ROM on this body — the only
       plausible recovery route, and read-only.
