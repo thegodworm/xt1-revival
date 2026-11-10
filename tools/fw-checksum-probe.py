@@ -25,9 +25,9 @@ Usage:
 --deep adds the families the default sweep leaves out: non-reflected CRC-32 (the BZIP2,
 MPEG-2 and POSIX/cksum constructions), truncated MD5 / SHA-1 / SHA-256 / SHA-512 / BLAKE2b,
 and comparisons against the byte-swapped field. The MSB-first CRC is computed through a bit
-reflection shortcut for speed, so it is checked against published check values on
-"123456789" *and* against a table-driven reference on random data before any result is
-reported. If that self-test fails the tool exits 3 rather than reporting a miss it cannot
+reflection shortcut for speed, but that shortcut is *calibrated* against a table-driven
+reference on real bytes and then checked against published check values on "123456789"
+before any result is reported. If that self-test fails the tool exits 3 rather than reporting a miss it cannot
 vouch for.
 
 Exit:
@@ -139,10 +139,48 @@ def _crc32_refl_raw(data: bytes, init: int) -> int:
     return zlib.crc32(data, init ^ 0xFFFFFFFF) ^ 0xFFFFFFFF
 
 
+def _candidate_msb(data: bytes, init: int, data_mode: str, init_mode: str, out_mode: str) -> int:
+    """One guess at the reflection mapping, parameterised so it can be calibrated rather than assumed."""
+    if data_mode == "plain":
+        stream = data
+    elif data_mode == "bits":
+        stream = data.translate(REV_BITS)
+    else:  # bits and byte order both reversed — the mapping this tool first assumed, and got wrong
+        stream = data[::-1].translate(REV_BITS)
+    seed = init if init_mode == "plain" else _bitrev32(init)
+    raw = _crc32_refl_raw(stream, seed)
+    return raw if out_mode == "plain" else _bitrev32(raw)
+
+
+def _calibrate() -> tuple[str, str, str] | None:
+    """Find the data/init/output transforms that reproduce the table-driven MSB reference.
+
+    12 combinations, tested against the slow reference on real bytes. Returning a transform
+    that has been demonstrated beats writing one that looks right: the first version of this
+    function reflected the byte order as well as the bits, and every big-endian CRC silently
+    came out wrong.
+    """
+    sample = bytes(range(256)) * 4
+    for data_mode in ("plain", "bits", "bits+reverse"):
+        for init_mode in ("plain", "bits"):
+            for out_mode in ("plain", "bits"):
+                if all(
+                    _candidate_msb(sample, init, data_mode, init_mode, out_mode)
+                    == crc32_msb_slow(sample, init)
+                    for init in (0x00000000, 0xFFFFFFFF, 0x12345678)
+                ):
+                    return (data_mode, init_mode, out_mode)
+    return None
+
+
+_MSB_MODE = _calibrate()
+
+
 def crc32_msb_fast(data: bytes, init: int) -> int:
-    """MSB-first CRC-32 by bit reflection: reverse byte and bit order, run zlib, reflect back."""
-    reversed_data = data[::-1].translate(REV_BITS)
-    return _bitrev32(_crc32_refl_raw(reversed_data, _bitrev32(init)))
+    """MSB-first CRC-32 via the calibrated reflection mapping (see `_calibrate`)."""
+    if _MSB_MODE is None:
+        raise RuntimeError("MSB-first CRC calibration failed; big-endian CRC families are untested")
+    return _candidate_msb(data, init, *_MSB_MODE)
 
 
 def cksum_posix(data: bytes) -> int:
@@ -154,7 +192,14 @@ def cksum_posix(data: bytes) -> int:
 
 def self_test() -> list[str]:
     """Validate every shortcut against published check values before trusting any result."""
+    if _MSB_MODE is None:
+        return [
+            "no reflection mapping reproduced the table-driven MSB CRC: the big-endian CRC "
+            "families cannot be tested, and a miss would be a lie"
+        ]
     problems: list[str] = []
+    if _MSB_MODE != ("bits", "plain", "bits"):
+        problems.append(f"calibration settled on {_MSB_MODE}, not the expected (bits, plain, bits)")
     expected = {
         ("msb", 0xFFFFFFFF, 0xFFFFFFFF): 0xFC891918,  # CRC-32/BZIP2
         ("msb", 0xFFFFFFFF, 0x00000000): 0x0376E6E7,  # CRC-32/MPEG-2
