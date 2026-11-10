@@ -42,39 +42,76 @@ project has gone through libgphoto2.
 
 ### What the property did
 
-**It did not move** (`1` → `1`). So this capture did not set `0xD207`, and if the body is stuck anyway then the `2` in `F044` came from libgphoto2's session open rather than from the freeze — which would make the one reading that separated the two states a coincidence of ordering.
+`0xD207` read `1` before and `1` after. Nothing moved it, because nothing was ever accepted:
+both releases were refused before the body did anything.
 
-### Was a frame actually taken?
+### Was a frame taken?
 
-Counter `48861` against a reference of `48861`. It did not move. A body that answers `0x100E` and counts nothing may have accepted the operation without releasing anything, in which case this run is about a capture that never happened — that has to be settled before the verdict is trusted.
+No. Counter `48861` before, `48861` after, against a reference of `48861` from `exp-36`. The
+body answered `0x100E` with an error and released nothing.
+
+### The refusal is the result, and it is not what the earlier experiments assumed
+
+A **healthy** body — reading `0xD207 = 1`, counter unchanged, having captured normally through
+gphoto2 forty minutes earlier — refuses `0x100E InitiateCapture` with `0x2019 PTP Device Busy`
+in 2 ms, twice.
+
+So `0x2019` on `InitiateCapture` is **not** a marker of the frozen state. `exp-31`, `exp-32`,
+`exp-33` and `exp-34` all used a refused `InitiateCapture` as evidence that the body was still
+stuck. This run produces the same refusal from a body that is demonstrably fine. Those probes
+could not distinguish the two states, and every conclusion that rested on them alone has to be
+re-read as "the host could not fire", not "the body is frozen".
+
+That does **not** retract the freeze. `F038` and `F043` observed the body failing to *deliver a
+frame* through libgphoto2, and that stands. It retracts the *probe*.
+
+### What is actually missing
+
+libgphoto2 writes `0xD207 = 2` — USB authority — before it fires, and this run, by design, did
+not. A body at `1` is the camera holding its own shutter, and it refuses the host's release
+exactly as a camera holding its own shutter should. So a capture with no write at all is not a
+capture this body will accept, and the experiment cannot be posed that way.
+
+To separate the write from the capture, the write that must stay is the authority one; what has
+to come out is everything libgphoto2 does around it.
 
 ## Evidence
 
-- `protocol/usb-ptp/logs/exp-37-raw-capture-20261110-012511/01-holders.txt` — nothing else on the camera (D073)
-- `protocol/usb-ptp/logs/exp-37-raw-capture-20261110-012511/02-before.txt`, `04-after.txt` — the property either side, read only
-- `protocol/usb-ptp/logs/exp-37-raw-capture-20261110-012511/03-capture.txt` — both `0x100E` exchanges, timings, full transcript
-- `protocol/usb-ptp/logs/exp-37-raw-capture-20261110-012511/05-summary.txt`, `09-verdict.txt` — the reading as recorded at the time
+- `protocol/usb-ptp/logs/exp-37-raw-capture-20261110-012511/01-holders.txt` — nothing else on
+  the camera (D073)
+- `.../02-before.txt`, `.../04-after.txt` — `0xD207 = 1` either side, read only
+- `.../03-capture.txt` — both `0x100E` exchanges, 2 ms each, full transcript
+- `.../05-summary.txt`, `.../09-verdict.txt` — the reading as recorded at the time
 
 ## Confidence
 
 | claim | label |
 |---|---|
-| no property was written during this run | **Confirmed** — `capture` sends `0x100E` only, transcript in the log |
-| a frame was taken | **Unknown** — counter `48861` vs `48861` |
-| a host capture freezes the body without any property write | **Unknown** |
-| the freeze is caused by libgphoto2's `0xD207 = 2` | **Unknown** |
-| the body sets `0xD207 = 2` itself during a capture | **Disproved** |
+| no property was written during this run | **Confirmed** — `capture` sends `0x100E` only; the transcript is in the log |
+| a frame was taken | **Disproved** — counter `48861` → `48861` |
+| a healthy body in `PC SHOOT FIXED` refuses a bare host `0x100E` | **Confirmed** — twice, `0x2019`, 2 ms |
+| a refused `0x100E` indicates the frozen state | **Disproved** — a healthy body answers identically |
+| a capture with no property write at all freezes this body | **Unknown** — the body never accepted the capture |
+| `D207 = 2` is required before the host may fire | **Inferred** — it is the one thing this run removed and libgphoto2 always does |
 
 ## Limitations
 
-- **Two releases is the smallest sample that can show a freeze.** A body that freezes on the
-  third would look healthy here, and this body has surprised this project before.
-- The frame was left on the camera, never fetched. A *downloaded* capture involves more
-  operations and is untested, and that is the shape the accessory would actually use.
-- One session, one body state, one lens position.
+- **One body state, two attempts.** But the body's health here is well supported: `0xD207 = 1`,
+  counter stable, and it had delivered a frame at 01:14.
+- The refusal is at the PTP layer. Whether the body is refusing because of `0xD207`, because
+  `PC SHOOT FIXED` needs the host to take authority another way, or because `0x100E` wants
+  different parameters is **not** distinguished. Parameters `(0xFFFFFFFF, 0)` are what
+  libgphoto2 sends, but that is an inference from the trace, not a measurement.
+- This run does not show the freeze is absent — only that this probe cannot see it.
 
 ## Next action
 
-1. Authority is out as the cause. `F043` §9 keeps candidate 1 (terminate the open capture) as the only lever left.
-2. Counter `48861` has to agree with a frame before anything is built on this.
-3. Repeat once: a single result on this body has been wrong before.
+1. **`exp-38`: take authority (`0xD207 <- 2`), then fire `0x100E` twice from our own client.**
+   One write, on the allowlist, advertised by the camera. If capture 1 is accepted and capture 2
+   is refused, the freeze is reproduced without libgphoto2 anywhere in the path, and candidate 2
+   in `F043` §9 becomes not "did the handback fail" but "the body never lets go afterwards".
+2. **Re-label the earlier rounds.** `exp-31`–`exp-34` treated a refused `InitiateCapture` as proof
+   of the frozen state; `F043` §7's "no software wake works" and `exp-35`'s stuck-confirmation
+   both lean on it. The freeze itself is still supported by the frame failures; the probe is not.
+3. If `exp-38`'s first capture is refused too, the missing piece is something else libgphoto2
+   does before firing, and the trace is the place to look for it.

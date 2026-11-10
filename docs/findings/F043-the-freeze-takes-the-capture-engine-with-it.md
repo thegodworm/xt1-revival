@@ -281,6 +281,14 @@ capture, and this needs the one shot it would cost to check.
 with no property written anywhere in the session: capture 1 `refused`, capture 2 `refused`,
 `0xD207` `1` → `1`, counter `48861`. Headline: **the raw capture was not accepted**.
 
+That refusal is a **Disproof of the probe this finding has been using.** A healthy body, at
+`0xD207 = 1` with a stable counter, refuses `0x100E` with `0x2019` in 2 ms — the same answer
+§2 and §7 read from the frozen body as evidence that it was still frozen. The freeze itself is
+untouched: `§1`'s failure to deliver a frame through libgphoto2 is the load-bearing observation.
+But "`InitiateCapture` refused" cannot separate a frozen body from a healthy one, and the
+conclusions in §7 that rest on it alone are now about the host's inability to fire, not the
+body's state.
+
 ## Evidence
 
 - `protocol/usb-ptp/logs/exp-31-shutter-20261110-003731/06-capture-a.txt` — the good frame
@@ -315,6 +323,7 @@ with no property written anywhere in the session: capture 1 `refused`, capture 2
 | the frozen body believes a capture is still in flight | **Inferred** — fits every observation; predicted consequences in §9 |
 | a second capture in a fresh session re-freezes the body | **Confirmed** — three occurrences, the third at 01:14 (`F044`) |
 | `D207 <- 1` can be written while the body is stuck | **Disproved** — `0x2019`, read-back unchanged (`F044` §4) |
+| a refused `0x100E` means the body is frozen | **Disproved** — a healthy body refuses it identically (`F045`) |
 | the stuck body is left holding USB authority | **Not established** — it reads `2`, which is also the factory value |
 | a battery pull clears the frozen state | **Unknown** — documented as the interrupt for this belief, not yet tried here |
 | the two black-screen events are the same failure | **Inferred** — same trigger, same signature, 26 hours apart |

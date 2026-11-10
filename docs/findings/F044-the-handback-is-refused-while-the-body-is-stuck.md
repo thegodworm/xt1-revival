@@ -85,7 +85,9 @@ distinguish, and it moves the candidate from *after* the capture to *before* it.
 - **Does:** the capture engine's busy state swallows property writes of every kind, including
   one on the write allowlist that the driver itself has used all along. That is consistent
   with `F043` §9's "capture in flight" mechanism and adds a third blocked verb to it
-  (`InitiateCapture`, preview, and now `SetDevicePropValue`).
+  (`InitiateCapture`, preview, and now `SetDevicePropValue`). The `InitiateCapture` half of that
+  list is weaker than it looked: `F045` shows a healthy body refuses it too, so only the
+  property write and the preview are actually saying anything about the frozen state.
 - **Does not:** show that authority is the cause. §3's reading is the factory value.
 - **Does not:** show what `1` would do *before* a capture. If `1` means the camera owns
   itself, the host may not be able to trigger a capture at all — which would itself be an

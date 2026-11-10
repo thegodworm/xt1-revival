@@ -111,7 +111,9 @@ next, in order. The rest of the file is reference.
    → `F044`
    **The capture/write split, exp-37:** `0x100E` from our own client with **no property written
    at all** → `0xD207 1` before, capture 1 `refused`, capture 2 `refused`, `0xD207
-   1` after, counter `48861`. Headline: the raw capture was not accepted. → `F045`
+   1` after, counter `48861`. Headline: the raw capture was not accepted — **and that refusal came from a healthy
+   body**, which disproves the `0x2019`-on-`0x100E` probe used since exp-31. Next: take authority
+   (`0xD207 <- 2`) and fire twice. → `F045`
    **Clean read taken, exp-36:** with the body freshly enumerated and **before any gphoto2
    session**, our own read-only client reported `0xD207 current: 1` (counter 48861). Two ordinary
    `--get-config` sessions then left it at `1` with no frame fired, so the `2` read while stuck
