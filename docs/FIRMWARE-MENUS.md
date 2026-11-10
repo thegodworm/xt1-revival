@@ -53,7 +53,7 @@ table is a much larger one.
 
 | gate | question | status (2026-11-10) |
 |---|---|---|
-| **G1 checksum** | can a modified image carry a valid container checksum? | **Blocked.** `tools/fw-checksum-probe.py --deep` tried **294** combinations of algorithm, span and endianness against the stored `0x7b9a6a21`. None matched (§6a). |
+| **G1 checksum** | can a modified image carry a valid container checksum? | **Demoted, not solved.** 294 candidates found no hash (§6a), because there is none to find: FujiHack's patcher *shifts* the field by the sum difference of the bytes it changes and never recomputes it (`F048`). A repack is a procedure, not a discovery — but whether the camera checks anything at all is still unknown, and `F047` §2 says the one X-T1 datapoint is a brick. |
 | **G2 injection point** | where would a patch go? | **Partly known.** The UI table is located and verified; the container has **no section directory** and there is no module table (`RESEARCH.md` §5), so the mapping from flash address to file offset is per-carve, not systematic. |
 | **G3 recovery** | what happens when it fails? | **Absent.** `F008` §7: `ffre` unfinished and unpublished, X-T1 unsupported for FujiMod dual-boot, and the one public X-T1 5.52 datapoint is a permanent brick. |
 | **G4 acceptance** | does the owner accept an unrecoverable body? | **Not given.** `D029` requires it in as many words. |
