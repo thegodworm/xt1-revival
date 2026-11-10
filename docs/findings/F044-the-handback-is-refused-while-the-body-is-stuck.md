@@ -109,6 +109,12 @@ has had. The prevention arm now has something to test: write `1` before the capt
 It is still not proof of causation — a body that freezes for another reason could also flip
 this property — but the reading is no longer the uninformative factory value §3 warned about.
 
+**And two plain sessions did not move it.** After two ordinary gphoto2 sessions
+(`--get-config` twice, no frame, counter still `48861`), `0xD207` still read **`1`**. So an
+ordinary session open/close does *not* leave the body at USB authority, and the `2` measured at
+01:14 (§3) was not libgphoto2's residue — it belongs to the frozen state. That is the strongest
+support candidate 2 has had, and the confound is now excluded rather than argued away.
+
 ## Evidence
 
 - `protocol/usb-ptp/logs/exp-35-handback-20261110-011417/`

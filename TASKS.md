@@ -110,7 +110,9 @@ next, in order. The rest of the file is reference.
    (third occurrence), and the re-enumeration cost one counter increment (`48862 -> 48861`).
    → `F044`
    **Clean read taken, exp-36:** with the body freshly enumerated and **before any gphoto2
-   session**, our own read-only client reported `0xD207 current: 1` (counter 48861).
+   session**, our own read-only client reported `0xD207 current: 1` on a clean body (counter 48861). Two plain gphoto2 sessions then moved it
+   to `1` with no frame fired — which decides whether the `2` seen while stuck belonged to
+   the freeze or to libgphoto2.
 
 0b. [🖐] **Experiment 7 run 6.** Run 5 is the first run where the ISO write **landed**
    (`640`, read back in-session), so the question was genuinely put to the camera. It then
