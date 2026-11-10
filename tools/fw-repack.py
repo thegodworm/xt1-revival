@@ -26,9 +26,10 @@ What this is NOT
   checks this field at all is unknown; recovery from a bricked body has not been
   reverse engineered (F048 §3, gate G3). Writing a file on this desk is allowed
   under D074; installing one is barred until G3 and G4 are satisfied.
-* **Not a guide to what is safe to change.** Choosing bytes to modify is G2, and
-  there is no X-T1 model header. This tool will happily write a broken image if
-  you tell it to; that is what `--verify` and the self-test are for.
+* **Not a guide to what is safe to change.** Choosing bytes to modify is G2: the
+  X-T1 header names an injection site (F049) but nothing has ever run there. This
+  tool will happily write a broken image if you tell it to; that is what
+  `--verify` and the self-test are for.
 * **Not a parity claim about acceptance.** Byte-identical agreement with the
   upstream patcher (checked in the commit that added this file) proves the
   arithmetic matches; it does not prove a camera accepts the result.
@@ -40,6 +41,7 @@ Usage
     tools/fw-repack.py --version-bump FWUP0005.DAT -o /tmp/bump.dat
     tools/fw-repack.py --set-version 5.53 FWUP0005.DAT -o /tmp/ver.dat
     tools/fw-repack.py --write payload+0x40=ff FWUP0005.DAT -o /tmp/edit.dat
+    tools/fw-repack.py --inject stub.bin --header xt1_552.h --version-bump FWUP0005.DAT -o /tmp/stub.dat
     tools/fw-repack.py --verify FWUP0005.DAT /tmp/edit.dat
 
 Exit codes: 0 success · 1 refusal or usage error · 3 self-check failure.
@@ -50,6 +52,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import re
 import struct
 import sys
 from dataclasses import dataclass
@@ -198,6 +201,76 @@ def apply(blob: bytes, changes: dict[int, bytes], *, version1=None, version2=Non
     if problems:
         raise Refused("post-write verification failed:\n  - " + "\n  - ".join(problems))
     return result
+
+
+def read_header_macros(path: Path, names: tuple[str, ...]) -> dict[str, int]:
+    """Pull integer #defines out of a model header. Refuses rather than guesses."""
+    if not path.is_file():
+        raise Refused(f"no such model header: {path}")
+    text = path.read_text()
+    found: dict[str, int] = {}
+    for name in names:
+        m = re.search(rf"^#define\s+{name}\s+(0x[0-9a-fA-F]+|\d+)\b", text, re.M)
+        if not m:
+            raise Refused(f"{path.name} does not define {name}; cannot place a stub")
+        found[name] = int(m.group(1), 0)
+    return found
+
+
+def injection_changes(blob: bytes, stub: bytes, site: int, cap: int | None) -> tuple[int, bytes]:
+    """Map a plain stub to stored payload bytes, refusing everything the patcher would.
+
+    The container stores the payload XOR 0xFF (F048), so writing the stub's bytes
+    verbatim would install code that nothing can execute: the decoded bytes are
+    what run. That conversion is the whole reason this cannot be done with
+    `--write OFF=HEX` and a clear head.
+    """
+    src = parse(blob)
+    if site < 0:
+        raise Refused(f"injection site 0x{site:x} is negative")
+    if site % 4:
+        raise Refused(f"injection site 0x{site:x} is not word-aligned; ARM code "
+                      f"cannot start there")
+    if not stub:
+        raise Refused("the stub is empty")
+    if len(stub) % 4:
+        raise Refused(f"the stub is {len(stub)} bytes, not a whole number of instructions")
+    if cap is not None and len(stub) >= cap:
+        raise Refused(f"the stub is {len(stub)} B; the patcher refuses at "
+                      f"FIRM_IMG_PROPS_MAX = {cap} (it tests MAX <= length, so an "
+                      f"exact fit is not enough)")
+    if site + len(stub) > len(src.payload):
+        raise Refused(f"0x{site:x}+{len(stub)} runs past the end of the payload")
+    if cap is not None and site + cap > len(src.payload):
+        raise Refused(f"the declared window 0x{site:x}+{cap} runs past the end of the payload")
+    return src.size + site, bytes(b ^ XOR for b in stub)
+
+
+def verify_injection(blob: bytes, out: bytes, window: tuple[int, int], stub: bytes) -> None:
+    """An injected image may differ only inside the stub and the checksum field.
+
+    `apply()` has already checked the arithmetic; this is the different question
+    of collateral: if some other byte moved, the image contains something nobody
+    asked for and must not be written.
+    """
+    src = parse(blob)
+    dst = parse(out)
+    field = set(range(len(src.code) + 12, len(src.code) + 16))
+    allowed = set(range(*window)) | field
+    # a requested version change is a legitimate edit, but only that: the byte
+    # ranges are allowed because the value actually differs, not because a flag
+    # was passed
+    if dst.version1 != src.version1:
+        allowed |= set(range(4 + len(src.code), 8 + len(src.code)))
+    if dst.version2 != src.version2:
+        allowed |= set(range(8 + len(src.code), 12 + len(src.code)))
+    strays = [o for o in diff_offsets(blob, out) if o not in allowed]
+    if strays:
+        raise Refused(f"{len(strays)} byte(s) outside the stub and the field moved "
+                      f"({[hex(o) for o in strays[:4]]})")
+    back = bytes(b ^ XOR for b in out[window[0]:window[1]])
+    if back != stub:
+        raise Refused("the written image does not decode back to the stub that was injected")
 
 
 def verify(original: bytes, candidate: bytes) -> list[str]:
@@ -405,6 +478,12 @@ def main(argv=None) -> int:
                     help="set an explicit version (minor read as hex, like the container)")
     ap.add_argument("--write", metavar="OFFSET=HEX", action="append", default=[],
                     help="replace payload bytes at OFFSET (hex, or payload+0xNN); repeatable")
+    ap.add_argument("--inject", metavar="STUB", type=Path, default=None,
+                    help="install STUB (a plain ARM binary) at FIRM_IMG_PROPS; needs --header or --at")
+    ap.add_argument("--header", metavar="PATH", type=Path, default=None,
+                    help="model header to read FIRM_IMG_PROPS and FIRM_IMG_PROPS_MAX from")
+    ap.add_argument("--at", metavar="OFFSET", default=None,
+                    help="payload offset for --inject (hex or decimal) instead of --header")
     ap.add_argument("-o", "--out", type=Path, default=None, help="output path")
     args = ap.parse_args(argv)
 
@@ -455,6 +534,29 @@ def main(argv=None) -> int:
             off, data = parse_change(spec, header_size)
             changes[off] = data
 
+        window: tuple[int, int] | None = None
+        stub = b""
+        if args.inject:
+            if args.header and args.at is not None:
+                raise Refused("give --header or --at, not both")
+            if args.header is None and args.at is None:
+                raise Refused("--inject needs --header (for FIRM_IMG_PROPS) or --at OFFSET")
+            if args.header is not None:
+                macros = read_header_macros(
+                    args.header, ("FIRM_IMG_PROPS", "FIRM_IMG_PROPS_MAX"))
+                site, cap = macros["FIRM_IMG_PROPS"], macros["FIRM_IMG_PROPS_MAX"]
+            else:
+                try:
+                    site, cap = int(str(args.at), 0), None
+                except ValueError:
+                    raise Refused(f"--at {args.at!r} is not a number") from None
+            if not args.inject.is_file():
+                raise Refused(f"no such stub: {args.inject}")
+            stub = args.inject.read_bytes()
+            off, stored = injection_changes(blob, stub, site, cap)
+            changes[off] = stored
+            window = (off, off + len(stub))
+
         v1 = v2 = None
         if args.version_bump and args.set_version:
             raise Refused("choose --version-bump or --set-version, not both")
@@ -470,9 +572,11 @@ def main(argv=None) -> int:
             v1, v2 = parse_version(args.set_version)
 
         if not (changes or v1 is not None or v2 is not None):
-            raise Refused("nothing to do: pass --version-bump, --set-version or --write")
+            raise Refused("nothing to do: pass --version-bump, --set-version, --write or --inject")
 
         out = apply(blob, changes, version1=v1, version2=v2)
+        if window is not None:
+            verify_injection(blob, out, window, stub)
     except Refused as exc:
         print(f"fw-repack: refused — {exc}", file=sys.stderr)
         return 1
@@ -488,11 +592,14 @@ def main(argv=None) -> int:
     print()
     describe(out, f"out : {dest}")
     print()
+    if window is not None:
+        print(f"injected {len(stub)} B at payload 0x{window[0] - header_size:x}, stored XOR "
+              f"0x{XOR:02x} — the file bytes are not the instructions")
     print(f"moved {len(diff_offsets(blob, out))} byte(s); verification ran before the write")
     print()
-    print("This file is an offline artifact. Do not install it: recovery from a")
-    print("bricked X-T1 is not reverse engineered by anyone (F048 §3, G3), and the")
-    print("owner's acceptance (G4) has not been given. See docs/FIRMWARE-MENUS.md.")
+    print("This file is an offline artifact. Installing it is the owner's decision")
+    print("(G4, D075); recovery from a bricked X-T1 is still not reverse engineered by")
+    print("anyone (F048 §3, G3). docs/FIRST-FLASH.md is the only sanctioned sequence.")
     return 0
 
 

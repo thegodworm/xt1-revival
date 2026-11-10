@@ -110,8 +110,39 @@ writes memory, so a reflash is a return to stock behaviour, not a repair.
   clock.
 - That anything reaches the site: **Unknown**, and that is the point of running it.
 
+## 6. The image, and the one thing about versions that bites
+
+`tools/fw-repack.py --inject STUB --header xt1_552.h` places the stub through the same `apply()` that
+every other edit uses, so the field moves by the delta rule rather than being recomputed (F048 §1), and
+the stub's plain bytes are stored XOR 0xFF — writing them verbatim would install code nothing can
+execute. It refuses an unaligned site, a partial instruction, a length the patcher would reject, a
+window past the payload, and — the check that matters most — **any byte outside the stub window and
+the field moving**. That last one caught a real bug in this very change: a version bump legitimately
+moves `0x208`, and the collateral check initially called it a stray. It now permits version bytes only
+when the value actually differs.
+
+| | |
+|---|---|
+| image | `artifacts/5.53-stub/FWUP0005.DAT` |
+| sha256 | `117fc5257a524431a39ee72e40442e5705734a39ff3ace9bf40ebdb439630761` |
+| version | 5.53 |
+| diff vs `5.53-version-only` | 24 offsets — the stub window and the 4-byte field |
+| diff vs stock | 25 — those plus `0x208` |
+| K | `0xf7336111`, preserved |
+
+**Read the version ordering twice.** This image and `5.53-version-only` carry the *same* version, so
+they are alternatives, not a sequence: once a body has installed 5.53 it will not reinstall 5.53.
+
+```
+5.52 stock  ->  5.53 container test   OR   5.53 + stub   ->  5.54 rollback
+```
+
+Both 5.53 variants sit below the rollback, which is the property that matters. Choosing the stub first
+skips the container test; choosing the container test first means the stub needs a 5.54 variant and
+the rollback moves to 5.55.
+
 ## Next action
 
-Inject this into a copy of the 5.53 image and flash only after the container test passes
-(`docs/FIRST-FLASH.md`). The stub exists so that the container test has a successor that asks a real
-question, instead of the next step being payload work with no instrument in it.
+Decide which 5.53 variant goes first (`docs/FIRST-FLASH.md` runs the procedure either way), then flash
+it. The stub exists so that the container test has a successor that asks a real question, instead of
+the next step being payload work with no instrument in it.

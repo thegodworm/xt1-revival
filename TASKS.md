@@ -883,6 +883,13 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
 - [ ] **PTP dispatch site** — FujiHack's `MEM_PTP_9805` is a run-time RAM address (its X-A2 value
       lands on float data in the file), so it cannot be copied. Static searches all empty (`F049` §5).
       Next move is a camera-side RAM scan from our own stub, not more static search.
+- [x] **Injection path + 5.53 stub image** — `tools/fw-repack.py --inject STUB --header …` writes a
+      stub at `FIRM_IMG_PROPS` through the existing delta rule, XOR-encoded to the container's stored
+      form, refusing unaligned/partial/oversized writes and any collateral byte (the collateral check
+      caught the version bump itself). `artifacts/5.53-stub/FWUP0005.DAT` (`117fc525…`): 5.53 with the
+      24-byte probe, differing from the version-only image at exactly the stub window and the field.
+- [ ] **Decide which 5.53 variant goes first** — container test or stub. They share a version number,
+      so a body can take only one; the other needs 5.54 and pushes the rollback to 5.55 (`F050` §6).
 - [ ] **Run the first flash** (`docs/FIRST-FLASH.md`) — owner's hands, body stable, charged battery.
       Outcome decides whether payload work is even reachable.
 - [ ] G3: install `fffw` and confirm the jig reads RAM/boot ROM on this body — the only

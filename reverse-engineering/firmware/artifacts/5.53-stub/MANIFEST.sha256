@@ -1,0 +1,11 @@
+117fc5257a524431a39ee72e40442e5705734a39ff3ace9bf40ebdb439630761  FWUP0005.DAT
+# NOT vendor stock. X-T1 5.53 = the stock 5.52 payload with version2 0x52 -> 0x53,
+# plus the 24-byte delay probe at payload 0x009f9244 (F050).
+# Built by tools/fw-repack.py --inject ... --header xt1_552.h --version-bump from
+# the stock image (sha256 4cf56ba6abb4298a844422c016289228bb0acce0a2ae2c6755c05fffb38e92db).
+# Stub: artifacts/stub-delay/stub.bin, sha256 edbc11346cc98d1f5b4c8205c3c9b5b486e95d275987ec389fd1c40d6df1b6bc.
+# Diff vs artifacts/5.53-version-only/: 24 offsets - the 24 stub bytes and the
+# 4-byte checksum field. Nothing else moved.
+# SAME version as the version-only image, so the two are alternatives, not a sequence:
+# the updater will not reinstall a version the body already has. Rollback is the
+# 5.54 stock-payload image, which is above both.
