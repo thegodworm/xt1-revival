@@ -61,6 +61,11 @@
 #define FIRM_IMG_PROPS     0x009f9244
 #define FIRM_IMG_PROPS_MAX 2560
 
+/* The first stub built against this site is xt1-552/stub-delay.S: 24 bytes, no
+ * memory writes, assembled and decoded by tools/fw-build-stub.py. F050 records
+ * what it can and cannot prove - chiefly that without a printing primitive a
+ * stub cannot report back, so boot time is its only channel. */
+
 /*
  * NOT DEFINED, deliberately:
  *

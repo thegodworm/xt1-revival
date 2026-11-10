@@ -871,6 +871,12 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       version bump from that load reproduces `0ba90a70…`. Hacks and screen primitives are
       deliberately undefined: asking for one exits 7 on a `ReferenceError` and writes no output file
       (`F049` §4).
+- [x] **First injectable stub built** — `reverse-engineering/patches/xt1-552/stub-delay.S`: 24 bytes
+      at payload `0x009f9244`, no load/store/literal pool (it cannot fault on memory), r4 saved and
+      restored, LR preserved. `tools/fw-build-stub.py` assembles with clang and then decodes every
+      instruction with its own decoder, refusing anything outside the six reviewed forms or any
+      relocation (`edbc1134…`). Not in any image yet — it exists so the container test has something
+      to be followed by (`F050`).
 - [x] **Load delta is not an X-T1 quirk** — the X-A2 image solves to `0x00b5ffb8`, so the patcher's
       "address is also a file offset" assumption is false on both supported models. Injected code
       must be PC-relative (`F049` §3).

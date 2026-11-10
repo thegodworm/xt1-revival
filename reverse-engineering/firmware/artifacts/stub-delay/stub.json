@@ -1,0 +1,32 @@
+{
+  "source": "reverse-engineering/patches/xt1-552/stub-delay.S",
+  "source_sha256": "8011ea3dcc9138e298ed14670727f7f46480efc9cd4310c38f6da0e31085e997",
+  "stub_sha256": "edbc11346cc98d1f5b4c8205c3c9b5b486e95d275987ec389fd1c40d6df1b6bc",
+  "size": 24,
+  "bytes": "10402de9004000e3004240e3014054e2fdffff1a1080bde8",
+  "payload_offset": 10457668,
+  "run_address": 29594108,
+  "max_size": 2560,
+  "iterations": 33554432,
+  "estimated_cycles": 134217732,
+  "seconds_by_clock": {
+    "100 MHz": 1.342,
+    "200 MHz": 0.671,
+    "400 MHz": 0.336,
+    "800 MHz": 0.168
+  },
+  "listing": [
+    "0000  e92d4010  push {r4, lr}",
+    "0004  e3004000  movw r4, #0x0",
+    "0008  e3404200  movt r4, #0x200",
+    "000c  e2544001  subs r4, r4, #0x1",
+    "0010  1afffffd  bne 0x0000000c",
+    "0014  e8bd8010  pop {r4, pc}"
+  ],
+  "replaces": {
+    "plain": "00482de904b08de2a8d04de2a0000be5a4100be5a0301be5",
+    "stored": "ffb7d216fb4f721d572fb21d5ffff41a5beff41a5fcfe41a",
+    "prologue": "0xe92d4800 push {r11, lr}"
+  },
+  "note": "one call costs the table above; nothing is written to memory"
+}
