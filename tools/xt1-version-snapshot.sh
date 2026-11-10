@@ -13,7 +13,9 @@
 #
 #   1. bcdDevice from the USB descriptor, read through sysfs. This is the kernel's read of
 #      what the camera announced, with no PTP session and no libgphoto2 in the path. F035
-#      used exactly this: 53 enumerations, every one bcdDevice=5.52.
+#      used exactly this: 53 enumerations, every one bcdDevice=5.52. That figure is the
+#      kernel's LOG line, which formats the BCD word as %x.%02x; the sysfs file itself
+#      holds the raw digits, "0552", so it is decoded below before anything is compared.
 #   2. "device version:" from the PTP DeviceInfo, through libgphoto2's debug summary.
 #      Independent code path, same claim, so agreement between them is worth something.
 #
@@ -95,7 +97,23 @@ xt1-release-camera 2>/dev/null || pkill -x gvfsd-gphoto2 2>/dev/null || true
 sleep 1
 
 # ---- source 1: the USB descriptor ------------------------------------------------
+# /sys/.../bcdDevice is the descriptor's BCD word as bare hex digits, no dot: 0x0552 reads
+# as "0552". libgphoto2 says "5.52" and the kernel's journal line says "5.52" for the same
+# device. Comparing "0552" with "5.52" as strings scores two sources that AGREE as a
+# disagreement -- which is what the first real run of this script did on 2026-11-10.
+# Decode the way the kernel does, and keep the raw form in the log so the decoding is
+# auditable rather than a silent fudge.
+bcd_to_version() {
+    local raw="${1:-}"
+    if printf '%s' "$raw" | grep -qiE '^[0-9a-f]{4}$'; then
+        printf '%d.%s' "$((16#${raw:0:2}))" "${raw:2:2}"
+    else
+        printf '%s' "$raw"
+    fi
+}
+
 BCD=""
+BCD_RAW=""
 {
     echo "### lsusb"
     lsusb 2>/dev/null | grep -i "04cb" || echo "(no 04cb device on the bus)"
@@ -107,10 +125,12 @@ BCD=""
         d="$(dirname "$dev")"
         echo "device      : $d"
         echo "idProduct   : $(cat "$d/idProduct" 2>/dev/null)"
-        echo "bcdDevice   : $(cat "$d/bcdDevice" 2>/dev/null)"
+        raw="$(tr -d '[:space:]' < "$d/bcdDevice" 2>/dev/null || true)"
+        echo "bcdDevice   : $raw -> $(bcd_to_version "$raw")"
         echo "manufacturer: $(cat "$d/manufacturer" 2>/dev/null)"
         echo "product     : $(cat "$d/product" 2>/dev/null)"
-        BCD="$(cat "$d/bcdDevice" 2>/dev/null)"
+        BCD_RAW="$raw"
+        BCD="$(bcd_to_version "$raw")"
     done
 } > "$OUT/02-bus.txt" 2>&1
 
@@ -170,6 +190,7 @@ versionish "$DEVINFO" && DEV_OK=1
 {
     echo "### sources"
     echo "bcdDevice (kernel, USB descriptor) : ${BCD:-<none>}"
+    echo "bcdDevice raw (sysfs, undecoded)    : ${BCD_RAW:-<none>}"
     echo "device version (PTP DeviceInfo)    : ${DEVINFO:-<none>}"
     echo "bcdDevice parseable               : $([ "$BCD_OK" = 1 ] && echo yes || echo NO)"
     echo "device    parseable               : $([ "$DEV_OK" = 1 ] && echo yes || echo NO)"

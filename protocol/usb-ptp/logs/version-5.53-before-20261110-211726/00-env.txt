@@ -1,0 +1,6 @@
+### snapshot
+label       : 5.53-before
+when        : 2026-11-10T21:17:26+01:00
+git         : 0ed77b1 Record the 5.53 baseline attempt: no 04cb device on the bus
+wrapper     : /home/thegodworm/Projects/XT1-Revival/xt1-revival/tools/bin/xt1-gphoto2
+output      : /home/thegodworm/Projects/XT1-Revival/xt1-revival/protocol/usb-ptp/logs/version-5.53-before-20261110-211726

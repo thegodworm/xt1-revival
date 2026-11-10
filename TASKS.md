@@ -894,7 +894,8 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       fails on unlisted files. Real tree: five directories hold. Four deliberate faults — an edited
       byte, a renamed directory, a stray `.DAT`, a stray `.bin` — each fail it with exit 1.
 - [x] **Version snapshot step in the flash procedure** — `tools/xt1-version-snapshot.sh 5.53-before|5.53-after`:
-      records `bcdDevice` from the USB descriptor (sysfs, no PTP) and `device version:` from the PTP
+      records `bcdDevice` from the USB descriptor (sysfs, no PTP; the raw `0552` word decoded to
+      `5.52` the way the kernel's log line does) and `device version:` from the PTP
       `DeviceInfo` (libgphoto2 debug), runs the `D073` holder check, releases gvfs with `pkill -x`,
       redacts the serial, distinguishes "agreed", "one source only" and "sources disagree", and
       appends a line per run to `protocol/usb-ptp/logs/versions.tsv` so before and after are read

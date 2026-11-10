@@ -85,8 +85,9 @@ tools/xt1-version-snapshot.sh 5.53-after    # same rung, after the card comes ou
 
 It records two independent sources into `protocol/usb-ptp/logs/version-<label>-<time>/`:
 `bcdDevice` from the USB descriptor read through sysfs (the kernel's account, no PTP
-involved — the same figure `F035` found in 53 consecutive enumerations), and `device
-version:` from the PTP `DeviceInfo` through libgphoto2. It runs the `D073` holder check
+involved — the sysfs file holds the raw BCD digits `0552`, which the script decodes to `5.52`
+exactly as the kernel's own log line does, the same figure `F035` found in 53 consecutive
+enumerations), and `device version:` from the PTP `DeviceInfo` through libgphoto2. It runs the `D073` holder check
 first and refuses if another process holds the body, releases gvfs with `pkill -x`, redacts
 the serial, and exits `76` when there is no `04cb` device rather than guessing. Each run also
 appends one line to `protocol/usb-ptp/logs/versions.tsv`, so a pair is read side by side in a
