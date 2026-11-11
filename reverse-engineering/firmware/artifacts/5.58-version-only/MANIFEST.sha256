@@ -1,0 +1,5 @@
+0b38321d104097ec87e21ff1855de89516ebc2280ae4c25762cd5ec350e08b0c  FWUP0005.DAT
+# Stock 5.52 payload, stock checksum field, version2 0x52 -> 0x58.
+# payload: stock
+# Purpose (F053 §3): one change only, the version. Accepted => the field does not cover the header.
+# Refused => it does, and every field we have ever computed omitted the header delta.
