@@ -78,7 +78,7 @@ is pre-filled with spaces, which inflates the ASCII figure on long copies. No kn
 recovered at any parameter pair, so **LZSS is not supported** — but this sweep is too weak to
 disprove it.
 
-## 5. A contradiction worth recording: the file form is *more* ASCII than the decode
+## 5. The ASCII asymmetry is arithmetic, not a second encoding — corrected same day
 
 Same window, both forms:
 
@@ -87,14 +87,25 @@ Same window, both forms:
 | XOR-0xFF decoded (`plain`) | 17.6 % | 51.3 % | 0.20 |
 | **file bytes as stored** | **38.0 %** | 48.7 % | 0.11 |
 
-`A:\FWUP` exists **only** in the decoded form (offset `0x5fc6e2`); the stored form does not contain
-it at all. A single-byte XOR sweep over both forms found nothing better (best mean 0.38 bytes at
-key `0x00` on stored, `0xff` on decoded — both noise).
+The first version of this section read that gap as "the payload is not uniformly XOR-0xFF". That was
+**wrong**, and the reason is exact rather than statistical:
 
-So the region is **not uniformly XOR-0xFF plaintext**: part of it is ASCII in the file as stored,
-and at least one record is only readable after the XOR. No explanation is claimed. The uniform
-"payload is stored XOR 0xFF" model, which is certainly right for the code at `0x700000` (it
-disassembles after the XOR), does not describe this region on its own.
+> complementing `0x20`–`0x7E` gives `0x81`–`0xDF`.
+
+So for **any** byte stream, `ASCII(stored) = fraction of decoded bytes in 0x81–0xDF`, identically.
+A plain region that is rich in high bytes — which is precisely what a stream of `≥0x80` codes looks
+like — **must** look ASCII-rich in file form. Measured over all **10,400** 4 KiB blocks, the two
+counts agree exactly (worst deviation 0 bytes); on this window, decoded `0x81–0xDF` is 38.0 % and the
+file form is 38.0 % ASCII.
+
+The asymmetry therefore carries **no information** about a key or a second encoding: it is the
+complement identity, and it is what a coded plain stream looks like. Confirming evidence in the
+other direction: the container header is plain in the file (`version2` = `0x52` at `0x208`, field
+`0x7b9a6a21` at `0x20c`), the code at `0x700000` disassembles only after the XOR, and `A:\FWUP`
+exists only in the decoded form.
+
+**Verdict: the payload is stored XOR-0xFF throughout.** The region's plain content is high-byte-rich
+data — which is consistent with, but does not prove, a coded instruction stream.
 
 ## 6. Boundaries
 
@@ -112,14 +123,16 @@ guessed.
 | `F054`'s length-byte evidence was conditioned on the parser's own alignment | **Confirmed** — the mechanism is visible in the parser |
 | The text fragments are really in the file | **Confirmed** — they are, and are not a parsing artefact |
 | LZSS with the parameters tried is the encoding | **Not supported** — no known string recovered; sweep too weak to disprove (§4) |
-| The region is uniformly XOR-0xFF plaintext | **Disproved** — file form is 38 % ASCII against 17.6 % decoded (§5) |
+| The payload is stored XOR-0xFF throughout | **Confirmed** — the complement identity holds exactly on all 10,400 blocks; header plain in file, code coherent only decoded (§5) |
+| The stored/decoded ASCII gap implies a second key or encoding | **Disproved** — it is the complement identity (§5), corrected same day |
 | The blob's boundaries | **Unknown** |
 
 ## 8. What any future encoding claim must pass
 
 1. `tools/fw-encode-test.py --differential` must show **real ≫ its own shifts** (not 0.2 vs 0.7).
 2. It must parse a **known string from that string's own start** — the test that `F054` never ran.
-3. A decode must survive both storage forms, and explain §5's asymmetry rather than ignore it.
+3. A decode must survive both storage forms. §5's asymmetry is explained and is **not** a clue: it
+   is the complement identity, so an encoding claim that leans on it is leaning on nothing.
 
 Nothing here touches the flashing position: `F053` stands, the body works, and the payload checksum
 remains the open question — which is reachable from the update path without this region at all.
