@@ -951,6 +951,13 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       so a copy would have nothing to fix. Surviving mechanism: **base loaded once, then `add`
       scaled index** — a *different* search from any tried so far, and it does not need string
       references at all.
+- [x] **Scaled-index search run — not found** (`F064`). 8 loose matches, both checked are false
+      positives: `0x70de3c` is a **numeric parser** (`add r1,r1,r1,lsl #2` = ×9, `'-'`/`' '` digit
+      checks), and `0x21c1c4` is **data** (1 ARM / 3 Thumb pushes per 64 KiB; its "table" at
+      `0xa382a0` is packed ASCII, not pointers). **0 verified instances.** Two detector bugs named:
+      the ARM `add` mask accepted `rn == rm`, and the table test compared an *offset* against a
+      *vaddr*. Stricter spec recorded in `F064` §5. The P2P consumer stays **Unknown**; no further
+      string-side probing without that spec being satisfied.
 - [x] **Correct vendor file name established**: X-series bodies scan for the vendor name for the
       model (`FWUP0005.DAT`) in the card root — *not* `FPUPDATE.DAT`, which is the older FinePix
       convention. A mis-named file is simply not offered.

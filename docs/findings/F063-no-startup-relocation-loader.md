@@ -61,6 +61,11 @@ Finding *that* is a different search from every one tried so far — it looks fo
 rather than for a reference to a particular string — and it does not depend on the ISA census being
 complete, only on the load-and-scale idiom existing in either encoding.
 
+> **Followed up, 2026-11-11 (`F064`).** The search was run and returned **0 verified instances**:
+> of 8 loose matches, one is a multiply-by-9 arithmetic idiom and one is data whose "table" is
+> packed ASCII. The prediction above therefore remains a hypothesis, not a mechanism established
+> here.
+
 ## 5. Confidence
 
 - **Confirmed:** the three result counts (69,914 / 644,315 / 2), and that the two descriptor
