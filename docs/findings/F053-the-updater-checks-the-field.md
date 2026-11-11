@@ -2,12 +2,15 @@
 
 - **Date:** 2026-11-11
 - **Milestone:** rung 1 / rung 2 aftermath — flashing re-examined
-- **Status:** the image that isolated the field was refused. Nothing is being flashed until the
-  arithmetic question below is answered by one further controlled image.
+- **Status:** answered on the body. The payload-edited images were refused, the field-only control
+  was refused, and the **stock-payload, stock-field, version-only** image was **accepted**
+  (2026-11-11). The field therefore does not cover the header. What it does cover is still open.
 - **Headline:** a **stock payload** with a checksum field off by `+0x1000` is refused in seconds. So
   the field is not decorative — the body computes something and compares. Every payload-edited image
   this project has produced preserved `K = field − Σ(plain payload)` exactly, and every one of them
-  was refused too, so the quantity the body computes is **not** `Σ(plain payload) + K`.
+  was refused too, so the quantity the body computes is **not** `Σ(plain payload) + K`. And because
+  an image whose only change was `version2` was accepted with the field untouched, the field is a
+  function of the **payload alone**.
 
 ## 1. The experiment that settled it
 
@@ -60,6 +63,29 @@ Both outcomes are informative and the image is stock code either way, so it cann
 It also re-tests rung 1, whose "completion" was reported before the owner observed that updates only
 take seconds — a claim `F051` has already had to downgrade once.
 
+### The result, 2026-11-11: **accepted**
+
+`5.58-version-only` (`0b38321d…`) was offered as `NEW 5.58`, ran to completion, and the body works.
+The version screen afterwards still reads **5.52**, which is the stock payload's own number (`F051`).
+
+**Provenance, stated plainly:** the acceptance, the working body and that screen reading are the
+owner's report. No `xt1-version-snapshot.sh` run and no `versions.tsv` ledger row exist for this
+rung yet, so unlike rung 1 this result is not instrumented from the host side. Taking one `-after`
+snapshot would put it on the same footing; until then it is **Observed by report**, not measured.
+
+This is the first **modified** container this body has ever taken. What it settles:
+
+- **The field does not cover the header.** `0x208` moved `0x52` → `0x58` and the untouched stock
+  field was still accepted. The "field covers the header" branch of §2 is **Disproved**.
+- **`version2` is not protected data** — the updater uses it as the comparison number and forgets
+  it, exactly as `F051` §5 inferred from the flat reported version.
+- **Rung 1's reading stands**: a version-only image is a legitimate container, and its completion
+  was a real acceptance rather than an artefact.
+
+What it does **not** settle: whether the payload-edited refusals were the field's value under a
+payload-only function, or a separate payload-integrity gate (§2's explanation 2, now in its
+payload-only form). Both are questions about the payload, not the header.
+
 ## 4. Confidence
 
 - **Confirmed:** the refusal of a stock-payload image whose only defect is the field; the refusals of
@@ -71,3 +97,9 @@ take seconds — a claim `F051` has already had to downgrade once.
   data; whether any image has ever been written by this body.
 - **Not claimed:** that `F048` is wrong about the *patched models it was derived from* — only that it
   does not describe this body's check, as demonstrated by `5.57-bad-field`.
+- **Observed, by owner report (added 2026-11-11):** a container whose only change is `version2`,
+  carrying the stock checksum field, is accepted; the body survives and works; its screen still
+  reads `5.52`. Not yet corroborated by a host-side snapshot — see the provenance note in §3.
+- **Disproved (added 2026-11-11):** that the checksum field covers the header.
+- **Still Unknown (added 2026-11-11):** the payload function, and whether a payload edit is refused
+  for its field's value or by a separate payload-integrity check.

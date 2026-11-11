@@ -861,6 +861,15 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       same tool that matches the upstream patcher byte for byte.
 - [x] **Rollback image staged** — `artifacts/5.55-stock-payload/FWUP0005.DAT`: stock code under a
       higher version, because the updater will not reinstall a version it already has.
+- [x] **A modified container was accepted by the body** — `artifacts/5.58-version-only/FWUP0005.DAT`
+      (`0b38321d…`): stock payload, **stock checksum field**, `version2` `0x52` → `0x58`. Offered as
+      `NEW 5.58`, completed, the body works, and the screen still reads `5.52`. First modified image
+      this body has ever taken, and it answers `F053`: the field does not cover the header. What
+      remains is the payload function, or a separate payload-integrity gate.
+- [x] **Message table decoded** — `tools/fw-strings.py` (`--self-test` passes): records are
+      `[code ≥ 0x80][attr][len][literal]`, NUL-terminated. Recovers `A:\FWUP…`, `\FAUPxxxx`,
+      `FPUPDATE.`, `FwVupInfo`, `Version`, `Drive path is not specified`. There is no literal `FWUP`
+      string to grep, so "follow the string to the updater's code" is dead as a plan (`F054`).
 - [x] **Correct vendor file name established**: X-series bodies scan for the vendor name for the
       model (`FWUP0005.DAT`) in the card root — *not* `FPUPDATE.DAT`, which is the older FinePix
       convention. A mis-named file is simply not offered.

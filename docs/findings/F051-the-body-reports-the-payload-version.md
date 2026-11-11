@@ -75,6 +75,11 @@ them, which is a stranger model than "the report comes from elsewhere".
 The cheap offline next step is (1): search the payload for the ASCII `5.52` and the binary `0x0552`
 in plausible structures and see whether a candidate exists that a later rung could move.
 
+A name for such a structure has since turned up. Decoding the firmware's tokenised message table
+(`F054`) recovers a record at `0x00601570` containing `Version` and **`FwVupInfo`**, and `FwVupInfo`
+reads like a firmware-version structure rather than a UI label. It is a name in a data table, not a
+consumer — nothing yet shows what reads it — but it is the first concrete candidate for (1).
+
 ## 5. The gate probe, run 2026-11-11: the body keeps no version of its own
 
 The same card went back in and the version screen was read **without confirming**:
@@ -104,5 +109,8 @@ listing that cannot show a non-media object, not evidence of anything.
   message.
 - **Unknown:** the exact source of the reported number; whether the update rewrote every block;
   whether a patched payload (rung 2) is accepted or boots.
+- **Observed (added 2026-11-11):** a second container — `5.58-version-only`, stock payload, stock
+  checksum field, `version2` `0x58` — was accepted, and the body still reports `5.52`. A second
+  independent flat pair with a different `version2`, which is what the §2 inference predicts.
 - **Not claimed:** that the checksum arithmetic is accepted — this image did not move the checksum
   field, so `F048`'s rule is still untested against the body.

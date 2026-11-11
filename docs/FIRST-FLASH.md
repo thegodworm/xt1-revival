@@ -158,6 +158,12 @@ the first half of row three is **Confirmed** — but the reported number is not 
 we moved (`F051`). Row three's "reports 5.53" half is **Disproved**, and with it the assumption
 that these pairs track the ladder.
 
+**Measured 2026-11-11, second run — `5.58-version-only`.** Offered as `NEW 5.58`, completed, body
+works, screen still `5.52`. That was the first **modified** container this body has ever accepted:
+stock payload, stock checksum field, only `0x208` moved. It settles the discriminator in `F053` §3 —
+the checksum field does not cover the header — and it means a container with a moved version byte is
+a safe, repeatable thing to flash. Payload edits are still refused, and are still the open question.
+
 ## The ladder, and the snapshot for each rung
 
 ```
