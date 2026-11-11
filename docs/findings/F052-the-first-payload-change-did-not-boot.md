@@ -40,18 +40,23 @@ body.
 ## 3. Two readings, and how to separate them
 
 **(A) The updater rejected the image.** It read the container, disliked something — most plausibly
-the shifted checksum field, which is the only thing here that `F048` has never had tested against
-the body — and left the installed code untouched. Predictions: **no** clock/language reset, **no**
-completion message, and the version screen still offers `NEW 5.54` from the card.
+the shifted checksum field, which `F048` has never had tested against the body — and left the
+installed code untouched. Predictions: no completion message, an error or a return to the menu, and
+stock code still running.
 
-**(B) The updater wrote the image.** The stub is sitting at `0x009f9244` and has not hurt anything
-because that function is never called on the paths used so far. Predictions: the clock/language
-**did** reset (this body's post-update signature, seen on rung 1), a completion message appeared, and
-the camera works exactly as before because a delay loop in an uncalled function is invisible.
+**(B) The updater wrote the image.** The stub sits at `0x009f9244` and has not hurt anything because
+that function is never called on the paths used so far. Predictions: the completion message appeared,
+the camera behaves exactly as before, and a delay loop in an uncalled function is invisible.
 
-The discriminating question is therefore the **settings reset**, and it costs nothing to answer. A
-snapshot is worth taking either way, but note it will read `5.52` under both readings (`F051`), so it
-cannot decide this on its own.
+**The settings reset, which was going to decide this, is withdrawn.** On both rungs the settings
+looked unchanged (owner, 2026-11-11), so no setting change carries information on this body. What is
+left is thin — whether a completion message was seen — and `5.54-after` will read `5.52` under either
+reading (`F051`), so it documents the state rather than deciding it.
+
+**The decisive test is a payload-visible one:** locate where the reported `5.52` actually lives in the
+payload, change only that, and flash it. If the body then reports the new string, the write happened
+and the version's source is known; if it still reports `5.52`, either the write did not happen or that
+string is not the source. Either answer is worth more than every question in this section.
 
 ## 4. What is still true
 
@@ -81,9 +86,8 @@ route back to stock behaviour if a later rung misbehaves, and service mode remai
 
 ## 7. Next action
 
-1. **Answer the reset question:** did the clock and language reset when this update finished, as they
-   did on rung 1? That alone picks (A) or (B).
-2. **Take `5.54-after`** with the body in `MTP(PTP)` — recorded for the pair regardless of which
-   reading holds.
-3. Only then decide: under (B) the ladder continues from a body that is running a modified payload;
-   under (A) the checksum rule needs a control image before any further payload work.
+1. **Take `5.54-after`** with the body in `MTP(PTP)` — for the record; it reads `5.52` either way.
+2. **Find the reported version in the payload** (`F051` §4) and flash an image that changes only that
+   string. This is the one experiment that separates "written" from "rejected" without a screen.
+3. Under (A) — no write — the checksum rule needs a control image with a deliberately wrong field
+   before any further payload work.

@@ -917,8 +917,9 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       **Rung 2, same day: `5.54-stub` did not brick it, and whether it was written is open.** The
       owner first reported the body broken, then found it powers on and shoots. So the first payload
       change was either **rejected** by the updater (stock code still running) or **written** and the
-      24-byte stub at `0x009f9244` is harmless so far (`F052`). The clock/language reset question and
-      the `5.54-after` snapshot separate the two, and nothing further is flashed until they do.
+      24-byte stub at `0x009f9244` is harmless so far (`F052`). The settings did **not** visibly reset
+      on either rung, so that signal is withdrawn; the decisive test is a payload edit to the version
+      string the body reports, not another screen.
       **Card prepared 2026-11-11 (after a false alarm on 2026-11-10).** Through the hub reader the
       same card failed reads on `p1`'s first block and the backup GPT and dropped off the bus; in
       the laptop's own SD slot it mounts with no I/O errors, so the hub was the fault, not the

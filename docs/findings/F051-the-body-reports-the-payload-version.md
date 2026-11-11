@@ -18,8 +18,9 @@
    sha256 re-read from the medium after an unmount/remount.
 3. Cable out, card in, power on holding `DISP/BACK`: the screen offered `CURRENT 5.52` / `NEW 5.53`
    — the file's version is read and compared, and it is above the body's.
-4. Update run to the completion message; **clock and language reset afterwards**, which is this
-   body's known post-update effect (`RECOVERY.md`, Step 3).
+4. Update run to the completion message. The clock/language reset was reported at the time and then
+   **withdrawn**: on both rungs the settings looked unchanged (owner, 2026-11-11). No setting change
+   is evidence of anything on this body, so the completion message carries the claim alone.
 5. Card back over PTP: the root holds **no files**. *Retracted, see §5:* this was read as "the
    updater consumed the file", and that is not supportable — PTP exposes media objects, not
    arbitrary files on the card, and the version screen still offers 5.53, which requires the file
@@ -38,10 +39,11 @@ Three channels, one answer, after an update that demonstrably ran.
 the write path ran to completion without bricking the body. This was rung 1's purpose and it is
 answered.
 
-**The reported number is not `version2` — Confirmed for this rung.** The competing explanation,
-"the update silently did nothing", is not supported by the evidence: the update reached its
-completion message and reset the clock and language, and a file the body rejected would never have
-got that far. It cannot be excluded with certainty that the body wrote identical content and
+**The reported number is not `version2` — Inferred, not Confirmed.** The competing explanation,
+"the update silently did nothing", now has thin support to defeat: a completion message, which the
+updater is assumed to produce only after a write cycle. The settings reset offered as a second
+support has been withdrawn (§1.4). The flat reading itself is **Observed**; the explanation for it
+is an inference, and §4's payload-version experiment is what would settle it. It cannot be excluded with certainty that the body wrote identical content and
 skipped the version record, but that requires an updater that compares versions and then ignores
 them, which is a stranger model than "the report comes from elsewhere".
 
@@ -90,13 +92,16 @@ listing that cannot show a non-media object, not evidence of anything.
 
 ## 6. Confidence
 
-- **Confirmed:** completion message and settings reset (owner, observed); `5.52` from the body's
-  screen, the USB descriptor and the PTP `DeviceInfo`; the ledger row; the gate probe still offering
-  5.53; the body survived and still enumerates.
+- **Confirmed:** `5.52` from the body's screen, the USB descriptor and the PTP `DeviceInfo` after
+  the update attempt; the ledger row; the gate probe still offering 5.53; the body survived and
+  still enumerates.
+- **Observed:** a completion message at the end of the update (owner) — the only remaining sign that
+  anything was written, since the settings reset was withdrawn.
 - **Retracted:** "`FWUP0005.DAT` absent from the card over PTP" — a PTP listing cannot see a
   non-media file, and §5 shows the file is still being read from the card.
 - **Inferred:** `version2` is the updater's comparison field only; the reported version is derived
-  from the payload.
+  from the payload. This is the finding's headline and it is an inference, resting on one completion
+  message.
 - **Unknown:** the exact source of the reported number; whether the update rewrote every block;
   whether a patched payload (rung 2) is accepted or boots.
 - **Not claimed:** that the checksum arithmetic is accepted — this image did not move the checksum
