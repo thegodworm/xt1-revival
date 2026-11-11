@@ -4,9 +4,9 @@
 - **Milestone:** first flash, rung 1 (container test) — performed on the body
 - **Status:** the update completed and the body survived. Nothing in the payload was changed; the
   only byte moved was the header's `version2` at `0x208` (`0x52` → `0x53`).
-- **Headline:** the updater installed a container whose version we raised, reported success, reset
-  its settings and consumed the file — and the body still says **5.52** on its own screen, in the
-  USB descriptor and in the PTP `DeviceInfo`. So `version2` is what the updater **compares**, not
+- **Headline:** the updater installed a container whose version we raised and reported success —
+  and the body still says **5.52** on its own screen, in the USB descriptor and in the PTP
+  `DeviceInfo`. So `version2` is what the updater **compares**, not
   what the body **reports**. The ladder's `-after` numbers were a prediction, and it was wrong.
 
 ## 1. What happened, in order
@@ -39,9 +39,9 @@ the write path ran to completion without bricking the body. This was rung 1's pu
 answered.
 
 **The reported number is not `version2` — Confirmed for this rung.** The competing explanation,
-"the update silently did nothing", is not supported by the evidence: a completion message, a
-settings reset and a consumed file all happened, and they are three separate effects of a real
-update cycle. It cannot be excluded with certainty that the body wrote identical content and
+"the update silently did nothing", is not supported by the evidence: the update reached its
+completion message and reset the clock and language, and a file the body rejected would never have
+got that far. It cannot be excluded with certainty that the body wrote identical content and
 skipped the version record, but that requires an updater that compares versions and then ignores
 them, which is a stranger model than "the report comes from elsewhere".
 
