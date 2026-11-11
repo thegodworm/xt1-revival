@@ -141,3 +141,18 @@ image turned away, and the first whose edit was a single byte in a string rather
 wording was captured, so the gate stays unnamed, and the model string could not be read back: the
 host-observable probe is **unrun**, not answered. Every payload-edited image so far has failed at the
 same unnamed gate, which is why the next image changes no payload at all.
+
+**And the control was refused too, in seconds.** `5.57-bad-field` has a stock payload — byte-identical
+in all 42,598,940 bytes — and differs from stock in exactly two header bytes: `version2` and the
+checksum field, the latter off by `+0x1000` on purpose. It was turned away as fast as the payload
+edits were.
+
+That settles the question §9 was built to ask: **the header checksum field is checked.** The body
+computes something over the file and refuses a field it disagrees with. Since every payload-edited
+image preserved `K = field − Σ(plain payload)` exactly, and every one of them was refused, the
+quantity the body computes is **not** that one. `F048`'s delta rule is therefore not this body's
+arithmetic — the rule is only guaranteed to reproduce fields for images whose payload never moves,
+which is precisely the case where it was never tested.
+
+This leaves one known-good sample to work from: stock `FWUP0005.DAT`, field `0x7b9a6a21`. Any candidate
+formula must reproduce that value exactly, with no invented constant.
