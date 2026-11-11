@@ -927,6 +927,14 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       delta is image-wide (**Inferred**). Consequence: the card-path zeros under that delta are a
       **real negative**, not a coordinate error; and the secondary region is the WiFi/P2P stack,
       so the card loader is unlikely to be there.
+- [x] **Payload mapped by subsystem; string tables are walked, not loaded** (`F061`). 448 string
+      references resolve under the image-wide delta: everything below `0x700000` points at
+      **WiFi/P2P** text (`p2p_group_client:`, `p2p_primary_device_type=` → wpa_supplicant-shaped,
+      **Inferred**), the main module owns font (`0x800000`), sqlite (`0xa80000`+) and the WiFi
+      message block (`0xa00000`, 192 inbound). **119 of 120** P2P slots have **no ldr site**, so the
+      block is a logging framework's message table reached by table base + index. Consequence: a
+      missing site proves nothing, but `F057`'s **zero slots** for the card path still means not
+      even a table entry points at those strings.
 - [x] **Correct vendor file name established**: X-series bodies scan for the vendor name for the
       model (`FWUP0005.DAT`) in the card root — *not* `FPUPDATE.DAT`, which is the older FinePix
       convention. A mis-named file is simply not offered.
