@@ -1,0 +1,9 @@
+d068aeddc4f5f1ca1f6da317a52559462a369d004d380eff9cec99855bad532b  FWUP0005.DAT
+# NOT vendor stock, and NOT the rollback. X-T1 5.56: stock 5.52 payload with one byte changed in the
+# model string the body reports over PTP, version2 0x52 -> 0x56 (displays 5.56).
+#   file 0x000e0364  'X-T1' -> 'X-U1'   (model field at 0x000e0362, serial follows)
+# payload: modified
+# Purpose (F052 §8): the first probe whose answer arrives on the *host*. After flashing, a body in
+# MTP(PTP) reports its model in DeviceInfo; if --summary says X-U1 the updater wrote our payload.
+# No screen, no label-guessing, no key tables.
+# Built by: tools/fw-repack.py --set-version 5.56 --write payload+0xe0150=aa from stock 4cf56ba6…
