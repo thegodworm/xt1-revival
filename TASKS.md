@@ -901,6 +901,14 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       returned a **plateau** of neighbouring bases at 10/10, so it is **Invalid**, not negative.
       `F054`'s "this is the updater's filename" is **downgraded to Unknown**: its neighbours are
       printer strings and `A:\FWUP`/`1.DAT` are separate runs.
+- [x] **Update screens are indexed, not pointed at** (`F058`). The `UPDATE*` names sit in the
+      30-byte UI-state enum `0x830030..0x830918` (`FUNCLOCK` … `MAX`); base and every entry have
+      **0 slots**. Only one address in that window repeats, and it is the font table at `0x82d7b0`
+      (`FONT`, `SIZE`, `BITMAP`, …), whose real loader is a **length-keyed token dispatcher** with a
+      22-case jump table and `"2.2"`/`"2.1"` comparisons — not the updater. One of the two reported
+      "loaders" is data (Ghidra disassembles nothing at `0x0194dae8`), so `fw-strref.py` now says a
+      site must be disassembly-confirmed. Next angle: behaviour (the body refuses on demand) or the
+      `0x000000` secondary code, not another static string walk.
 - [x] **Correct vendor file name established**: X-series bodies scan for the vendor name for the
       model (`FWUP0005.DAT`) in the card root — *not* `FPUPDATE.DAT`, which is the older FinePix
       convention. A mis-named file is simply not offered.

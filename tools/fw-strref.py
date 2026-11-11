@@ -41,6 +41,11 @@ SCOPE, STATED RATHER THAN DISCOVERED LATER
   * Coincidence rate matters: there are ~10.6M words, so a SPECIFIC vaddr appears by chance about
     0.25% of the time. ONE slot is weak evidence; several slots, or a slot whose load site is
     inside a function, is not.
+  * A SITE IS NOT PROOF OF CODE. The second hop is an encoding match, and data matches `ldr
+    rd,[pc,#imm]` encodings too. Measured: of the two "loaders" reported for the font table at
+    0x82d7b0, Ghidra disassembles NOTHING at one of them (0x0194dae8; first instruction after it
+    is 0x0194dc7c) -- it is a data word. Confirm a site with `DumpDisasm` before calling it code,
+    which is what F058 does.
 """
 import argparse
 import struct
@@ -120,6 +125,8 @@ def resolve(words, idx, off, label):
             fs = function_start(words, o)
             fs_txt = f"function~0x{fs:06x}" if fs is not None else "function start not found"
             print(f"       site 0x{o:06x}  insn 0x{w:08x} -> r{rd}   {fs_txt}")
+        if sites:
+            print("       NOTE: an encoding match is not proof of code -- confirm with DumpDisasm;")
     return len(slots)
 
 
