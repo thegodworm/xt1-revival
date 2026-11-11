@@ -933,8 +933,16 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       **Inferred**), the main module owns font (`0x800000`), sqlite (`0xa80000`+) and the WiFi
       message block (`0xa00000`, 192 inbound). **119 of 120** P2P slots have **no ldr site**, so the
       block is a logging framework's message table reached by table base + index. Consequence: a
-      missing site proves nothing, but `F057`'s **zero slots** for the card path still means not
-      even a table entry points at those strings.
+      missing site proves nothing, but `F057`'s **zero slots** for the card path still means      not even a table entry points at those strings.
+- [x] **Logger not found, and the image is mixed ISA** (`F062`). The single ARM `ldr` site for a
+      P2P slot is **data** (ARM decode collapses after 4 instructions); a Thumb-aware re-scan finds
+      **6/132** candidates and the top one disassembles to `udf` and a Thumb-2 4-byte `pop` on an
+      **ARMv5T** core, so it is data too. **0 verified consumers.** The widening measured the real
+      result: WiFi stack and sqlite are **Thumb** (`0x180000` 69 vs 2; `0xa80000` 495 vs 151), the
+      main app is **ARM** (`0x700000` 231 vs 10). That **qualifies** every ARM-only census in
+      `F057`/`F059`/`F061`, and it **retracts** `F061`'s table-walker mechanism (largest slot run is
+      3 entries; nothing points at it). Next object: the startup relocation/loader, not more
+      string scanning.
 - [x] **Correct vendor file name established**: X-series bodies scan for the vendor name for the
       model (`FWUP0005.DAT`) in the card root — *not* `FPUPDATE.DAT`, which is the older FinePix
       convention. A mis-named file is simply not offered.

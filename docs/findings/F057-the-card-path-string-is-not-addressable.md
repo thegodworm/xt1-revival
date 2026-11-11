@@ -24,7 +24,12 @@ the same buckets:
 | `0xa00000` | 3,131 | 1,601 | main module |
 | `0xb00000` and above | **0** | ≤ 891 | data, never code |
 
-The important number is for the window this project has spent three passes on: **0 prologues in
+> **Qualified, 2026-11-11 (`F062` §2).** "Prologue" here means **ARM** prologue, and the image is
+> **mixed ISA**: `0x5f0000..0x600000` has 8 ARM pushes and **37 Thumb ones**. So the figures below
+> establish "no ARM prologues", not "no code". The region is still not shown to be code, but this
+> census could not have shown it either way.
+
+The important number is for the window this project has spent three passes on: **0 ARM prologues in
 `0x5fc000..0x600000`**, 3 in `0x5f0000..0x5f4000`. Whatever the `A:\FWUP` records are, they are not
 instructions and there is no code interleaved with them. `F056`'s "14,215 ARM prologues" belong to
 the **LZSS-decoded** stream, not to this region in place — the two must not be conflated.

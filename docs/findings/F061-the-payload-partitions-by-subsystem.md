@@ -65,6 +65,13 @@ The P2P strings are not generic labels; they are the debug text of a known codeb
 hostapd** identifiers. **Inferred:** the `0x000000`–`0x6FFFFF` region carries a wpa_supplicant
 derivative, which is why `F059` found no card loader there and no strings for one.
 
+> **Correction, 2026-11-11 (`F062`).** Two things in this section are wrong. First, the *scan* was
+> ARM-only, and the WiFi stack is **Thumb** — with Thumb included the figure is 126/132 without a
+> consumer, not 119/120, so the observation survives but its precision does not. Second, and worse
+> for the mechanism: the largest run of adjacent slots is **3 entries** and **no dword points at
+> that run**, so there is no table to walk. The "logging framework indexes a message table" reading
+> is **retracted**; what the 126 slots are consumed by is **Unknown**.
+
 ## 4. The mechanism that matters: 119 of 120 slots have no load site
 
 | measurement | value |
