@@ -914,6 +914,11 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       `5.52 → 5.53`, so the body keeps no version of its own and the file was never consumed.
       Container acceptance is **Confirmed**; payload work is now reachable and the remaining question
       is the checksum rule (`F048`).
+      **Rung 2, same day: the body did not boot after `5.54-stub`** — the first image with a modified
+      payload, 24 bytes at `0x009f9244` with the checksum shifted by −125. The owner powered it off
+      (`F052`). Nothing further is being flashed. The open questions, in order, are whether the body
+      powers on, whether it reaches service mode (`04cb:ff80`), and whether the "dead function"
+      premise for that address was ever true.
       **Card prepared 2026-11-11 (after a false alarm on 2026-11-10).** Through the hub reader the
       same card failed reads on `p1`'s first block and the backup GPT and dropped off the bus; in
       the laptop's own SD slot it mounts with no I/O errors, so the hub was the fault, not the
