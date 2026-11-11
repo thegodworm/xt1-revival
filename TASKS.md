@@ -909,6 +909,15 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       "loaders" is data (Ghidra disassembles nothing at `0x0194dae8`), so `fw-strref.py` now says a
       site must be disassembly-confirmed. Next angle: behaviour (the body refuses on demand) or the
       `0x000000` secondary code, not another static string walk.
+- [x] **Secondary code at `0x000000` surveyed — no card loader** (`F059`). The 747 prologues sit in
+      four blocks (`0x040000` 100, `0x050000` 89, `0x080000` 279, `0x0a0000` 279) and the region's
+      head is **not** a vector table. **0** card/update strings in `0x000000..0x200000`, so the
+      string chain has nothing to anchor on. `fw-find-base.py` finds **0 jump tables** -> base
+      unsolved, correctly reported as "nothing concluded". The header-offset cluster scan was
+      retired: its two best clusters (6-7 of 7 offsets, 23 accesses) are Ghidra's
+      `str r1,[r11,#-0x204]` — **negative stack-frame** displacements that mirror header offsets;
+      431 of 893 loose hits were negative. Strict filter leaves 7 clusters, none above 4 offsets,
+      kept as leads only. Cheapest next step: base-solve a `0x000000..0x300000` carve.
 - [x] **Correct vendor file name established**: X-series bodies scan for the vendor name for the
       model (`FWUP0005.DAT`) in the card root — *not* `FPUPDATE.DAT`, which is the older FinePix
       convention. A mis-named file is simply not offered.
