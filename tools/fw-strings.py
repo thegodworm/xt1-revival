@@ -23,7 +23,7 @@ codes, plain `strings` yields fragments like `indershutter:CLOSE` (the tail of
 WHAT IT IS NOT
 --------------
 A specification — and, since F056, not even a supported one. `tools/fw-encode-test.py` ran a
-full-stream parse and the grammar FAILED: it does not parse the `A:\FWUP` record from that
+full-stream parse and the grammar FAILED: it does not parse the `A:\\FWUP` record from that
 record's own start (0 of 135 bytes), and real data scores worse than a two-byte shift of itself.
 The text this tool prints is genuinely in the file, but the *alignment* it finds is chosen by the
 scanner, so treat the output as a SCRAPER's harvest, not as evidence about the encoding.
