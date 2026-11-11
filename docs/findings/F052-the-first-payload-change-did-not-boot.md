@@ -111,3 +111,27 @@ route back to stock behaviour if a later rung misbehaves, and service mode remai
   the host — rather than through a label we guessed at.
 - **Still true:** the body is healthy, and the image that did this is still on the card, so the same
   payload question can be asked again with a better observable and no new risk to the hardware.
+
+## 9. The timing, which may be the real answer
+
+- **Observed (owner, 2026-11-11):** an update attempt finishes in "some seconds", and the body
+  "just refuses if it sees a bad firmware".
+- **Why it matters:** writing 42.6 MB to the body's flash is not a few-seconds operation. A refusal
+  at validation is. So the two payload-changing rungs — `5.54-stub` and `5.55-label-probe` — most
+  likely **never wrote anything**, which explains the null label result without needing §8's
+  key-table explanation at all (both can be true; either is enough).
+- **What it does not settle:** rung 1 (`5.53-version-only`) changed no payload byte and no checksum
+  byte, so it is the one image that could have passed a payload-integrity check; its duration was
+  never measured. F051's reading of it therefore rests on a completion message alone — already
+  downgraded to **Inferred** there.
+- **Ranked explanations for a fast refusal of a payload-edited image:**
+  1. the header checksum field is checked with arithmetic that is not the delta rule we apply;
+  2. the payload carries its own per-section checksums or a signature, so *any* byte edit is
+     rejected regardless of the header;
+  3. the container is rejected for something else entirely (size, a field we did not identify).
+- **The experiment that separates (1) from (2):** a **stock-payload** image with a deliberately
+  wrong checksum field. Stock payload means every payload-integrity gate is satisfied; a wrong field
+  is the only thing wrong with it. Refused → the field is checked, and our arithmetic is the
+  problem. Accepted → the field is not checked at all, and the refusal is about payload integrity.
+  Built as `reverse-engineering/firmware/controls/5.57-bad-field/`, deliberately outside the artifact
+  root because it violates the tool's own invariant and must never pass the staging sweep.
