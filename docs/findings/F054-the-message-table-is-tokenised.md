@@ -14,6 +14,12 @@
   into the region statically and no boundary exists (§4 of this finding assumed an addressable
   table; `F055` disproves that). What is established here is the **encoding** and the text it yields,
   not a bounded table with a discoverable start.
+- **Grammar retracted, added after `F056`:** the `[code][attr][len][literal]` form described below
+  **fails its falsification test**. It parses **0 of 135** bytes of the `A:\FWUP` record from that
+  record's own start, and scores worse than a two-byte shift of the same bytes. The length-byte
+  agreement quoted in §2 was produced by a parser that chose its own alignment, so it is an artefact
+  of the search rather than a property of the data. The **text fragments are real**; the *encoding*
+  is Unknown. `tools/fw-strings.py` is a scraper, not a decoder.
 
 ## 1. Why the naive search failed
 
@@ -84,7 +90,7 @@ anyone who tries to decompress it.
 
 | Claim | Label |
 |---|---|
-| Messages are stored as `[code][attr][len][literal]` records | **Observed** — length byte agrees at every cited example; tool self-test round-trips |
+| Messages are stored as `[code][attr][len][literal]` records | **Disproved** — `F056` §2: 0 of 135 bytes parse from the record's own start, and real scores below its own 2-byte shift. The fragments are real; the grammar is not |
 | The updater's card path is a template beginning `A:\FWUP`, not a literal filename | **Confirmed** for the bytes; **Inferred** for the meaning |
 | `\FAUPxxxx` uses `x` as a wildcard | **Inferred** from the shape; unverified against code |
 | The region is a message/UI table, not updater logic | **Inferred** — sentence-cased diagnostics and UI names throughout |

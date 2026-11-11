@@ -22,7 +22,13 @@ codes, plain `strings` yields fragments like `indershutter:CLOSE` (the tail of
 
 WHAT IT IS NOT
 --------------
-A specification. The grammar is inferred from the bytes. So:
+A specification — and, since F056, not even a supported one. `tools/fw-encode-test.py` ran a
+full-stream parse and the grammar FAILED: it does not parse the `A:\FWUP` record from that
+record's own start (0 of 135 bytes), and real data scores worse than a two-byte shift of itself.
+The text this tool prints is genuinely in the file, but the *alignment* it finds is chosen by the
+scanner, so treat the output as a SCRAPER's harvest, not as evidence about the encoding.
+
+What remains true: every code is printed, nothing is silently dropped. So:
 
   * every code is printed, never dropped, so a reader can see what was not understood;
   * `--stats` reports how much of a region looked like text, so a sparse result is visible

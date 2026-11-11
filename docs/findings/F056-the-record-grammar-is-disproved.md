@@ -1,0 +1,125 @@
+# F056 — The record grammar is disproved, LZSS is not confirmed, and the boundaries are still not derived
+
+- **Date:** 2026-11-11
+- **Milestone:** rung 2 aftermath — settling what the coded blob is
+- **Status:** **negative result, and a retraction of `F054`'s central claim.** Offline only; no
+  camera contact. Tool: `tools/fw-encode-test.py` (`--self-test` passes).
+- **Headline:** the `[code][attr][len][literal]` grammar does not parse the very record it was
+  derived from — **0 of 135 bytes** from that record's own start — and it does no better on the real
+  bytes than on a two-byte shift of them (`6.5` vs `10.2` bytes mean clean run). A permissive
+  scanning parser had produced the "length byte agrees" evidence by choosing its own alignment, so
+  that evidence was conditioned on the answer. The encoding of the blob is **Unknown**, and no
+  boundary can be derived from a format that does not parse.
+
+## 1. The test, designed so that it can fail
+
+`tools/fw-encode-test.py` runs a **full-stream** parse: from a start offset, every byte must be
+either a NUL (record separator) or a complete unit `[code ≥ 0x80][attr][len][len printable bytes]`
+whose run ends exactly where the next code begins. The first byte that fits neither ends the run.
+The mean clean-run length is then compared against the same bytes under four transforms.
+
+This is asymmetric on purpose. Text-based structure dies under a one-byte shift. A permissive
+parser scores the same on noise as on data — so "real beats its own transforms" is the only outcome
+that would support the grammar, and anything else disproves it.
+
+## 2. Results — the grammar loses to its own shifted copies
+
+Window `0x5f0000..0x600000`, 64 sample starts:
+
+| variant | mean clean run (bytes) | best |
+|---|---|---|
+| **real** | **0.2** | 10 |
+| shift by 1 | 0.7 | 20 |
+| shift by 2 | 0.4 | 26 |
+| shift by 3 | 0.1 | 5 |
+| shuffled | 0.0 | 0 |
+| random | 0.0 | 0 |
+
+Restricted to the one 135-byte record that produced the grammar:
+
+| variant | mean | best |
+|---|---|---|
+| real | 6.5 | 52 |
+| shift by 1 | 1.0 | 8 |
+| **shift by 2** | **10.2** | **82** |
+| shuffled / random | 0.0 | 0 |
+
+**From the record's own start: 0 of 135 bytes.** The grammar cannot reproduce the thing it was
+built from. The best clean run found anywhere in `0x5fc000..0x600000`, over every start offset, is
+**193 bytes** at `0x5fe879`; across the payload only **246 of 10,400** 4 KiB blocks parse more than
+half (2.4%), which is the rate a permissive unit achieves on arbitrary bytes.
+
+## 3. Why `F054` was wrong, in a way this project has been wrong before
+
+`F054` reported that "the length byte checks out on every example". That was true, and it was
+worthless: the parser that produced it *skips* bytes until a unit fits, so it selects the alignment
+at which the length byte agrees. The agreement was an artefact of the search, not a property of the
+data — the same error class as `D019`/`D023`/`D027`, where a downstream observation was read as
+evidence about an upstream action.
+
+The text itself is real: `A:\FWUP`, `\FAUPxxxx`, `FPUPDATE.`, `FwVupInfo` are in the file. What is
+retracted is the **claim about how they are stored**. `tools/fw-strings.py` is therefore a
+**scraper**, not a decoder, and its docstring now says so.
+
+## 4. LZSS: not confirmed either
+
+Classic LZSS (flags byte, 8 tokens, 1 = literal, 0 = 12-bit offset + length) over the same 64 KiB:
+
+| ei/ej | output bytes | ASCII | contains `FWUP` |
+|---|---|---|---|
+| 12/4 | 515,559 | 54.9 % | no |
+| 11/4 | 515,559 | 54.9 % | no |
+| 12/5 | 894,983 | 41.6 % | no |
+| 11/5 | 894,983 | 41.6 % | no |
+
+Two honest caveats. The decoder **ignores `ei`** (the mask is computed and never applied), so the
+11/x rows are identical to the 12/x rows *by implementation*, not by evidence. And the ring buffer
+is pre-filled with spaces, which inflates the ASCII figure on long copies. No known string is
+recovered at any parameter pair, so **LZSS is not supported** — but this sweep is too weak to
+disprove it.
+
+## 5. A contradiction worth recording: the file form is *more* ASCII than the decode
+
+Same window, both forms:
+
+| form | printable ASCII | bytes ≥ 0x80 | mean clean run |
+|---|---|---|---|
+| XOR-0xFF decoded (`plain`) | 17.6 % | 51.3 % | 0.20 |
+| **file bytes as stored** | **38.0 %** | 48.7 % | 0.11 |
+
+`A:\FWUP` exists **only** in the decoded form (offset `0x5fc6e2`); the stored form does not contain
+it at all. A single-byte XOR sweep over both forms found nothing better (best mean 0.38 bytes at
+key `0x00` on stored, `0xff` on decoded — both noise).
+
+So the region is **not uniformly XOR-0xFF plaintext**: part of it is ASCII in the file as stored,
+and at least one record is only readable after the XOR. No explanation is claimed. The uniform
+"payload is stored XOR 0xFF" model, which is certainly right for the code at `0x700000` (it
+disassembles after the XOR), does not describe this region on its own.
+
+## 6. Boundaries
+
+Not derived, and not derivable from this grammar. The only edges available are statistical
+(`0x580000`–`0x680000` runs 16–32 % ASCII block to block), and `F055` already showed the coded
+stream runs straight through `0x5f0000`. **Unknown**, with the reason stated rather than a number
+guessed.
+
+## 7. Confidence
+
+| Claim | Label |
+|---|---|
+| The `[code][attr][len][literal]` grammar does not parse its own source record | **Observed** — 0 of 135 bytes |
+| That grammar is the blob's encoding | **Disproved** — worse than its own 2-byte shift (§2) |
+| `F054`'s length-byte evidence was conditioned on the parser's own alignment | **Confirmed** — the mechanism is visible in the parser |
+| The text fragments are really in the file | **Confirmed** — they are, and are not a parsing artefact |
+| LZSS with the parameters tried is the encoding | **Not supported** — no known string recovered; sweep too weak to disprove (§4) |
+| The region is uniformly XOR-0xFF plaintext | **Disproved** — file form is 38 % ASCII against 17.6 % decoded (§5) |
+| The blob's boundaries | **Unknown** |
+
+## 8. What any future encoding claim must pass
+
+1. `tools/fw-encode-test.py --differential` must show **real ≫ its own shifts** (not 0.2 vs 0.7).
+2. It must parse a **known string from that string's own start** — the test that `F054` never ran.
+3. A decode must survive both storage forms, and explain §5's asymmetry rather than ignore it.
+
+Nothing here touches the flashing position: `F053` stands, the body works, and the payload checksum
+remains the open question — which is reachable from the update path without this region at all.

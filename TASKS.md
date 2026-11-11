@@ -866,10 +866,13 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       `NEW 5.58`, completed, the body works, and the screen still reads `5.52`. First modified image
       this body has ever taken, and it answers `F053`: the field does not cover the header. What
       remains is the payload function, or a separate payload-integrity gate.
-- [x] **Message table decoded** — `tools/fw-strings.py` (`--self-test` passes): records are
-      `[code ≥ 0x80][attr][len][literal]`, NUL-terminated. Recovers `A:\FWUP…`, `\FAUPxxxx`,
-      `FPUPDATE.`, `FwVupInfo`, `Version`, `Drive path is not specified`. There is no literal `FWUP`
-      string to grep, so "follow the string to the updater's code" is dead as a plan (`F054`).
+- [x] **Readable text recovered; the grammar behind it disproved** — `tools/fw-strings.py` scrapes
+      `A:\FWUP…`, `\FAUPxxxx`, `FPUPDATE.`, `FwVupInfo`, `Version`, `Drive path is not specified`.
+      The `[code][attr][len][literal]` form proposed in `F054` failed `tools/fw-encode-test.py
+      --differential`: **0 of 135** bytes of the `A:\FWUP` record parse from its own start, and real
+      data scores *worse* than its own 2-byte shift (6.5 vs 10.2 bytes). LZSS recovers no known
+      string either. Encoding **Unknown**; the file form of the region is 38 % ASCII against 17.6 %
+      decoded, so the uniform XOR model does not describe it (`F056`).
 - [x] **No static route into the coded region** — `RangeRefs.java` finds **0** references into
       `0x5f0000`–`0x620000` from the `0x00700000` carve; no dword points at the `A:\FWUP` record; no
       offset constant exists; the stream runs straight through `0x5f0000` with no boundary and no
