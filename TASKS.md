@@ -918,6 +918,15 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       `str r1,[r11,#-0x204]` — **negative stack-frame** displacements that mirror header offsets;
       431 of 893 loose hits were negative. Strict filter leaves 7 clusters, none above 4 offsets,
       kept as leads only. Cheapest next step: base-solve a `0x000000..0x300000` carve.
+- [x] **Secondary base unsolvable, but the image is one linear space** (`F060`). Control on the
+      main module returns `0x0193ffb8` at 15.7× (tool is sound); `0x000000..0x300000` has **0**
+      usable jump tables, so that method has nothing to vote with. The prologue-anchor substitute
+      gives 4,090 candidate deltas — a **plateau**, so **Invalid**. The same scan settles the
+      question underneath: **208** dwords outside the main module resolve to main-module string
+      vaddrs under delta `0x0123ffb8` (chance ≈51), clustered on the P2P string block, so the
+      delta is image-wide (**Inferred**). Consequence: the card-path zeros under that delta are a
+      **real negative**, not a coordinate error; and the secondary region is the WiFi/P2P stack,
+      so the card loader is unlikely to be there.
 - [x] **Correct vendor file name established**: X-series bodies scan for the vendor name for the
       model (`FWUP0005.DAT`) in the card root — *not* `FPUPDATE.DAT`, which is the older FinePix
       convention. A mis-named file is simply not offered.
