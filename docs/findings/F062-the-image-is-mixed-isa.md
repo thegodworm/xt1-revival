@@ -69,10 +69,11 @@ compiled Thumb** inside it.
 Nothing verified. The two candidate mechanisms that remain, both consistent with 126/132 slots
 having no pc-relative consumer:
 
-- the pointer table is **copied/relocated at boot** and consumers index the copy (a base register
-  plus offset leaves no per-entry site), or
+- ~~the pointer table is **copied/relocated at boot** and consumers index the copy~~ — **not
+  supported**; `F063` searched three signatures of a boot copy and found none, and a linear image
+  needs no pointer relocation at all, or
 - the slots are **not a message table at all** but individual `const char *` globals initialised
-  from a data section, consumed through a base that is set up once.
+  from a data section, consumed through a **base loaded once and indexed** (no per-entry site).
 
 Distinguishing them needs the loader that copies data at startup, not more string scanning. That is
 a different object from the one this hunt started with, and it is where I would go next.

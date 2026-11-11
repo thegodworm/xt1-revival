@@ -943,6 +943,14 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       `F057`/`F059`/`F061`, and it **retracts** `F061`'s table-walker mechanism (largest slot run is
       3 entries; nothing points at it). Next object: the startup relocation/loader, not more
       string scanning.
+- [x] **No startup relocation loader** (`F063`). Three signatures searched and none fired: copy
+      loops **Invalid** (69,914 hits — Thumb `0xC8xx`/`0xC0xx` pairs match data); duplicated
+      pointer-bearing 128 B blocks **0 of 644,315** (alignment-limited: same stride class only);
+      `(src,dst,len)` descriptors into slot regions **2, both nonsense** (`src == dst`). Structural
+      reason it would not exist: `F060`'s linear delta means pointers are already correct in place,
+      so a copy would have nothing to fix. Surviving mechanism: **base loaded once, then `add`
+      scaled index** — a *different* search from any tried so far, and it does not need string
+      references at all.
 - [x] **Correct vendor file name established**: X-series bodies scan for the vendor name for the
       model (`FWUP0005.DAT`) in the card root — *not* `FPUPDATE.DAT`, which is the older FinePix
       convention. A mis-named file is simply not offered.
