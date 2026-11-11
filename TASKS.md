@@ -911,15 +911,13 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       Outcome decides whether payload work is even reachable.
       **Card prepared 2026-11-11 (after a false alarm on 2026-11-10).** Through the hub reader the
       same card failed reads on `p1`'s first block and the backup GPT and dropped off the bus; in
-      the laptop's own SD slot it mounts as `vfat` with no I/O errors, so the hub was the fault,
-      not the medium. The card carried 59 × 1 GiB `f3` test files (62,520,688,640 B, written
-      22:01→01:43, filling it to 100%), which were deleted to make room. `5.53-version-only` is
-      copied to the root as `FWUP0005.DAT` (42,599,472 B) and its sha256 was re-read from the
-      medium after an unmount/remount, matching the manifest (`0ba90a70…`). The card is then
-      unmounted and goes into the body for `FORMAT`, because the precondition in `FIRST-FLASH.md`
-      is a camera-formatted card and this one was PC-formatted (label `SDCARD`) — the format cycle
-      also shows the body can still write a card, which nothing else in this session established.
-      **The image must be copied again after that format**: the camera wipes the card, so the
-      verified copy above is not the one that flashes.
+      the laptop's own SD slot it mounts with no I/O errors, so the hub was the fault, not the
+      medium. It carried 59 × 1 GiB `f3` test files (62,520,688,640 B, written 22:01→01:43, filling
+      it to 100%), which were deleted. The body then formatted it (`FORMAT`, 11:03) — and that
+      format is **exFAT with 128 KiB clusters, not FAT32**: label `disk`, empty root, no `DCIM`.
+      That is the body's own choice, so it satisfies the precondition; `FIRST-FLASH.md` now says so
+      rather than assuming FAT32. `5.53-version-only` was copied to the root as `FWUP0005.DAT`
+      (42,599,472 B) and its sha256 re-read from the medium after an unmount/remount, matching the
+      manifest (`0ba90a70…`). The card is unmounted and ready to insert.
 - [ ] G3: install `fffw` and confirm the jig reads RAM/boot ROM on this body — the only
       plausible recovery route, and read-only.

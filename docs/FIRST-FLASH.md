@@ -65,6 +65,11 @@ below names the exact file rather than a download.
   do not start** — power-cycle, confirm it is stable, and try another day. This is the one
   precondition that is about this particular damaged body rather than about flashing in general.
 - **A card formatted in the camera** (`SET UP → USER SETTING → FORMAT`). Formatting erases it.
+  What the camera produces is whatever the body chooses: on 2026-11-11 this one formatted a 58.2 GiB
+  SDXC as **exFAT with 128 KiB clusters**, label `disk`, empty root, no `DCIM` — not the FAT32 that
+  older FinePix notes describe. "Formatted in the camera" is the requirement; the filesystem is the
+  body's call, so do **not** reformat it on the host to force FAT32. An empty root straight after a
+  format is normal here and is not evidence that the format failed.
 - **Do not** leave a computer attached for the update, and do not press any button during it.
 
 Expected and harmless: the clock and language reset, because this body's backup cell is failing
