@@ -86,8 +86,28 @@ route back to stock behaviour if a later rung misbehaves, and service mode remai
 
 ## 7. Next action
 
+0. **Find a host-observable string** — something the body reports over PTP (`DeviceInfo`, summary)
+   that also exists in the payload as plain text. Changing one byte of that is a probe whose result
+   arrives on this desk as data, with no screen and no label-guessing involved.
 1. **Take `5.54-after`** with the body in `MTP(PTP)` — for the record; it reads `5.52` either way.
 2. **Find the reported version in the payload** (`F051` §4) and flash an image that changes only that
    string. This is the one experiment that separates "written" from "rejected" without a screen.
 3. Under (A) — no write — the checksum rule needs a control image with a deliberately wrong field
    before any further payload work.
+
+## 8. The 5.55 label probe, 2026-11-11: no visible change
+
+- **Image:** `5.55-label-probe`, sha256 `321de7c0…fd05`, four bytes from stock — version `0x55`,
+  the checksum field (`+22`), `_BODY` → `_BODX` at file `0x2907cd`, `FORMAT` → `FORMXT` at `0x82fb7c`.
+- **Observed after the update:** the body boots normally and works; the label on the version screen
+  still reads `BODY`; the `SET UP` item still reads `FORMAT`; the reported version is still `5.52`.
+- **What it does not establish:** whether the updater wrote. Two readings stay live — it did not
+  write, or it wrote and both edited strings are *keys* in a resource-name table rather than rendered
+  text. The surrounding bytes argue for the second: `_BODY` and `_LENS` sit among `VER`, `ANNOU` and
+  a neighbouring `ANGUAGE` / `FORMATOK` / `FORMAT` list, with `0x05` length prefixes and `0x81`
+  separators. That shape is an identifier table, and a key rename is invisible on screen.
+- **Consequence for method:** a screen-based probe cannot be trusted until the string is *known* to be
+  the rendered one. The next probe must read back through a channel this desk controls end to end —
+  the host — rather than through a label we guessed at.
+- **Still true:** the body is healthy, and the image that did this is still on the card, so the same
+  payload question can be asked again with a better observable and no new risk to the hardware.
