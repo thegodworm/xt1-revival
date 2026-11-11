@@ -909,11 +909,17 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       `5.53-stub` directly. The rollback is 5.55 either way (`F050` §6).
 - [ ] **Run the first flash** (`docs/FIRST-FLASH.md`) — owner's hands, body stable, charged battery.
       Outcome decides whether payload work is even reachable.
-      **Blocked 2026-11-10 on the card, not the image.** The microSD (58.2 GiB SDXC, in a hub
-      reader) enumerates as `mmcblk0` and its partition table reads, but the first block of `p1`
-      (sector 32768) and the backup GPT area both return `I/O error`, and the card drops off the
-      bus four seconds later (`mmc0: card 0001 removed`). Nothing was copied; the image itself
-      passes `--check`. The card is replaced rather than retried — a card that loses blocks
-      mid-write is the single failure this procedure cannot survive.
+      **Card prepared 2026-11-11 (after a false alarm on 2026-11-10).** Through the hub reader the
+      same card failed reads on `p1`'s first block and the backup GPT and dropped off the bus; in
+      the laptop's own SD slot it mounts as `vfat` with no I/O errors, so the hub was the fault,
+      not the medium. The card carried 59 × 1 GiB `f3` test files (62,520,688,640 B, written
+      22:01→01:43, filling it to 100%), which were deleted to make room. `5.53-version-only` is
+      copied to the root as `FWUP0005.DAT` (42,599,472 B) and its sha256 was re-read from the
+      medium after an unmount/remount, matching the manifest (`0ba90a70…`). The card is then
+      unmounted and goes into the body for `FORMAT`, because the precondition in `FIRST-FLASH.md`
+      is a camera-formatted card and this one was PC-formatted (label `SDCARD`) — the format cycle
+      also shows the body can still write a card, which nothing else in this session established.
+      **The image must be copied again after that format**: the camera wipes the card, so the
+      verified copy above is not the one that flashes.
 - [ ] G3: install `fffw` and confirm the jig reads RAM/boot ROM on this body — the only
       plausible recovery route, and read-only.
