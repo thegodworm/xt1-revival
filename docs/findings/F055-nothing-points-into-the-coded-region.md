@@ -12,6 +12,13 @@
 
 ## 1. The four tests, and what each returned
 
+> **Correction, 2026-11-11 (`F057` §2).** Two of these four rows use a search that cannot see the
+> thing it looks for. A Ghidra reference query to a data address returns 0 for any region whose
+> program is loaded at the wrong base, and a hand-rolled pc-relative search never sees a pooled
+> string at all, because ARM loads the *address* from a literal pool. `F057` re-ran the question
+> with a chain that passes a positive control and got the same zeros, so the conclusion below
+> survives — but it survives on `§2`'s inspection and on `F057`, not on the count of zeros here.
+
 | test | method | result |
 |---|---|---|
 | References into the region | `RangeRefs.java 0x5f0000 0x620000` over the `0x00700000` carve (1,702 functions) | **0 references.** Ghidra sees no code pointing anywhere in the span |

@@ -892,6 +892,15 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       framed): **0 streams**, 0 with a known string. And the entropy metric itself is **blind**:
       a one-bit shift of high-bit-clear bytes is a bijection (2.0 vs 1.9999864), so it cannot
       detect a byte-aligned code; the self-test now asserts that (`F056` §9).
+- [x] **The card-path string is not reachable, and two instruments were blind** (`F057`).
+      Prologue census: **0** in `0x5fc000..0x600000`, code concentrated at `0x700000..0xa00000`.
+      A pc-relative search for string references finds **2** in 4 MiB of known-base code, because
+      ARM loads the address from a literal pool — so it could never have seen one. Replaced by the
+      chain string → absolute slot → `ldr` site (`tools/fw-strref.py`, control: 1 slot / 1 site).
+      Under the shared base: **0 slots for all five card-path anchors**. The candidate-base scan
+      returned a **plateau** of neighbouring bases at 10/10, so it is **Invalid**, not negative.
+      `F054`'s "this is the updater's filename" is **downgraded to Unknown**: its neighbours are
+      printer strings and `A:\FWUP`/`1.DAT` are separate runs.
 - [x] **Correct vendor file name established**: X-series bodies scan for the vendor name for the
       model (`FWUP0005.DAT`) in the card root — *not* `FPUPDATE.DAT`, which is the older FinePix
       convention. A mis-named file is simply not offered.
