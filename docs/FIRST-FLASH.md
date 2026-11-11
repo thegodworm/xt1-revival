@@ -150,9 +150,10 @@ The third row is the whole point. The fourth row is why the first three rows are
 before a single byte of payload changes.
 
 **Measured 2026-11-11 — a fifth row the table did not have.** The update completed (completion
-message, clock and language reset, and the card's `FWUP0005.DAT` consumed by the updater), and the
-body still reports **5.52**: on its own version screen, in the USB descriptor and in the PTP
-`DeviceInfo`, with the pair `5.52 → 5.52`. So the container is accepted and the write path works —
+message and a clock/language reset), and the body still reports **5.52**: on its own version
+screen, in the USB descriptor and in the PTP `DeviceInfo`, with the pair `5.52 → 5.52`. The same
+card offer again reads `5.52 → 5.53` without confirming, so the body keeps no version of its own
+(`F051` §5). So the container is accepted and the write path works —
 the first half of row three is **Confirmed** — but the reported number is not the `version2` field
 we moved (`F051`). Row three's "reports 5.53" half is **Disproved**, and with it the assumption
 that these pairs track the ladder.

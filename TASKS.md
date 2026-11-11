@@ -908,10 +908,12 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       so a body can take only one. Both routes now exist: `5.53` → `5.54-stub` → `5.55` rollback, or
       `5.53-stub` directly. The rollback is 5.55 either way (`F050` §6).
 - [x] **Run the first flash** (`docs/FIRST-FLASH.md`) — **done 2026-11-11, body alive.** The updater
-      took `5.53-version-only`, completed, reset clock and language, and consumed the file from the
-      card. The pair is **flat: `5.52 → 5.52`** on the body's own screen, over USB and over PTP, so
-      the reported version is not the field we moved (`F051`). Container acceptance is **Confirmed**;
-      payload work is now reachable and the remaining question is the checksum rule (`F048`).
+      took `5.53-version-only`, completed, and reset clock and language. The pair is **flat:
+      `5.52 → 5.52`** on the body's own screen, over USB and over PTP, so the reported version is not
+      the field we moved (`F051`). The gate probe (same card, not confirmed) still offers
+      `5.52 → 5.53`, so the body keeps no version of its own and the file was never consumed.
+      Container acceptance is **Confirmed**; payload work is now reachable and the remaining question
+      is the checksum rule (`F048`).
       **Card prepared 2026-11-11 (after a false alarm on 2026-11-10).** Through the hub reader the
       same card failed reads on `p1`'s first block and the backup GPT and dropped off the bus; in
       the laptop's own SD slot it mounts with no I/O errors, so the hub was the fault, not the

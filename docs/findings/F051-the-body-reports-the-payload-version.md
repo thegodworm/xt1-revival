@@ -20,7 +20,10 @@
    — the file's version is read and compared, and it is above the body's.
 4. Update run to the completion message; **clock and language reset afterwards**, which is this
    body's known post-update effect (`RECOVERY.md`, Step 3).
-5. Card back over PTP: the root holds **no files** — `FWUP0005.DAT` was consumed by the updater.
+5. Card back over PTP: the root holds **no files**. *Retracted, see §5:* this was read as "the
+   updater consumed the file", and that is not supportable — PTP exposes media objects, not
+   arbitrary files on the card, and the version screen still offers 5.53, which requires the file
+   to be there. The listing says nothing about the file either way.
 6. `5.53-after` (`protocol/usb-ptp/logs/version-5.53-after-20261111-110944/`):
    `bcdDevice` `0552` → `5.52`; `device version:` `5.52`; libgphoto2 summary `Version: 5.52`;
    ledger row `5.53-after  5.52  5.52  yes  0`.
@@ -70,22 +73,28 @@ them, which is a stranger model than "the report comes from elsewhere".
 The cheap offline next step is (1): search the payload for the ASCII `5.52` and the binary `0x0552`
 in plausible structures and see whether a candidate exists that a later rung could move.
 
-## 5. The experiment that would separate "wrote nothing" from "report comes from the payload"
+## 5. The gate probe, run 2026-11-11: the body keeps no version of its own
 
-Put the **same 5.53 card** back and look at the version screen **without confirming the update**:
+The same card went back in and the version screen was read **without confirming**:
 
-- still `CURRENT 5.52` / `NEW 5.53` → the body keeps no record of the version it was given, so the
-  gate compares against the reported (payload-derived) number;
-- `no update` / "latest version" → the body **did** record 5.53 internally while reporting 5.52,
-  which confirms the payload hypothesis twice over.
+- **Observed:** the info panel reads `5.52`, and selecting `BODY` offers `5.52` → `5.53` again.
 
-Either answer is informative, neither risks anything, and it costs one card copy.
+So the body does **not** retain the version it was given — a body that had recorded 5.53 would
+refuse 5.53 as not newer. The comparison runs against the number the body reports, which is the
+payload's, so `version2` is read from the file at the gate and then forgotten. Two consequences:
+re-flashing the same rung is always possible, and "did it land?" can never be answered by the
+updater agreeing to install it.
+
+It also retracts §1.5: the file is still on the card, so the earlier "consumed" reading was a PTP
+listing that cannot show a non-media object, not evidence of anything.
 
 ## 6. Confidence
 
-- **Confirmed:** completion message and settings reset (owner, observed); `FWUP0005.DAT` absent
-  from the card over PTP; `5.52` from the body's screen, the USB descriptor and the PTP
-  `DeviceInfo`; the ledger row; the body survived and still enumerates.
+- **Confirmed:** completion message and settings reset (owner, observed); `5.52` from the body's
+  screen, the USB descriptor and the PTP `DeviceInfo`; the ledger row; the gate probe still offering
+  5.53; the body survived and still enumerates.
+- **Retracted:** "`FWUP0005.DAT` absent from the card over PTP" — a PTP listing cannot see a
+  non-media file, and §5 shows the file is still being read from the card.
 - **Inferred:** `version2` is the updater's comparison field only; the reported version is derived
   from the payload.
 - **Unknown:** the exact source of the reported number; whether the update rewrote every block;
