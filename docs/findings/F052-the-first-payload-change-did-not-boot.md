@@ -135,3 +135,9 @@ route back to stock behaviour if a later rung misbehaves, and service mode remai
   problem. Accepted → the field is not checked at all, and the refusal is about payload integrity.
   Built as `reverse-engineering/firmware/controls/5.57-bad-field/`, deliberately outside the artifact
   root because it violates the tool's own invariant and must never pass the staging sweep.
+
+**Measured since:** `5.56-model-probe` was **refused** (owner, 2026-11-11) — the third payload-edited
+image turned away, and the first whose edit was a single byte in a string rather than code. No screen
+wording was captured, so the gate stays unnamed, and the model string could not be read back: the
+host-observable probe is **unrun**, not answered. Every payload-edited image so far has failed at the
+same unnamed gate, which is why the next image changes no payload at all.
