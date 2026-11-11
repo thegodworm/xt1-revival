@@ -1,7 +1,8 @@
 # First flash — the smallest modified image, and what each outcome buys
 
-**Status:** procedure written 2026-11-10, not yet performed. Nothing has been written to a card
-by this project, and the camera has not been touched.
+**Status:** rung 1 **performed 2026-11-11 and survived** — the body took a container built here,
+completed the update and reset its settings. The version it reports did not move (`F051`), which
+changes what these snapshot pairs are evidence *of*; the corrections are inline below.
 
 The owner has accepted the risk of an unrecovered body (`D075`), so this is no longer a policy
 question. It is still a sequencing question, and the sequence below is deliberate: **the first
@@ -102,21 +103,23 @@ and nothing else; the ladder table below uses exactly those names.
 **The cable comes out before the card goes in.** The updater wants the body to itself; a
 host session during the write is the one thing this procedure must not have.
 
-**What a pair means.** A rising number says the container's `version2` field is what the body
-reports, and that the arithmetic and the write path both work. A flat pair is either an update
-that did not take, or a reported version that comes from somewhere other than the field we move
-— both worth having, and distinguishable from the screen's own message. A **falling** pair is
-neither of those: stop and record it. Which `before` and `after` each rung should read is in the
-ladder table below, not left to judgement at the bench.
+**What a pair means, after the first measurement.** The rising-number reading above was the
+hypothesis, and rung 1 **falsified** it for this body: the update completed and the number did not
+move (`F051`). A flat pair is therefore the *expected* case here and is no evidence either way, so
+the pair is no longer the rung's success signal — the rung's evidence is the completion message,
+the settings reset that follows every update on this body, and whatever the rung was built to
+observe. A **falling** pair is still a stop: nothing in this ladder should ever lower the reported
+number.
 
 **A rung whose `after` snapshot cannot be taken is still recorded.** Run it anyway: with no `04cb`
 device on the bus the script writes a `no device` line to `versions.tsv` and exits `76`. That line
 *is* the outcome — the body did not come back. A rung with neither an `after` line nor a `76` line
 was not finished, whatever the screen said.
 
-Whether the body's reported string tracks the container's `version2` at all is **Unknown** —
-nobody has measured it on this model. That is precisely why every rung is bracketed by a pair
-rather than annotated with one.
+Whether the body's reported string tracks the container's `version2` was **Unknown** until
+2026-11-11; it has now been measured once and the answer is **no** (`F051`). The pairs stay,
+because what a rung leaves behind is still worth recording, but they are read as claims, not as
+progress.
 
 ## Procedure (Fujifilm's X-series steps, unchanged)
 
@@ -127,11 +130,11 @@ rather than annotated with one.
 3. Card back in the body, power on while **holding `DISP/BACK`**.
 4. `MENU/OK` → confirm `BODY` → `OK` → select **OK** with the up button → `OK`.
 5. ~90 seconds. **Do not touch it, do not power it off, do not remove the card.**
-6. On "UPDATE COMPLETE", power off, then power on holding `DISP/BACK`: the version screen should
-   now show the version you installed (`5.53` on the first rung). Write the screen's literal
-   wording down — it is the camera's own account, and on a body that has blanked its screen
-   before (`F038`) it may be the only one. Then card out, cable in, and the `-after` snapshot for
-   **this rung** (Step 0) — `5.53-after` for the first flash, not `after`.
+6. On "UPDATE COMPLETE", power off, then power on holding `DISP/BACK` and **write down the literal
+   wording whatever it says** — it is the camera's own account, and on a body that has blanked its
+   screen before (`F038`) it may be the only one. Do not expect the number to have moved: on the
+   first rung it did not (`F051`). Then card out, cable in, and the `-after` snapshot for **this
+   rung** (Step 0) — `5.53-after` for the first flash, not `after`.
 7. Format the card again in the camera before normal use.
 
 ## What each outcome means
@@ -146,6 +149,14 @@ rather than annotated with one.
 The third row is the whole point. The fourth row is why the first three rows are worth having
 before a single byte of payload changes.
 
+**Measured 2026-11-11 — a fifth row the table did not have.** The update completed (completion
+message, clock and language reset, and the card's `FWUP0005.DAT` consumed by the updater), and the
+body still reports **5.52**: on its own version screen, in the USB descriptor and in the PTP
+`DeviceInfo`, with the pair `5.52 → 5.52`. So the container is accepted and the write path works —
+the first half of row three is **Confirmed** — but the reported number is not the `version2` field
+we moved (`F051`). Row three's "reports 5.53" half is **Disproved**, and with it the assumption
+that these pairs track the ladder.
+
 ## The ladder, and the snapshot for each rung
 
 ```
@@ -159,18 +170,19 @@ can be followed by the probe without skipping a version.
 
 | rung | image (full sha256 in its `MANIFEST.sha256`) | lands at | `-before` reads | `-after` reads |
 |---|---|---|---|---|
-| **1** container test | `5.53-version-only/FWUP0005.DAT` (`0ba90a70…`) | 5.53 | `5.52` | `5.53` |
-| **1′** stub first, alternative to rung 1 | `5.53-stub/FWUP0005.DAT` (`117fc525…`) | 5.53 | `5.52` | `5.53` |
-| **2** the probe | `5.54-stub/FWUP0005.DAT` (`c6a685bd…`) | 5.54 | `5.53` | `5.54` |
-| **3** rollback | `5.55-stock-payload/FWUP0005.DAT` (`534168b7…`) | 5.55 | any of `5.52`, `5.53`, `5.54` | `5.55` |
+| **1** container test | `5.53-version-only/FWUP0005.DAT` (`0ba90a70…`) | 5.53 | `5.52` | `5.52` — **run 2026-11-11** |
+| **1′** stub first, alternative to rung 1 | `5.53-stub/FWUP0005.DAT` (`117fc525…`) | 5.53 | `5.52` | `5.52` (not run; rung 1 took its place) |
+| **2** the probe | `5.54-stub/FWUP0005.DAT` (`c6a685bd…`) | 5.54 | `5.52` | `5.52` |
+| **3** rollback | `5.55-stock-payload/FWUP0005.DAT` (`534168b7…`) | 5.55 | `5.52` | `5.52` |
 
 Every row is bracketed by its own pair, using the labels in that row: `tools/xt1-version-snapshot.sh
-5.54-before` before the card goes in, `5.54-after` once it comes out (Step 0). `5.54-before`
-duplicating `5.53-after` is deliberate — it is the check that the body still reports what the
-previous rung left it at, and `F026` has this one leaving a mode on its own between sessions. If a
-`-before` reads anything other than the value in the table, **stop**: either the rung below did not
-land, or the body is not where this document assumes it is, and a refusal at that point would be
-unattributable.
+5.54-before` before the card goes in, `5.54-after` once it comes out (Step 0). The `lands at` column
+is the **file's** version, which is what the updater compares; it is not what the body will report,
+and after `F051` every `-after` in this table reads `5.52`. A `-before` must therefore match the
+previous rung's `-after` — today always `5.52` — and a mismatch is still a **stop**, because it
+would mean the body changed state between sessions on its own (`F026` has this body leaving a mode
+behind). The number is bookkeeping; the evidence that a rung landed is the completion message, the
+settings reset and the rung's own behaviour.
 
 Rung 3 is not tied to the rung above it: it works from any version below 5.55, which is the whole
 point of a rollback. What it must not read is `5.55` itself — the updater will refuse to reinstall

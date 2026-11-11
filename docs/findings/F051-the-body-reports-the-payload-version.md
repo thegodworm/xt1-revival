@@ -1,0 +1,94 @@
+# F051 — The body reports the payload's version, not the container's `version2`
+
+- **Date:** 2026-11-11
+- **Milestone:** first flash, rung 1 (container test) — performed on the body
+- **Status:** the update completed and the body survived. Nothing in the payload was changed; the
+  only byte moved was the header's `version2` at `0x208` (`0x52` → `0x53`).
+- **Headline:** the updater installed a container whose version we raised, reported success, reset
+  its settings and consumed the file — and the body still says **5.52** on its own screen, in the
+  USB descriptor and in the PTP `DeviceInfo`. So `version2` is what the updater **compares**, not
+  what the body **reports**. The ladder's `-after` numbers were a prediction, and it was wrong.
+
+## 1. What happened, in order
+
+1. Card: 64 GiB SDXC, formatted **by the body** (`FORMAT`, 11:03) — which produced **exFAT with
+   128 KiB clusters**, an empty root and no `DCIM`, not the FAT32 the procedure had assumed. The
+   precondition is "formatted in the camera", so this satisfied it.
+2. `5.53-version-only/FWUP0005.DAT` (`0ba90a70…`, 42,599,472 B) copied to the card root and its
+   sha256 re-read from the medium after an unmount/remount.
+3. Cable out, card in, power on holding `DISP/BACK`: the screen offered `CURRENT 5.52` / `NEW 5.53`
+   — the file's version is read and compared, and it is above the body's.
+4. Update run to the completion message; **clock and language reset afterwards**, which is this
+   body's known post-update effect (`RECOVERY.md`, Step 3).
+5. Card back over PTP: the root holds **no files** — `FWUP0005.DAT` was consumed by the updater.
+6. `5.53-after` (`protocol/usb-ptp/logs/version-5.53-after-20261111-110944/`):
+   `bcdDevice` `0552` → `5.52`; `device version:` `5.52`; libgphoto2 summary `Version: 5.52`;
+   ledger row `5.53-after  5.52  5.52  yes  0`.
+7. Card out, power on holding `DISP/BACK`: the body's own screen reads **`BODY 5.52`**.
+
+Three channels, one answer, after an update that demonstrably ran.
+
+## 2. What it establishes
+
+**Container acceptance — Confirmed.** A container built on this desk passed every gate we know of
+(name, root, model allowlist, `device_type`, checksum field untouched, version above the body's) and
+the write path ran to completion without bricking the body. This was rung 1's purpose and it is
+answered.
+
+**The reported number is not `version2` — Confirmed for this rung.** The competing explanation,
+"the update silently did nothing", is not supported by the evidence: a completion message, a
+settings reset and a consumed file all happened, and they are three separate effects of a real
+update cycle. It cannot be excluded with certainty that the body wrote identical content and
+skipped the version record, but that requires an updater that compares versions and then ignores
+them, which is a stranger model than "the report comes from elsewhere".
+
+## 3. What it changes about the ladder
+
+- **The `-after` column was a prediction and is falsified.** `5.54-before` will read `5.52`, not
+  `5.53`. A stop rule keyed on the table's numbers would fire falsely on a good rung, so
+  `FIRST-FLASH.md` now requires each `-before` to equal the previous `-after` (today always
+  `5.52`) and reads the number as bookkeeping, not evidence.
+- **Progress evidence moves elsewhere:** the completion message, the settings reset that follows
+  every update on this body, and whatever the rung was built to observe. The version screen stays
+  worth writing down as the camera's own account — it is just no longer a progress signal.
+- **The updater's gate still works in our favour.** It compares the *file's* `0x208` against the
+  number the body reports (`5.52`), so `5.54` and `5.55` are accepted as newer. A practical
+  consequence: a failed rung can be retried with the same image, which would not be true if the
+  body's report advanced with each flash.
+- **Rollback stays valid** (`5.55` > `5.52`), but "did the rollback land?" can no longer be read
+  off the version. It has to be read off stock behaviour plus the settings reset.
+
+## 4. Where the reported number actually lives
+
+**Unknown.** Candidates, in order of plausibility:
+
+1. a version string or field **inside the payload**, which we did not touch (all 42.6 MB identical
+   to stock) — this is the simplest explanation and the one to test first;
+2. a separate record the updater maintains outside the payload image;
+3. a value the updater rewrites only when the payload's own version field changes.
+
+The cheap offline next step is (1): search the payload for the ASCII `5.52` and the binary `0x0552`
+in plausible structures and see whether a candidate exists that a later rung could move.
+
+## 5. The experiment that would separate "wrote nothing" from "report comes from the payload"
+
+Put the **same 5.53 card** back and look at the version screen **without confirming the update**:
+
+- still `CURRENT 5.52` / `NEW 5.53` → the body keeps no record of the version it was given, so the
+  gate compares against the reported (payload-derived) number;
+- `no update` / "latest version" → the body **did** record 5.53 internally while reporting 5.52,
+  which confirms the payload hypothesis twice over.
+
+Either answer is informative, neither risks anything, and it costs one card copy.
+
+## 6. Confidence
+
+- **Confirmed:** completion message and settings reset (owner, observed); `FWUP0005.DAT` absent
+  from the card over PTP; `5.52` from the body's screen, the USB descriptor and the PTP
+  `DeviceInfo`; the ledger row; the body survived and still enumerates.
+- **Inferred:** `version2` is the updater's comparison field only; the reported version is derived
+  from the payload.
+- **Unknown:** the exact source of the reported number; whether the update rewrote every block;
+  whether a patched payload (rung 2) is accepted or boots.
+- **Not claimed:** that the checksum arithmetic is accepted — this image did not move the checksum
+  field, so `F048`'s rule is still untested against the body.
