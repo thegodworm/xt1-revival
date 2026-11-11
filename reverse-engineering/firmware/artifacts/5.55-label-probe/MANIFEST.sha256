@@ -1,0 +1,11 @@
+321de7c0235fca7306a0119205ce5c8788f8cf634b1df9e612f39149aea0fd05  FWUP0005.DAT
+# NOT vendor stock, and NOT the rollback. X-T1 5.55: stock 5.52 payload, two one-byte edits to
+# display strings, version2 0x52 -> 0x55 (displays 5.55).
+#   file 0x002907cd  '_BODY'  -> '_BODX'   (length-prefixed string table at 0x002907b8)
+#   file 0x0082fb7c  'FORMAT' -> 'FORMXT'  (label table at 0x0082fb40)
+# payload: modified
+# Purpose (F052 §3): the first change the body can *show* us. If the edited labels appear after a
+# flash, the updater writes; if the old labels remain, it does not. Lengths are unchanged, so no
+# table offset moves; the checksum field is shifted by the payload delta as usual.
+# Built by: tools/fw-repack.py --set-version 5.55 --write payload+0x2905b9=a7
+#          --write payload+0x82f968=a7  from stock 4cf56ba6abb4298a844422c016289228bb0acce0a2ae2c6755c05fffb38e92db

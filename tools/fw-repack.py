@@ -495,6 +495,23 @@ def manifest_entries(path: Path) -> dict[str, str]:
     return entries
 
 
+def payload_declaration(manifest: Path) -> str | None:
+    """Value of a `# payload:` directive in a manifest, if it has one.
+
+    The sweep below used to infer "may this payload differ from stock?" from the
+    directory *name* — anything with `stub` in it was allowed to differ, anything
+    else was required to be stock. That holds only while every modified image is a
+    stub, and it fails the moment an artifact changes payload for another reason,
+    which is exactly the case for a one-byte edit to a display string. An explicit
+    declaration can be checked; a name match cannot.
+    """
+    for line in manifest.read_text().splitlines():
+        stripped = line.strip()
+        if stripped.lower().startswith("# payload:"):
+            return stripped.split(":", 1)[1].strip().lower()
+    return None
+
+
 def check_artifacts(stock_blob: bytes, root: Path, header: Path | None = None) -> int:
     """Every staged image must match its manifest, its version label, and this model.
 
@@ -519,14 +536,20 @@ def check_artifacts(stock_blob: bytes, root: Path, header: Path | None = None) -
     for d in dirs:
         before = len(problems)
         entries: dict[str, str] = {}
+        declared: str | None = None
         manifest = d / "MANIFEST.sha256"
         if not manifest.is_file():
             problems.append(f"{d.name}: no MANIFEST.sha256")
         else:
             try:
                 entries = manifest_entries(manifest)
+                declared = payload_declaration(manifest)
             except Refused as exc:
                 problems.append(f"{d.name}: {exc}")
+            if declared not in (None, "stock", "modified"):
+                problems.append(f"{d.name}: MANIFEST declares payload {declared!r}; "
+                                f"expected 'stock' or 'modified'")
+                declared = None
             for name, want in entries.items():
                 f = d / name
                 if not f.is_file():
@@ -558,12 +581,21 @@ def check_artifacts(stock_blob: bytes, root: Path, header: Path | None = None) -
             if expected and c.version != expected:
                 problems.append(f"{label}: version is {c.version}, the directory name says {expected}")
             problems.extend(f"{label}: {p}" for p in verify(stock_blob, blob))
-            if stub is not None and "stub" in d.name:
+            if declared == "modified":
+                # The manifest says the payload is meant to differ; the hash, the
+                # version label, K and the field-tracks-payload rule above are
+                # still enforced, so this is a declaration of intent, not a waiver.
+                pass
+            elif declared == "stock" and c.payload != stock.payload:
+                problems.append(f"{label}: MANIFEST declares a stock payload, "
+                                f"but the payload is not stock")
+            elif declared is None and stub is not None and "stub" in d.name:
                 got = bytes(b ^ XOR for b in c.payload[site:site + len(stub)])
                 if got != stub:
                     problems.append(f"{label}: does not decode to artifacts/stub-delay/stub.bin")
-            elif "stub" not in d.name and c.payload != stock.payload:
-                problems.append(f"{label}: no stub in its name, but the payload is not stock")
+            elif declared is None and "stub" not in d.name and c.payload != stock.payload:
+                problems.append(f"{label}: no stub in its name and no `# payload:` "
+                                f"declaration, but the payload is not stock")
             note = f"{c.version:<7} diff {len(diff_offsets(stock_blob, blob)):>2} B"
         rows.append(f"  {'OK  ' if len(problems) == before else 'FAIL'} {d.name:<24} {note}")
 
