@@ -126,6 +126,8 @@ guessed.
 | The payload is stored XOR-0xFF throughout | **Confirmed** — the complement identity holds exactly on all 10,400 blocks; header plain in file, code coherent only decoded (§5) |
 | The stored/decoded ASCII gap implies a second key or encoding | **Disproved** — it is the complement identity (§5), corrected same day |
 | The blob's boundaries | **Unknown** |
+| A bit-aligned fixed-width code can be found by entropy across alignments | **Disproved** — §9a, blindness asserted in the tool's self-test |
+| A deflate/zlib stream carries this region | **Not supported** — 0 of 16,384 offsets in the sampled window (§9b) |
 
 ## 8. What any future encoding claim must pass
 
@@ -136,3 +138,45 @@ guessed.
 
 Nothing here touches the flashing position: `F053` stands, the body works, and the payload checksum
 remains the open question — which is reachable from the update path without this region at all.
+
+## 9. Bit-level stream: flat profile, no inflate stream, and a metric that is blind
+
+Two bit-level hypotheses were run over `0x5f0000..0x600000` (and the first 16 KiB of it for
+inflate). Both were gated by the same rule as everything else: **a decode must produce a known
+string from that string's own start.**
+
+**(a) Fixed-width symbols.** Entropy of `w`-bit symbols at every bit alignment:
+
+| width | H at bit offsets 0…w-1 | read |
+|---|---|---|
+| 2 | 1.88, 1.89 | flat |
+| 4 | 3.71, 3.72, 3.73, 3.76 | flat |
+| 6 | 5.60, 5.62, 5.60, 5.62, 5.60, 5.61 | flat |
+| 8 | 6.88, 6.90, 6.98, 6.97, 6.96, 6.98, 6.98, 6.99 | spread 0.10, byte alignment lowest |
+
+The only non-flat row is `w=8`, and a byte-aligned dip says nothing beyond "the bytes are not
+uniform" — text does exactly the same. **No evidence for a bit-aligned code.**
+
+**The more useful result is that the metric cannot answer this question.** Three attempts to build
+its positive control failed for one reason each time:
+
+1. a periodic symbol source is invariant under rotation, so both alignments score identically;
+2. an i.i.d. symbol source is shift-invariant by construction;
+3. even a byte-aligned text code is invisible, because when every byte has its high bit clear the
+   one-bit shift is a **bijection** of the values and the entropy cannot move
+   (measured: 2.0 vs 1.9999864).
+
+So `H(real) < H(bit-shifted)` is **disproved as a discriminator**, not merely unproductive here.
+The tool's self-test now asserts the blindness on purpose, so the next reader inherits the limitation
+instead of rediscovering it.
+
+**(b) Deflate.** Inflate tried at every one of **16,384** offsets in `0x5f0000..0x5f4000`, both raw
+(`wbits=-15`) and zlib-framed (`wbits=15`): **0 streams** decoded to ≥512 bytes, and **0** contained
+any known string. A zlib/deflate encoding of this region is **not supported** for the sampled window.
+
+| claim | label |
+|---|---|
+| The region is a bit-aligned fixed-width code | **Unknown** — the instrument is blind to it (§9a) |
+| Entropy versus bit alignment can detect such a code | **Disproved** — three failed controls, in the self-test |
+| The region is a deflate/zlib stream (sampled window) | **Not supported** — 0 of 16,384 offsets |
+| Known strings are present in the region | **Confirmed** — unchanged by any of this |

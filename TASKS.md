@@ -886,6 +886,12 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       this extends it to the message data, so there is **no chunk base to compute**. Order of work
       changes: settle the **encoding and boundaries** first, then a base becomes a nameable number
       (`F055` §8, which supersedes §7).
+- [x] **Bit-level stream tested and not supported** — `fw-encode-test.py --bits --zlib`. Symbol
+      entropy is flat at every width 2–7 and dips only at `w=8` (6.88 vs 6.98), which any
+      non-uniform bytes do. Inflate at **16,384** offsets in `0x5f0000..0x5f4000` (raw and zlib
+      framed): **0 streams**, 0 with a known string. And the entropy metric itself is **blind**:
+      a one-bit shift of high-bit-clear bytes is a bijection (2.0 vs 1.9999864), so it cannot
+      detect a byte-aligned code; the self-test now asserts that (`F056` §9).
 - [x] **Correct vendor file name established**: X-series bodies scan for the vendor name for the
       model (`FWUP0005.DAT`) in the card root — *not* `FPUPDATE.DAT`, which is the older FinePix
       convention. A mis-named file is simply not offered.

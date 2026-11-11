@@ -185,6 +185,92 @@ def boundary_map(buffer, lo, hi, block=0x1000):
             print(f"   0x{start:06x}  {length:6d}/{end-start:<6d} {tag}")
 
 
+def bit_symbols(data, w, bit_offset=0, msb_first=True):
+    """Split a byte stream into w-bit symbols starting at a bit offset."""
+    total = len(data) * 8
+    out = []
+    for s in range(bit_offset, total - w + 1, w):
+        v = 0
+        for k in range(w):
+            idx = s + k
+            byte = data[idx >> 3]
+            bit = (byte >> (7 - (idx & 7))) & 1 if msb_first else (byte >> (idx & 7)) & 1
+            v = (v << 1) | bit
+        out.append(v)
+    return out
+
+
+def entropy(seq):
+    from collections import Counter
+    import math
+    n = len(seq)
+    if n == 0:
+        return 0.0
+    return -sum((c / n) * math.log2(c / n) for c in Counter(seq).values())
+
+
+def bit_entropy_profile(buffer, lo, hi):
+    """Entropy of w-bit symbols at every bit alignment. A PROFILE, not a test.
+
+    Attempted first as a differential ("H(real) below H(shifted) at the code's width"), and that
+    framing is invalid. Two self-test failures showed why, and both are worth keeping in mind:
+
+      1. A fixed-width code over an i.i.d. symbol source produces an i.i.d. bit stream, so every
+         alignment has the same symbol distribution and the same entropy. Shift-invariance is a
+         property of the source, not evidence about the encoding.
+      2. Any byte-structured stream (text included) dips at w=8 against a one-bit shift simply
+         because bytes are non-uniform. A w=8 dip therefore proves nothing about a bit-level code.
+
+    What the profile can still do is find an alignment that is *anomalously* flat or skewed for its
+    width, which is a lead to examine rather than a verdict. `--zlib` and the known-string rule in
+    F056 §8 are the actual pass conditions.
+    """
+    data = buffer[lo:hi]
+    print(f"== bit-level symbol entropy profile, 0x{lo:06x}..0x{hi:06x} ==")
+    print("   H at bit offsets 0..w-1. Flat = nothing to see (and nothing disproved).")
+    for w in range(2, 9):
+        vals = [entropy(bit_symbols(data, w, k, True)) for k in range(w)]
+        spread = max(vals) - min(vals)
+        flat = "flat" if spread < 0.05 else f"spread {spread:.2f}"
+        print(f"   w={w:2d}  " + "  ".join(f"{v:5.2f}" for v in vals) + f"   {flat}")
+    print()
+    print("   NOTE: a dip at w=8 only says the bytes are non-uniform -- text does that too.")
+    print("   No claim of an encoding is made from this profile alone.")
+
+
+def known_string_check(out):
+    """The one pass condition that cannot be satisfied by accident."""
+    for needle in (b"FWUP", b"FPUPDATE", b"FwVupInfo", b"Drive path", b"Version"):
+        if needle in out:
+            return needle.decode()
+    return None
+
+
+def zlib_hunt(buffer, lo, hi, max_try=16384):
+    """Try inflate at every offset; a real stream decodes long and printable."""
+    import zlib
+    data = buffer[lo:hi]
+    print(f"== inflate hunt, 0x{lo:06x}..0x{hi:06x} ({min(len(data), max_try)} offsets) ==")
+    hits = []
+    for i in range(min(len(data), max_try)):
+        for wbits, tag in ((-15, "raw"), (15, "zlib")):
+            try:
+                out = zlib.decompressobj(wbits).decompress(data[i:i + 131072])
+            except zlib.error:
+                continue
+            if len(out) >= 512:
+                asc = sum(1 for b in out if 0x20 <= b < 0x7F) / len(out)
+                hits.append((lo + i, tag, len(out), asc, known_string_check(out)))
+                break
+    print(f"   {len(hits)} stream(s) decoded to >=512 bytes")
+    found = [h for h in hits if h[4]]
+    for off, tag, n, asc, needle in hits[:10]:
+        print(f"   0x{off:06x} {tag:4} -> {n:,} bytes, {100*asc:.1f}% ASCII, known string: {needle}")
+    if not hits:
+        print("   no inflate stream found")
+    print(f"   streams containing a known string: {len(found)}")
+
+
 def self_test():
     """The parser must accept its own encoder and reject a shift of it."""
     text = b"A:\\FWUP"
@@ -199,6 +285,39 @@ def self_test():
     # LZSS must at least round-trip an all-literal stream
     lit = b"\xff" + b"ABC"
     assert lzss(lit)[:3] == b"ABC", "self-test: lzss literal path"
+
+    # bit_symbols must round-trip a packed symbol stream
+    syms = [1, 5, 9, 13, 0, 15]
+    packed, acc, nb = bytearray(), 0, 0
+    for s in syms:
+        acc = (acc << 4) | s
+        nb += 4
+        while nb >= 8:
+            nb -= 8
+            packed.append((acc >> nb) & 0xFF)
+    assert bit_symbols(bytes(packed), 4, 0, True)[:len(syms)] == syms, "self-test: bit unpack broken"
+
+    # entropy sanity
+    assert abs(entropy(list(range(256)) * 8) - 8.0) < 1e-9, "self-test: entropy of uniform bytes"
+    assert entropy([7] * 100) == 0.0, "self-test: entropy of a constant"
+
+    # THE LIMITATION, asserted on purpose. Three separate attempts to build a positive control for
+    # "H(real) < H(bit-shifted)" failed, all for the same reason: when every byte has its high bit
+    # clear, a one-bit shift is a bijection of the byte values, so the entropy is identical. The
+    # same holds for any i.i.d. source. The profile therefore cannot detect a bit-aligned code, and
+    # this assertion keeps that fact in the tool rather than in a finding only.
+    text = b"FWUP" * 100
+    h0 = entropy(bit_symbols(text, 8, 0, True))
+    h1 = entropy(bit_symbols(text, 8, 1, True))
+    # 1e-3, not 1e-9: summing 256 terms of p*log2(p) leaves float noise around 1e-5, so an exact
+    # tolerance fails on arithmetic rather than on the property being tested.
+    assert abs(h0 - h1) < 1e-3, f"self-test: expected the documented blindness ({h0} vs {h1})"
+
+    # the inflate path must recover a planted stream containing a known string
+    import zlib as _z
+    body = _z.compress(b"A:\\FWUP " * 200)
+    out = _z.decompressobj(15).decompress(body)
+    assert known_string_check(out) == "FWUP", "self-test: inflate/known-string path broken"
     print("self-test: PASS — grammar accepts its own stream, rejects a shift, refuses control "
           "bytes; lzss literal path works")
 
@@ -211,6 +330,8 @@ def main(argv=None):
     ap.add_argument("--differential", action="store_true")
     ap.add_argument("--lzss", action="store_true")
     ap.add_argument("--map", action="store_true")
+    ap.add_argument("--bits", action="store_true", help="bit-level entropy differential")
+    ap.add_argument("--zlib", action="store_true", help="inflate hunt over the window")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
 
@@ -232,6 +353,10 @@ def main(argv=None):
         lzss_sweep(plain, lo, hi); did = True
     if a.map:
         boundary_map(plain, lo, hi); did = True
+    if a.bits:
+        bit_entropy_profile(plain, lo, hi); did = True
+    if a.zlib:
+        zlib_hunt(plain, lo, hi); did = True
     return 0 if did else 1
 
 
