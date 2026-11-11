@@ -103,3 +103,32 @@ before spending another pass on it.
 2. Only after the directory is found does "the renderer" become a well-posed target.
 3. Nothing here changes the flashing position: `F053` stands (the field does not cover the header),
    and the payload function is still the open question.
+
+## 8. Second attempt: there is no chunk base to compute
+
+§7's action was carried out. It failed, and the reason it failed is worth more than the action.
+
+| search | result |
+|---|---|
+| runs of 5 ascending `(offset, length)` pairs landing in `0x50xxxx`–`0x70xxxx` | **0 runs.** The only long aligned-value runs in the payload are *filler*: one address appears repeated several thousand times (`0x593000`), which is a memset region, not a directory |
+| page-base immediates `0x580000`, `0x5fc000`, `0x600000`, `0x680000` in either code program | **0 instructions** name any of them |
+| those page bases as dwords anywhere, located against `F017`'s code regions | `0x580000`: 84 total, 14 in code; `0x600000`: 348/9; `0x680000`: 318/12 — all inside tables of *sizes*, none in a literal pool. **`0x5fc000` occurs nowhere in the image at all** |
+
+**The premise was wrong, and it was inherited from a word.** "Message table" in `F054` implied a
+chunk with a base; `F017` had already recorded that the container carries **no section directory**,
+and this extends the same fact to the message data. There is no chunk table, so there is no chunk
+base, so a loader cannot be found by hunting for an offset that is never named anywhere.
+
+**Consequence — the order of work changes.** A base only becomes a nameable number *after* the
+blob's unit and boundaries are known. So the sequence is: settle what the encoding actually is
+(record format, as `F054` proposed, or an LZ stream that merely looks like one) → establish the
+blob's edges from that → only then is there a base to look for, and a loader that computes it.
+
+This supersedes §7. The next action is the encoding, not the loader.
+
+| claim | label |
+|---|---|
+| No `(offset, length)` chunk directory exists in the shape searched | **Observed** — 0 runs; the aligned-value runs are filler |
+| No code names the message region's page bases | **Observed** — 0 instructions, both programs |
+| There is no chunk base for a loader to compute | **Inferred** — from the two observations above plus `F017`'s absent section directory |
+| A resource loader exists and can be found as the next step | **Retracted** — §7's premise; it needs the encoding first |

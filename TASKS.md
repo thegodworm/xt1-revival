@@ -875,8 +875,14 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       offset constant exists; the stream runs straight through `0x5f0000` with no boundary and no
       hidden ARM code (9.7 % ARM-like, below the 12.5 % chance rate). `0x80`/`0x7f` immediates
       select 73 and 517 instructions and identify nothing. The blob must be reached through a
-      runtime-computed base, so the next target is the **resource loader/directory**, not the
-      renderer (`F055`).
+      runtime-computed base, so the next target looked like the resource loader (`F055` §7).
+- [x] **The "resource loader" premise is dead too** — no `(offset,length)` chunk directory exists
+      (0 ascending runs; the aligned-value runs are memset filler), no code names the region's page
+      bases (0 instructions for `0x580000`/`0x5fc000`/`0x600000`/`0x680000`), and `0x5fc000` occurs
+      nowhere in the image. `F017` already recorded that the container has no section directory;
+      this extends it to the message data, so there is **no chunk base to compute**. Order of work
+      changes: settle the **encoding and boundaries** first, then a base becomes a nameable number
+      (`F055` §8, which supersedes §7).
 - [x] **Correct vendor file name established**: X-series bodies scan for the vendor name for the
       model (`FWUP0005.DAT`) in the card root — *not* `FPUPDATE.DAT`, which is the older FinePix
       convention. A mis-named file is simply not offered.
