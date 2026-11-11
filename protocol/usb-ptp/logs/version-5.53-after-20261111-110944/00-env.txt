@@ -1,0 +1,6 @@
+### snapshot
+label       : 5.53-after
+when        : 2026-11-11T11:09:44+01:00
+git         : 68ec8cf Record that this body formats SDXC as exFAT, and stage the card
+wrapper     : /home/thegodworm/Projects/XT1-Revival/xt1-revival/tools/bin/xt1-gphoto2
+output      : /home/thegodworm/Projects/XT1-Revival/xt1-revival/protocol/usb-ptp/logs/version-5.53-after-20261111-110944
