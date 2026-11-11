@@ -10,6 +10,10 @@
   `0x005fc6db` yields a family of card-path templates beginning `A:\FWUP`, alongside
   `\FAUPxxxx`, `FPUPDATE.`, `FwVupInfo`, `Version` and `Drive path is not specified`. The text is
   real; there is still **no literal to grep and no pointer to follow**.
+- **Scope correction, added after `F055`:** the word "table" overstated the structure. Nothing points
+  into the region statically and no boundary exists (§4 of this finding assumed an addressable
+  table; `F055` disproves that). What is established here is the **encoding** and the text it yields,
+  not a bounded table with a discoverable start.
 
 ## 1. Why the naive search failed
 

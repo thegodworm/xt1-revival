@@ -870,6 +870,13 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       `[code ≥ 0x80][attr][len][literal]`, NUL-terminated. Recovers `A:\FWUP…`, `\FAUPxxxx`,
       `FPUPDATE.`, `FwVupInfo`, `Version`, `Drive path is not specified`. There is no literal `FWUP`
       string to grep, so "follow the string to the updater's code" is dead as a plan (`F054`).
+- [x] **No static route into the coded region** — `RangeRefs.java` finds **0** references into
+      `0x5f0000`–`0x620000` from the `0x00700000` carve; no dword points at the `A:\FWUP` record; no
+      offset constant exists; the stream runs straight through `0x5f0000` with no boundary and no
+      hidden ARM code (9.7 % ARM-like, below the 12.5 % chance rate). `0x80`/`0x7f` immediates
+      select 73 and 517 instructions and identify nothing. The blob must be reached through a
+      runtime-computed base, so the next target is the **resource loader/directory**, not the
+      renderer (`F055`).
 - [x] **Correct vendor file name established**: X-series bodies scan for the vendor name for the
       model (`FWUP0005.DAT`) in the card root — *not* `FPUPDATE.DAT`, which is the older FinePix
       convention. A mis-named file is simply not offered.
