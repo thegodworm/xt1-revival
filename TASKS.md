@@ -991,6 +991,10 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       branch is the only way a payload edit is refused. Decision table in `F065` §6.
 - [ ] **Next flash logs three things it must log** — literal screen wording (match `F065` §1's
       twelve keys), a start/finish timestamp, and the power state — or the run is void.
+- [ ] 🖐 **Insert the SD card** — staging is scripted (`tools/xt1-stage-card.sh`) but the card was
+      **not in the reader** on 2026-11-12, so nothing could be written. The only removable device
+      present is a 466 GB **Ventoy** stick, which the tool names and refuses by label at partition
+      level. When the card is in: `tools/xt1-stage-card.sh --list` → `--write`.
 - [ ] **Duration re-measure of the `5.57-bad-field` control** — `R4-stock`, the cheapest flash in the
       queue because its worst case is writing **stock code**. Stopwatch + power state + literal screen
       wording. A 2–4 s pause means the 42.6 MB was read; sub-second means the header decided. This

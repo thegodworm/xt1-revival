@@ -127,6 +127,17 @@ progress.
    screen, and it will show `CURRENT` / `NEW` if it has found the file.
 2. With the card formatted and the camera off, put the card in a reader and copy
    `FWUP0005.DAT` into the **root** of the card. One firmware file only.
+   Scripted, and it refuses anything that is not this body's card:
+
+   ```bash
+   tools/xt1-stage-card.sh --list     # identify: exFAT, label 'disk', 32-128 GiB
+   tools/xt1-stage-card.sh            # dry run
+   tools/xt1-stage-card.sh --write    # copy, sync, remount, hash off the medium
+   ```
+
+   It refuses a Ventoy stick by label (there is one on this desk), refuses a card whose
+   root already holds another `.DAT`, and for the `5.57-bad-field` control it checks the
+   field is **still deliberately wrong** (`217a9a7b`) rather than trusting a manifest.
 3. Card back in the body, power on while **holding `DISP/BACK`**.
 4. `MENU/OK` → confirm `BODY` → `OK` → select **OK** with the up button → `OK`.
 5. ~90 seconds. **Do not touch it, do not power it off, do not remove the card.**
