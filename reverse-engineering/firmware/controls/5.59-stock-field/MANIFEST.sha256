@@ -1,0 +1,12 @@
+a7b3448587848d029d927fc5f37d71f15abd35914f760ed35db187aa7c54cabd  FWUP0005.DAT
+# NOT vendor stock, and NOT a candidate. X-T1 5.59 = the stock 5.52 payload with ONE byte changed,
+# the checksum field left EXACTLY as stock (0x7b9a6a21), version2 0x52 -> 0x59.
+# The one changed byte: payload 0x00e9796, decoded 0x31 ('1') -> 0x38 ('8'), inside the fixed-width
+# MakerNote model template at 0x00e978a that reads FUJIFILM-X-T1- (F067). Decoded, it now reads
+# FUJIFILM-X-T8-. The container stores the payload XOR 0xFF, so the file byte written is 0xC7 at
+# 0x00e99aa (tools/fw-repack.py --write takes the STORED byte, not the decoded one).
+# Built by: tools/fw-repack.py --set-version 5.59 --write payload+0xe9796=c7 --keep-field \
+#            <official/FWUP0005.DAT> -o controls/5.59-stock-field/FWUP0005.DAT
+# from stock sha256 4cf56ba6abb4298a844422c016289228bb0acce0a2ae2c6755c05fffb38e92db.
+# Diff vs stock: exactly two bytes, 0x208 (version2) and 0xe99aa (the payload byte).
+# Implied K 0xf7336111 -> 0xf733610a: the violation is deliberate and is the whole point.

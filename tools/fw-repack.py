@@ -159,7 +159,8 @@ def diff_offsets(a: bytes, b: bytes) -> list[int]:
     return sorted(set(hits))
 
 
-def apply(blob: bytes, changes: dict[int, bytes], *, version1=None, version2=None) -> bytes:
+def apply(blob: bytes, changes: dict[int, bytes], *, version1=None, version2=None,
+          keep_field: bool = False) -> bytes:
     """Return a repacked image. Raises Refused rather than writing anything bad."""
     src = parse(blob)
     buf = bytearray(blob)
@@ -195,13 +196,70 @@ def apply(blob: bytes, changes: dict[int, bytes], *, version1=None, version2=Non
             f"whole-payload sum 0x{whole_delta:08x} — one of the two is wrong")
 
     new_field = (src.field + whole_delta) & MASK
-    struct.pack_into("<I", buf, len(src.code) + 12, new_field)
+    if not keep_field:
+        struct.pack_into("<I", buf, len(src.code) + 12, new_field)
     result = bytes(buf)
+
+    if keep_field:
+        # Deliberate invariant violation: this is a control, not a candidate.
+        problems = verify_keep_field(blob, result, changes, version1, version2)
+        if problems:
+            raise Refused("post-write verification failed (--keep-field):\n  - "
+                          + "\n  - ".join(problems))
+        return result
 
     problems = verify(blob, result)
     if problems:
         raise Refused("post-write verification failed:\n  - " + "\n  - ".join(problems))
     return result
+
+
+def verify_keep_field(original: bytes, candidate: bytes, changes: dict[int, bytes],
+                      version1, version2) -> list[str]:
+    """Checks for a *deliberate* violation: payload edited, field left stock.
+
+    `verify()` cannot be used here — it rejects exactly what this mode exists to build. So the
+    checks run the other way: nothing may move except what was asked for, and the arithmetic must
+    be consistent with a field that is no longer tracking the payload (K falls by the delta).
+
+    This exists because no image has ever been flashed with a payload edit and a stock field, and
+    that one untested combination decides whether payload patching is possible at all (TASKS.md).
+    """
+    problems: list[str] = []
+    try:
+        a, b = parse(original), parse(candidate)
+    except Refused as exc:
+        return [f"cannot parse: {exc}"]
+    if len(original) != len(candidate):
+        return [f"size changed: {len(original)} -> {len(candidate)}"]
+    if a.code != b.code:
+        problems.append("model allowlist changed — the body would refuse the image")
+    if a.device != b.device:
+        problems.append(f"device_type changed: {a.device} -> {b.device}")
+    if a.type_ != b.type_:
+        problems.append(f"container type changed: {a.type_} -> {b.type_}")
+    if b.field != a.field:
+        problems.append(f"field moved 0x{a.field:08x} -> 0x{b.field:08x}, "
+                        "which is not what --keep-field asks for")
+
+    allowed: set[int] = set()
+    for off, data in changes.items():
+        allowed |= set(range(off, off + len(data)))
+    if version1 is not None and b.version1 != a.version1:
+        allowed |= set(range(4 + len(a.code), 8 + len(a.code)))
+    if version2 is not None and b.version2 != a.version2:
+        allowed |= set(range(8 + len(a.code), 12 + len(a.code)))
+    strays = [o for o in diff_offsets(original, candidate) if o not in allowed]
+    if strays:
+        problems.append(f"{len(strays)} byte(s) moved that were not requested "
+                        f"({[hex(o) for o in strays[:4]]})")
+
+    delta = (plain_sum(b.payload) - plain_sum(a.payload)) & MASK
+    expected_k = (a.k - delta) & MASK
+    if b.k != expected_k:
+        problems.append(f"implied K is 0x{b.k:08x}, expected 0x{expected_k:08x} for a fixed "
+                        f"field and a payload delta of 0x{delta:08x}")
+    return problems
 
 
 def read_header_macros(path: Path, names: tuple[str, ...]) -> dict[str, int]:
@@ -681,6 +739,9 @@ def main(argv=None) -> int:
                     help="model header to read FIRM_IMG_PROPS and FIRM_IMG_PROPS_MAX from")
     ap.add_argument("--at", metavar="OFFSET", default=None,
                     help="payload offset for --inject (hex or decimal) instead of --header")
+    ap.add_argument("--keep-field", action="store_true",
+                    help="leave the checksum field UNTOUCHED while the payload changes; violates "
+                         "K by construction, so it is a control image, never a candidate")
     ap.add_argument("-o", "--out", type=Path, default=None, help="output path")
     args = ap.parse_args(argv)
 
@@ -775,7 +836,11 @@ def main(argv=None) -> int:
         if not (changes or v1 is not None or v2 is not None):
             raise Refused("nothing to do: pass --version-bump, --set-version, --write or --inject")
 
-        out = apply(blob, changes, version1=v1, version2=v2)
+        if args.keep_field and not changes:
+            raise Refused("--keep-field needs a payload edit (--write or --inject); a header-only "
+                          "change with a stock field is the 5.58 case, already answered")
+
+        out = apply(blob, changes, version1=v1, version2=v2, keep_field=args.keep_field)
         if window is not None:
             verify_injection(blob, out, window, stub)
     except Refused as exc:
@@ -797,6 +862,11 @@ def main(argv=None) -> int:
         print(f"injected {len(stub)} B at payload 0x{window[0] - header_size:x}, stored XOR "
               f"0x{XOR:02x} — the file bytes are not the instructions")
     print(f"moved {len(diff_offsets(blob, out))} byte(s); verification ran before the write")
+    if args.keep_field:
+        print()
+        print("!! --keep-field: the checksum field was NOT moved, so this image deliberately")
+        print("   violates K. It asks the one question no rung has asked: does the body require")
+        print("   the field to track the payload? It is a CONTROL — keep it out of artifacts/.")
     print()
     print("This file is an offline artifact. Installing it is the owner's decision")
     print("(G4, D075); recovery from a bricked X-T1 is still not reverse engineered by")

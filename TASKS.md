@@ -1007,6 +1007,13 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       ASCII hits in 42.6 MB, so `F051` §4's payload-visible probe is not executable as a string
       edit — the version is tokenised or numerically derived. Three `X-T1` sites exist; the
       `FUJIFILM-X-T1-` MakerNote template at `0x00e9793` is the one a JPEG's `EXIF Model` would echo.
+- [x] **Stock-field payload probe BUILT, not flashed** —
+      `reverse-engineering/firmware/controls/5.59-stock-field/FWUP0005.DAT`,
+      sha256 `a7b34485…`, 42,599,472 B. Stock payload with **one** byte changed (payload `0x00e9796`,
+      decoded `X-T1` → `X-T8` in the MakerNote template, `F067`), `version2` `0x52`→`0x59`, and the
+      **checksum field left at stock** `0x7b9a6a21`. Diff vs stock: exactly two bytes. Implied K
+      `0xf7336111`→`0xf733610a`, a deliberate violation — it lives in `controls/` so `--check` never
+      sees it. Its README carries the three outcomes and the risk.
 - [ ] **The stock-field payload probe** — the experiment no rung has ever run: a payload edit with
       the **stock checksum field untouched**. Every payload edit so far shifted the field by the
       delta rule, so the two cases are untested: accepted → the field is **not** payload-derived and
