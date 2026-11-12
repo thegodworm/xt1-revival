@@ -80,6 +80,12 @@ A name for such a structure has since turned up. Decoding the firmware's tokenis
 reads like a firmware-version structure rather than a UI label. It is a name in a data table, not a
 consumer — nothing yet shows what reads it — but it is the first concrete candidate for (1).
 
+> **Amended 2026-11-12 (`F067`):** the plan in §4 to *find the reported version string in the
+> payload* is **not executable as a text search** — `5.52`, `Ver5` and `BODY ` have **zero** ASCII
+> hits in 42,598,940 bytes. The reported version is tokenised or numerically derived. The observable
+> channel that does exist is the `FUJIFILM-X-T1-` MakerNote template at payload `0x00e9793`, which a
+> captured JPEG's `EXIF Model` would echo. Read `F067` before building any payload probe.
+
 ## 5. The gate probe, run 2026-11-11: the body keeps no version of its own
 
 The same card went back in and the version screen was read **without confirming**:

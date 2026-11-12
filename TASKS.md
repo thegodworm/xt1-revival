@@ -1003,6 +1003,16 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       **not in the reader** on 2026-11-12, so nothing could be written. The only removable device
       present is a 466 GB **Ventoy** stick, which the tool names and refuses by label at partition
       level. When the card is in: `tools/xt1-stage-card.sh --list` → `--write`.
+- [x] **The version string cannot be found as text** (`F067`). `5.52` / `Ver5` / `BODY ` have **0**
+      ASCII hits in 42.6 MB, so `F051` §4's payload-visible probe is not executable as a string
+      edit — the version is tokenised or numerically derived. Three `X-T1` sites exist; the
+      `FUJIFILM-X-T1-` MakerNote template at `0x00e9793` is the one a JPEG's `EXIF Model` would echo.
+- [ ] **The stock-field payload probe** — the experiment no rung has ever run: a payload edit with
+      the **stock checksum field untouched**. Every payload edit so far shifted the field by the
+      delta rule, so the two cases are untested: accepted → the field is **not** payload-derived and
+      payload patching works today; refused → the field is payload-derived, or a separate integrity
+      gate exists. Observable over `EXIF Model` (`F067`), so no screen guessing. **`R4`** — a real
+      payload write, and `G3` means one way.
 - [ ] **Duration re-measure of the `5.57-bad-field` control** — `R4-stock`, the cheapest flash in the
       queue because its worst case is writing **stock code**. Stopwatch + power state + literal screen
       wording. A 2–4 s pause means the 42.6 MB was read; sub-second means the header decided. This
