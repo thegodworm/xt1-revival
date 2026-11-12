@@ -81,7 +81,31 @@ missing the same four runs.
 - The duration question is *not* affected: it can be **measured fresh** on the `5.57` control
   (`EXPERIMENTS.md` item 13), which is why it outranks the ladder.
 
-## 5. Confidence
+## 6. The sweep, and the check that came out of it
+
+Having found one instance, the class was swept rather than the instance patched. `D076` records the
+rule; `tools/doc-tense-check.py` enforces it over `docs/findings`.
+
+| attempt | outcome |
+|---|---|
+| detect present-tense body claims generally | **useless** — 656 flags, nearly all ordinary descriptive prose |
+| restrict to hypothetical paragraphs (`Predictions:` etc.) | caught the real case, but treated a whole bullet list as one paragraph, so an observation in `F052` §8 was condemned by a marker in a later bullet |
+| add a `rung + present verb` detector | **retired** — 4 of 4 hits were honest present-state observations ("the screen still offers `5.53`") |
+
+Two defects were in the checker itself and both are recorded in it:
+
+1. `no` was treated as a conditional marker, so *"no completion message, and the screen still
+   offers NEW"* passed its own self-test's known-bad case for the wrong reason.
+2. The self-test's known-bad case was a **rewritten** version of the sentence (`refuses` instead of
+   the real `offers`). The tool therefore passed while the historical file walked straight through
+   it — caught only by running the checker against `git show f39653f:` rather than against its own
+   fixture. **A self-test built from a paraphrase of the bug tests the paraphrase.**
+
+Current state: the checker fires on the historical revision at the exact line, and is silent on the
+working tree, `EXPERIMENTS.md`, `FIRST-FLASH.md` and `FLASH-LOGBOOK.md`. Six self-test cases (one
+verbatim known-bad, four negative controls, one bullet-isolation case) all pass.
+
+## 7. Confidence
 
 - **Confirmed:** the three observed offer records and their rungs; the absence of any offer record
   for the four refusals; the four-row ledger; that `f39653f`'s sentence is inside a "Predictions:"

@@ -1,6 +1,46 @@
 # Decision log
 
 Newest first. Each entry records what was decided, why, and what would reverse it.
+
+## D076 — Predictions are written in the conditional, and a search hit is not a witness
+
+**Date:** 2026-11-12 · **Status:** accepted · **From:** `F066`
+
+Searching the record for whether `NEW 5.5x` was displayed on the four refused rungs turned up one
+sentence that looked like the missing observation, in `F052` at `f39653f`:
+
+> Predictions: **no** clock/language reset, **no** completion message, and the version screen still
+> offers `NEW 5.54` from the card.
+
+It is not an observation. It is the second clause of a list introduced by *Predictions:* — what one
+hypothesis would imply. Quoting it would have manufactured the datum, in a project whose whole
+method is built on not doing that.
+
+Rules adopted:
+
+1. **Predictions take the conditional.** `the screen **would** still offer …`, never `the screen
+   still offers …`. An indicative sentence about the body is a claim about something that happened.
+2. **Observations take the past tense** (`refused`, `offered`, `read`) or an explicit `Observed:`
+   label. Present tense is reserved for states that were themselves read ("the screen reads 5.52").
+3. **Quotations live in blockquotes**, including quotations of our own earlier findings. A
+   blockquoted sentence is never admissible as a claim, and this is why: the two places that quote
+   the sentence above do so deliberately, as an example of the trap.
+4. **`tools/doc-tense-check.py` is a standing check** over `docs/findings`, with a self-test that
+   carries the verbatim sentence above and four negative controls. It exits 1 on a hit.
+
+**Why a decision and not a note.** This is the third instance of one failure class: a number that
+looked like a result (`F019`'s flattened control), a mechanism that looked demonstrated (`F061`'s
+table-walker, retracted), and now a sentence that looks like an observation. Each was caught by
+reading one line further of context. A rule that depends on someone remembering to do that has
+already failed twice.
+
+**Reverses if:** the check produces more false positives than real hits on new findings. The
+response is to narrow it — its first version flagged 656 ordinary sentences and its second had a
+self-test built on a *rewritten* version of the bug, which passed the real case. Both are recorded
+in the tool so the narrowing is not undone by accident.
+
+---
+
 ## D075 — The owner accepts the risk of an unrecovered body; flashing becomes an owner's decision, not an engineering gate
 
 **Date:** 2026-11-10 · **Status:** accepted on the owner's explicit instruction · **Satisfies gate G4 of D074**

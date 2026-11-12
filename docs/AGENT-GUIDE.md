@@ -113,6 +113,12 @@ room; check when the owner last spoke.
   instrument against something known to be present before quoting a null — a search for a
   known menu label found 0 ASCII hits for `SILENT MODE`, `FILM SIMULATION`, `MOUNT ADAPT`
   and `SELF-TIMER`, all of which exist on this body.
+- **A prediction is conditional and an observation is past tense** (**D076**). If a sentence
+  describes what the body does, it is claiming that something happened; if it describes what a
+  hypothesis implies, it must say `would`. Quotations of anyone's text — including our own older
+  findings — go in blockquotes and are never admissible as evidence. `tools/doc-tense-check.py`
+  enforces this over `docs/findings`; it exists because a `git -S` hit inside a *Predictions:* list
+  was nearly quoted as the missing `NEW`-shown datum (`F066`).
 
 ### Firmware-specific
 
