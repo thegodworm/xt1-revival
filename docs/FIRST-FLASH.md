@@ -142,7 +142,8 @@ progress.
 4. `MENU/OK` → confirm `BODY` → `OK` → select **OK** with the up button → `OK`.
 5. ~90 seconds. **Do not touch it, do not power it off, do not remove the card.**
 6. On "UPDATE COMPLETE", power off, then power on holding `DISP/BACK` and **write down the literal
-   wording whatever it says** — it is the camera's own account, and on a body that has blanked its
+   wording whatever it says** — the run block in [`FLASH-LOGBOOK.md`](FLASH-LOGBOOK.md) is the
+   form to fill in as it happens (a run missing any ◆ field is void, `F065` §4) — it is the camera's own account, and on a body that has blanked its
    screen before (`F038`) it may be the only one. Do not expect the number to have moved: on the
    first rung it did not (`F051`). Then card out, cable in, and the `-after` snapshot for **this
    rung** (Step 0) — `5.53-after` for the first flash, not `after`.

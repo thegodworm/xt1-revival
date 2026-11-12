@@ -990,7 +990,9 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       read plausible; not shown → scan/parse gate, header-only, and `F053` §2's separate-integrity
       branch is the only way a payload edit is refused. Decision table in `F065` §6.
 - [ ] **Next flash logs three things it must log** — literal screen wording (match `F065` §1's
-      twelve keys), a start/finish timestamp, and the power state — or the run is void.
+      twelve keys), a start/finish timestamp, and the power state — or the run is void. The form is
+      [`docs/FLASH-LOGBOOK.md`](docs/FLASH-LOGBOOK.md): one page, ◆ fields mandatory, and it also
+      captures the stopwatch number that `EXPERIMENTS.md` item 13 wants.
 - [ ] 🖐 **Insert the SD card** — staging is scripted (`tools/xt1-stage-card.sh`) but the card was
       **not in the reader** on 2026-11-12, so nothing could be written. The only removable device
       present is a 466 GB **Ventoy** stick, which the tool names and refuses by label at partition
