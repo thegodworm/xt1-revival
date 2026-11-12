@@ -75,6 +75,12 @@ an attribution**; I am qualifying it, not retracting it.
 Bit 1 is the highest-value open question on the behaviour side and it costs nothing. It also has a
 clean logical shape, worked out below.
 
+> **The record was searched for it, 2026-11-12 — see `F066`.** No log, ledger row, finding or git
+> revision preserves whether `NEW` was displayed on any refusal. The one sentence that appeared to
+> (`F052` at `f39653f`: *"the version screen still offers `NEW 5.54` from the card"*) is inside a
+> list labelled **Predictions:** — a hypothesis's implication, not an observation. So the question
+> can only be *asked*, and an answer from memory is **Observed (retrospective)**, never Confirmed.
+
 ## 5. What the accepted runs already pin down, and what the refusals leave open
 
 **Confirmed by `5.53` and `5.58`:** before the operator confirms anything, the body has already

@@ -986,9 +986,15 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       refusals never recorded a **power state**, and `UPDATEACBATTERYATTENTION` is a live confound
       for all of them — `F053`'s attribution is qualified in place, the observation stands.
 - [ ] 🖐 **Zero-cost, retrospective: did the screen show `NEW 5.5x` on any of the four refusals?**
-      Owner's memory, no camera, no card. Answer places the field gate: shown → late gate, payload
-      read plausible; not shown → scan/parse gate, header-only, and `F053` §2's separate-integrity
-      branch is the only way a payload edit is refused. Decision table in `F065` §6.
+      Owner's memory, no camera, no card — **the record itself has been searched and does not have
+      it** (`F066`: every finding, the versions ledger, `logs/`, and nine revisions of `F052`/`F053`;
+      the one apparent hit was a sentence inside a "Predictions:" list). Answer places the field gate:
+      shown → late gate, payload read plausible; not shown → scan/parse gate, header-only. Record the
+      answer as **Observed (retrospective)**, never Confirmed. Decision table in `F065` §6.
+- [x] **Reconstruction attempt — negative** (`F066`). `versions.tsv` holds four rows, **all rung 1**;
+      rungs 2–4 and the control have no snapshot pair, because `FIRST-FLASH` step 0 was written after
+      rung 1 ran. Two independent instruments (`F065`'s screen record, this ledger) each miss the same
+      four runs.
 - [ ] **Next flash logs three things it must log** — literal screen wording (match `F065` §1's
       twelve keys), a start/finish timestamp, and the power state — or the run is void. The form is
       [`docs/FLASH-LOGBOOK.md`](docs/FLASH-LOGBOOK.md): one page, ◆ fields mandatory, and it also
