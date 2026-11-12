@@ -5,7 +5,13 @@ USB/PTP investigation. Wi-Fi and firmware RE are in the roadmap, not started.
 
 Legend: `[x]` done · `[~]` in progress · `[ ]` not started · `[🖐]` needs the user's hands
 
-## The live queue — as of 2026-11-09
+## The live queue — as of 2026-11-12
+
+**Two workstreams, one queue.** The dial revival is **firmware-only** and owns the firmware section;
+the camera-side items (Experiments 7/11/18/19/20, the property surface, recipes) belong to the paused
+Milestone 02/03/06 product workstream. Nothing in the firmware route needs the camera except the
+flash itself, so a camera-side item is never a prerequisite for firmware work. `F065` is the current
+front of the firmware route.
 
 Everything below this section is the full historical record. These are what is actually
 next, in order. The rest of the file is reference.
@@ -479,13 +485,6 @@ objective #1.
       `320`, from `6400`, before the blockade. The capability is intact on today's
       battery and cable. Also: the write was accepted **even though the `prioritymode`
       handover failed**, so the handover is not a precondition → `F007 §1`, **Confirmed**
-- [ ] 🚧 **BLOCKER: all property writes refused** with `0x2019 PTP Device Busy` while
-      reads succeed. Everything below that needs a write is stuck behind this.
-      **Now explained (Inferred):** the tether session holding the successful 11:22:48
-      write died abnormally ~90 s into its window, and the property layer has been
-      wedged since — serving reads, refusing writes. Our tooling caused it, not the
-      operator. Operator action: **full power cycle** — which is now the *test* of the
-      wedge hypothesis, not a guess → `F007 §2–3`, `D025`, `D022`
 - [x] **The blockade cleared itself at 11:44:34** as the body re-enumerated
       (`010` → `011`), and a `shutterspeed` write landed and its restore verified inside
       that window. Write capability is intact → `F007 §6`, **Confirmed**
@@ -558,7 +557,6 @@ Static, desk-only work. Nothing here touches the camera. See
       **retracted (F011): one table, indices 10 and 319**
 - [x] Establish the risk picture for flashing — **D029: barred.** An X-T1 on 5.52 is
       bricked and unrecovered in `fujimod#12`
-- [ ] Cross-reference firmware symbols against the 168 advertised PTP properties
 - [x] Chase `ISODIAL` — **done, and it retracts the lead.** The table is the UI
       display-state enum (~~232~~ **407** slots, stride 30, `MAX`-terminated), so
       `ISODIAL` names a *screen*, not a setting.
@@ -580,10 +578,6 @@ Static, desk-only work. Nothing here touches the camera. See
       `LAST_MODEDIAL_ANIME`. F009 confirms a service interface exists to reach them from.
       **Weaker than it looked:** per D038 the same enum lists `IRDACONNECT` and the X-T1
       has no infrared port, so membership alone proves nothing about reachability
-- [ ] Work out the DAT checksum algorithm — **Unknown**, 6 variants tried (F008 §4).
-      Only needed for repacking, which is barred anyway
-- [ ] Evaluate `ffun dat2elf` for a Ghidra-ready ELF — needs a per-model manifest and
-      `ffun/ports/` has no `xt1` (it has `xe2`, same SoC)
 - [x] Install Ghidra — **12.2 PUBLIC, runs on this host.** Verified by launching
       `analyzeHeadless`, not by reading the version requirement: Ghidra declares
       `java.min=25` with no maximum and the host has JDK 26.0.1. One firmware carve is
@@ -661,11 +655,12 @@ Static, desk-only work. Nothing here touches the camera. See
       inapplicable there, so this is new technique, not a re-run. Candidate: an ARM
       exception vector table (eight words at a known architectural layout), which fixes
       a base without needing any pointer population. Not attempted. F017
-- [ ] Identify what the **29.6 MiB of non-code payload** is — 73% of the image, entirely
-      uncharacterised. The film-simulation lookup data plausibly lives there, which
-      would connect to Milestone 06. No camera needed. F017
-- [ ] Re-run the island map at thresholds 10 and 40; keep only boundaries that do not
-      move (D033/D037 applied to F017's own 64 KiB-quantised bounds)
+- [ ] **Characterise the remaining unnamed payload** — `F061` mapped it far enough to stop calling
+      it uncharacterised: below `0x700000` is **WiFi/P2P** text, `0x800000` **font**, `0xa00000` a
+      192-slot **P2P message block**, `0xa80000`+ **sqlite**, and 448 string references resolve under
+      the image-wide delta. What is left is the film-simulation lookup data (`F017`'s guess), and the
+      question is now narrow and checkable: find a table whose entries are plausibly curves rather
+      than strings. No camera. `F061`, `F017`
 - [ ] Ask FujiMod / `fffw` about existing X-T1 analysis rather than re-deriving it
 
 ### Needs the board, and needs the camera
@@ -745,6 +740,38 @@ Board-selected workstream (`fw-next: drive`). Camera-free throughout.
 - [ ] Re-test the six DRIVE write refusals host-side, given that enumerations are now
       known to be **dynamic** (`F018 §6`, `D043`). Cheaper than the firmware route
 
+## Retired 2026-11-12 — moot, not abandoned
+
+Each entry names the finding that made it unnecessary. Nothing here was done badly; the question it
+asked either got answered, or stopped being answerable by the method it named.
+
+- **DAT checksum algorithm, 6 variants (`F008 §4`)** — superseded by `F053`: 294 candidates across
+  seven transforms and regions, no match, against a self-tested instrument. The field is **checked**
+  (`5.57-bad-field`), so the open question is what the *body* computes, which is behavioural, not a
+  checksum hunt on this desk.
+- **`ffun dat2elf` for a Ghidra-ready ELF** — `F047` found `ffun` unpublished and `ffre`
+  XE2-only/abandoned, and `F014` achieved the thing dat2elf would have given: the main module
+  imported at its true base, `0x0193ffb8`, with pointers resolving and 10,455 functions found.
+- **Island map at thresholds 10 and 40** — `F062` measured the image as **mixed ISA** (WiFi and
+  sqlite Thumb, main app ARM). An island map counted in ARM idioms answers a question about a
+  different image; re-running it at other thresholds would refine a number that no longer means what
+  it says. Every ARM-only census in `F057`/`F059`/`F061` carries the same qualification.
+- **G3: confirm the jig reads RAM/boot ROM** — done in `F013`: 16,384 bytes at `0x80000000`, `JASM_A_1`
+  trailer, **SHA-1 matching a third party's independent value** for the same part, second read
+  byte-identical. `G3` as "no route known" is dead; boot-ROM *writing* was never in scope.
+- **Which 5.53 variant goes first** — decided by events, not by argument (`F050`→`F051`→`F052`):
+  version-only ran first and was accepted, the stub followed as `5.54`, rollback staged as `5.55`.
+- **Five-mode connection guide reconciled** — `F018 §1` concluded it: this body has **three** modes
+  and **no settings backup/restore mode**. The task's own text was the answer.
+- **"BLOCKER: property writes refused, power-cycle to test"** — `F007 §6` cleared it at 11:44:34 and
+  `F031` recorded the operator clearing the fault; the body has been power-cycled many times since.
+  The surviving half — how long a writable window lasts — belongs to the **paused product
+  workstream** (`F007 §7`, `D025`), not to the dial revival, and is not a firmware prerequisite.
+- **Cross-reference firmware symbols against the 168 PTP properties** — done in the only form that
+  can work: `F011`/`F014` found **zero** code references to the five UI names, and `F058` located the
+  update names in the 30-byte enum rather than in code. Name → code is the wrong direction; the
+  value-anchored search for `0xD201` (still open, §"Firmware route to DRIVE") is the surviving one.
+
 ## Documentation — the human/agent split (Milestone 00 + Agent 06)
 
 Requested by the owner 2026-11-06: *"gather all the observations and make an abstract
@@ -762,8 +789,6 @@ vs infos for agents."* Decision recorded as `D048`.
 - [x] Every link target in the four documents verified to exist
 - [ ] Keep them current: a conclusion that changes for a human is propagated in the **same
       commit** as the finding (`D048` rule 2, `AGENT-GUIDE.md` §7)
-- [ ] Owner's five-mode connection guide reconciled against this body → `F018 §1`:
-      the X-T1 has **three** modes, and **no settings backup/restore mode exists** on it
 
 ## Blocked on a decision, not on work
 
@@ -1019,9 +1044,6 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       `5.54-…`, and the `5.55-…` rollback — and the ladder table states what each side should read, so a
       `-before` that does not match the rung below is a stop rather than a judgement call. Whether the
       reported string even tracks the container's `version2` stays **Unknown** until one of these runs.
-- [ ] **Decide which 5.53 variant goes first** — container test or stub. They share a version number,
-      so a body can take only one. Both routes now exist: `5.53` → `5.54-stub` → `5.55` rollback, or
-      `5.53-stub` directly. The rollback is 5.55 either way (`F050` §6).
 - [x] **Run the first flash** (`docs/FIRST-FLASH.md`) — **done 2026-11-11, body alive.** The updater
       took `5.53-version-only`, completed, and reset clock and language. The pair is **flat:
       `5.52 → 5.52`** on the body's own screen, over USB and over PTP, so the reported version is not
@@ -1045,5 +1067,3 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       rather than assuming FAT32. `5.53-version-only` was copied to the root as `FWUP0005.DAT`
       (42,599,472 B) and its sha256 re-read from the medium after an unmount/remount, matching the
       manifest (`0ba90a70…`). The card is unmounted and ready to insert.
-- [ ] G3: install `fffw` and confirm the jig reads RAM/boot ROM on this body — the only
-      plausible recovery route, and read-only.
