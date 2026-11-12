@@ -137,7 +137,10 @@ progress.
 
    It refuses a Ventoy stick by label (there is one on this desk), refuses a card whose
    root already holds another `.DAT`, and for the `5.57-bad-field` control it checks the
-   field is **still deliberately wrong** (`217a9a7b`) rather than trusting a manifest.
+   field is **still deliberately wrong** (`217a9a7b`) rather than trusting a manifest —
+   keyed on the image's own version byte, so renaming the file cannot bypass it.
+   Tested by `tests/test-stage-card.sh` (guards) and `tests/e2e-stage-card-loop.sh`
+   (a real 64 GiB exFAT loopback: mount → copy → unmount → remount → hash).
 3. Card back in the body, power on while **holding `DISP/BACK`**.
 4. `MENU/OK` → confirm `BODY` → `OK` → select **OK** with the up button → `OK`.
 5. ~90 seconds. **Do not touch it, do not power it off, do not remove the card.**
