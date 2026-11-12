@@ -99,6 +99,24 @@ stage sits is the open question, and it is **exactly** what bit 1 answers:
 These are genuinely different firmware designs, and the difference is sitting in the owner's memory,
 not in the binary.
 
+### Measured on disk, 2026-11-12 (`F065` premise, verified rather than quoted)
+
+All five containers are **42,599,472 B** and each was hashed in this pass:
+
+| image | sha256 (first 12) | header vs stock | payload vs stock |
+|---|---|---|---|
+| stock | `4cf56ba6abb4` | — | — |
+| `5.57-bad-field` | `fa52a73df12d` | `0x208` = `0x57`; field `21 7a 9a 7b` = stock + `0x1000` | **byte-identical** |
+| `5.58-version-only` | `0b38321d1040` | `0x208` = `0x58`; field **= stock** | **byte-identical** |
+| `5.54-stub` | `c6a685bdf7ff` | `0x208` = `0x54` | 22 bytes differ, inside the 24-byte stub at `0x009f9244` |
+| `5.53-version-only` | `0ba90a70d84a` | `0x208` = `0x53` | **byte-identical** |
+
+`5.57` and `5.58` differ at exactly two header offsets: `0x208` (version) and `0x20D` (the second
+byte of the field). That is the strongest form of the premise in §5 — the two images the body treated
+in opposite ways are **42,599,472 bytes long, payload-identical, and one byte apart in the field**.
+The `22 of 24` count for `5.54` is not a contradiction of `F052`'s "24 bytes only": the edit *region*
+is 24 bytes and two of them already matched stock.
+
 ## 6. The next refusal, as a decision table
 
 Keyboard: read the **literal wording** off the screen and match it against §1's twelve keys.
