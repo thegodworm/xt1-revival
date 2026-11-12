@@ -103,3 +103,8 @@ payload-only form). Both are questions about the payload, not the header.
 - **Disproved (added 2026-11-11):** that the checksum field covers the header.
 - **Still Unknown (added 2026-11-11):** the payload function, and whether a payload edit is refused
   for its field's value or by a separate payload-integrity check.
+- **Qualified (added 2026-11-12, `F065`):** the four "refused" rows above are observations without
+  an attribution. None of them recorded a power state, and the update flow has
+  `UPDATEACBATTERYATTENTION`/`UPDATEPOWERATTENTION` states that would look identical from outside
+  (fast, no write, healthy body). The refusal is real; that it was *this* container's at fault is
+  unproven per-run. See `F065` §3 — read it before citing these rows as gate evidence.

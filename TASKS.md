@@ -951,6 +951,24 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       so a copy would have nothing to fix. Surviving mechanism: **base loaded once, then `add`
       scaled index** — a *different* search from any tried so far, and it does not need string
       references at all.
+- [x] **Switch to the behaviour side** (`F065`). The update UI's state vocabulary is a closed set
+      of **twelve** records (`0x83017a..0x8302c4`): `UPDATETARGETSELECT`, `UPDATEYES`/`NO`/`CANCEL`,
+      `UPDATEACBATTERYATTENTION`/`UPDATEACATTENTION`/`UPDATEPOWERATTENTION`, `UPDATEPROCESSING`,
+      `UPDATERETRYING`, `UPDATEEND`, and **`UPDATEINITERROR` vs `UPDATEERROR` as distinct states**.
+      **No container-specific state exists**, so the screen can name the *phase* and never the field.
+      Two findings that cost nothing: (a) **`NEW`-shown was never recorded for any refusal**, and it
+      is the single bit that places the field gate before or after the version offer; (b) the four
+      refusals never recorded a **power state**, and `UPDATEACBATTERYATTENTION` is a live confound
+      for all of them — `F053`'s attribution is qualified in place, the observation stands.
+- [ ] 🖐 **Zero-cost, retrospective: did the screen show `NEW 5.5x` on any of the four refusals?**
+      Owner's memory, no camera, no card. Answer places the field gate: shown → late gate, payload
+      read plausible; not shown → scan/parse gate, header-only, and `F053` §2's separate-integrity
+      branch is the only way a payload edit is refused. Decision table in `F065` §6.
+- [ ] **Next flash logs three things it must log** — literal screen wording (match `F065` §1's
+      twelve keys), a start/finish timestamp, and the power state — or the run is void.
+- [ ] **Truncation ladder** (only after the above): stock field, stock version+1, payload cut at
+      `0x214` / 1 MB / 10 MB. A late gate reacts to a short file; an early one does not.
+
 - [x] **Scaled-index search run — not found** (`F064`). 8 loose matches, both checked are false
       positives: `0x70de3c` is a **numeric parser** (`add r1,r1,r1,lsl #2` = ×9, `'-'`/`' '` digit
       checks), and `0x21c1c4` is **data** (1 ARM / 3 Thumb pushes per 64 KiB; its "table" at
