@@ -123,7 +123,7 @@ Keyboard: read the **literal wording** off the screen and match it against §1's
 
 | screen | reading | next probe |
 |---|---|---|
-| `UPDATEERROR` after `YES` | gate is late; the flow reached programming | **truncation ladder** — a container cut at `0x214`, then at 1 MB / 10 MB, with a stock field: a late gate must react differently to a short file |
+| `UPDATEERROR` after `YES` | gate is late; the flow reached programming | **first re-time the `5.57-bad-field` control** (`EXPERIMENTS.md` §"Risk and cost", item 13) — a 2–4 s pause means the 42.6 MB was read. The **truncation ladder** is only for the residual case, because it is the one experiment here that hands the body a container unlike anything it has seen |
 | `UPDATEINITERROR` | failure in initialising the target, not in judging the file | the gate may be *after* everything we care about; read the file-size/staging stage instead |
 | `UPDATEPOWERATTENTION` / `UPDATEACBATTERYATTENTION` | **the §3 confound, live** | recharge, repeat unchanged — and discard the earlier run rather than reinterpreting it |
 | no `NEW`, back to menu | gate is in scan/parse, header-only | field arithmetic is the whole story; stop looking for a payload read |

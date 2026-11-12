@@ -991,8 +991,14 @@ The gate on these was "a confirmed writable channel". That gate is now passed.
       branch is the only way a payload edit is refused. Decision table in `F065` §6.
 - [ ] **Next flash logs three things it must log** — literal screen wording (match `F065` §1's
       twelve keys), a start/finish timestamp, and the power state — or the run is void.
-- [ ] **Truncation ladder** (only after the above): stock field, stock version+1, payload cut at
-      `0x214` / 1 MB / 10 MB. A late gate reacts to a short file; an early one does not.
+- [ ] **Duration re-measure of the `5.57-bad-field` control** — `R4-stock`, the cheapest flash in the
+      queue because its worst case is writing **stock code**. Stopwatch + power state + literal screen
+      wording. A 2–4 s pause means the 42.6 MB was read; sub-second means the header decided. This
+      buys the same answer a truncated container would, without a file unlike anything the body has
+      seen. `docs/EXPERIMENTS.md` §"Risk and cost", item 13.
+- [ ] **Truncation ladder** (only if the `NEW` answer and the duration above both leave the gate
+      position open): stock field, stock version+1, payload cut at `0x214` / 1 MB / 10 MB. **`R4+`** — the
+      only item in the queue where the body could begin a write it cannot complete.
 
 - [x] **Scaled-index search run — not found** (`F064`). 8 loose matches, both checked are false
       positives: `0x70de3c` is a **numeric parser** (`add r1,r1,r1,lsl #2` = ×9, `'-'`/`' '` digit

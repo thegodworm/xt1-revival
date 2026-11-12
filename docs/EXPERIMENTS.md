@@ -335,6 +335,95 @@ already in place when it is approved.
 
 ---
 
+## Risk and cost of everything still open — 2026-11-12
+
+Requested before the next round, because the queue mixed experiments whose costs differ by three
+orders of magnitude and whose risks differ by more. The point of this table is not to rank by
+interest; it is to make sure **a cheap class is never skipped in favour of an expensive one, and an
+expensive one is never spent on a question a cheap one already answers.**
+
+### Risk classes
+
+Each class names what can actually be lost, not how alarming it sounds.
+
+| class | contact | worst case | undo |
+|---|---|---|---|
+| **R0** | none — desk only | hours wasted, and a finding that has to be retracted in public | the project already has 6 retractions; the cost is credibility, and it is real |
+| **R1** | cable, **reads only** | a wedged session (`0x2019` on writes) | power cycle; this body has been through dozens |
+| **R2** | property/setting **writes** | a setting silently not applied, and a *false finding* | write the old value back; the damage is to the evidence, not the camera |
+| **R3** | card writes | the card's contents | reformat **in the camera** (exFAT, 128 KiB clusters — the body's own choice) |
+| **R4-stock** | **flash**, stock payload | the update runs and writes **stock code** | nothing to undo: the body ends up running what it already runs |
+| **R4** | flash, modified payload | a body that does not boot | **none.** `G3` stands: no boot-ROM recovery, `ffre` abandoned, one public X-T1 brick (`F047`) |
+| **R4+** | flash a container **outside anything the body has seen** (wrong length, truncated) | a write that begins and cannot complete | none, and with the least warning of any class |
+
+`G4` is satisfied (`D075`): the owner accepted an unrecoverable body in writing, so R4 is a decision
+rather than a gate. That does **not** move R4+ into the same class — accepting a risk is not the same
+as spending it on a question that has a cheaper form.
+
+### The table
+
+Ordered by risk class, then by cost. "Cost" is hands-on time including staging, not the run alone.
+
+| # | experiment | class | cost | what it answers |
+|---|---|---|---|---|
+| 1 | **Did the screen show `NEW 5.5x` on the refusals?** (`F065` §4) | none | one question | early vs late field gate — decides whether the payload is read at all |
+| 2 | **Send the drafted FujiHack/`fffw` ask** (`OUTREACH-ask-fujihack.md`) | none | 1 min, then waiting | possibly the checksum rule outright; at worst silence |
+| 3 | `fw-find-proptable` re-run: **uint32 + byte-swapped** | R0 | ~5 min | whether `F019`'s negative was an encoding artefact |
+| 4 | **Distinctness floor** on the discrimination check | R0 | ~30 min | makes any future proptable negative mean something |
+| 5 | Normal-mode USB descriptor (`lsusb -v -d 04cb:02bf`) | R1 | ~1 min | PTP vs service interface contrast, measured rather than cited |
+| 6 | `0xD01C` `GetDevicePropDesc` | R1 | ~2 min | the noise-reduction scale; unblocks recipes |
+| 7 | **Experiment 11** — is reported ISO metered? | R1 | ~70 s | whether Auto-ISO is live on this body |
+| 8 | ISO shown on the display (5 s, owner's eye) | R1 | 5 s | whether the OLED is redundant or the only honest surface |
+| 9 | Restore white balance to `Automatic` | R2 | ~1 min | an owed restore, not a question |
+| 10 | `AUTO POWER OFF` → `OFF` | R2 | ~1 min | removes the commonest cause of a lost session |
+| 11 | Experiments 18 / 19 / 20 | R2 | 15–20 min each | the write-window model |
+| 12 | **Experiment 7, run 5** — does the body's own button honour a host-written ISO? | R2 + press | ~10 min | the product's shape: camera accessory vs tethered rig |
+| 13 | **Duration re-measure of the `5.57-bad-field` control** | **R4-stock** | ~10 min | **does a refusal follow a 42.6 MB read?** — the field-over-payload question, bought with an image that cannot change what runs |
+| 14 | Head module third anchor (exception vector table) | R0 | 2–4 h | a base for the head, by a method that does not need pointer population |
+| 15 | 407-run backward boundary; the `0x830adc` run | R0 | 1–2 h each | table extents (`F058` gave the forward end) |
+| 16 | `cfgdata` region map; resolve `08 FW Version: 2.39` | R0 | ~1 h | what the dump's populated regions are |
+| 17 | Film-simulation payload characterisation | R0 | days | the last unnamed region (`F061` mapped the rest) |
+| 18 | `0xD201` from the values, not the table | R0 | hours | the surviving DRIVE lead |
+| 19 | **Truncation ladder** (`0x214` / 1 MB / 10 MB) | **R4+** | 3 flashes, ~1 h | gate position — **but only if 13 and 1 leave it open** |
+
+**Barred, not ranked:** vendor-opcode probes `0x900C`/`0x900D`/`0x901D` — `SAFETY.md` forbids
+"vendor opcode fuzzing", and a single unknown opcode is indistinguishable from a setter until it has
+been run. They stay closed until something establishes they are getters. `cfgdata write`, `ram write`,
+`rtc write`, `xe2 firmware`: `D029`, unchanged.
+
+### What the ordering is for
+
+**1. Nothing above item 13 can hurt the camera.** That is the whole result: the largest block of
+remaining questions — eleven items, from a 5-minute scan to a multi-day characterisation — is R0/R1,
+and none of it is blocked on a flash.
+
+**2. Item 13 exists because of item 19.** `F065` §6 proposed the truncation ladder as the follow-up to
+an early/late answer. That was wrong in one respect: the ladder is **R4+**, and it is the only item in
+this table where the body could receive a file unlike anything it has been given — a container whose
+declared length and actual length disagree. The same question ("was the payload read before the
+refusal?") is answerable by **timing a refusal that has already happened once**, using an image whose
+payload is stock in all 42,598,940 bytes. If the verdict is `UPDATEERROR` after a 2–4 s pause rather
+than sub-second, the payload was read. The ladder is only needed if the duration is ambiguous **and**
+the `NEW` answer says the gate is late.
+
+**3. A refusal is the cheapest flash there is.** `5.57-bad-field` was already refused once, and its
+worst case is not a brick — it is the updater *writing stock code*, which leaves the body running what
+it already runs. Measure it with a stopwatch and the power state written down, and the run costs
+almost nothing in risk terms.
+
+**4. R2 is not cheap either, in evidence terms.** Items 9–12 can produce a *false* result — a write
+that reports success and is not honoured (`SAFETY.md` rule 6, `D049`). Each one needs a read-back and
+an EXIF or display confirmation, which is why they are not free despite being reversible.
+
+### One flash is not one action
+
+Every R4 costing "10 min" in the table is really: format/copy card → re-read sha256 off the medium →
+`5.5x-before` snapshot → cable out → card in → hold `DISP/BACK` → the button sequence → watch ~90 s or
+less → power cycle → `5.5x-after` snapshot. That is why five rungs took a day, and why an R0 item that
+answers the same question is worth several hours of desk work.
+
+---
+
 ## Experiment 7 — Does the camera's **own shutter button** honour a host-written ISO? 🖐 + 🤖
 
 **This is the most important experiment left in the project**, and it costs one shutter
