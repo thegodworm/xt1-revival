@@ -90,7 +90,7 @@ rule; `tools/doc-tense-check.py` enforces it over `docs/findings`.
 |---|---|
 | detect present-tense body claims generally | **useless** — 656 flags, nearly all ordinary descriptive prose |
 | restrict to hypothetical paragraphs (`Predictions:` etc.) | caught the real case, but treated a whole bullet list as one paragraph, so an observation in `F052` §8 was condemned by a marker in a later bullet |
-| add a `rung + present verb` detector | **retired** — 4 of 4 hits were honest present-state observations ("the screen still offers `5.53`") |
+| add a `rung + present verb` detector | **retired** — 4 of 4 hits were honest present-state observations (the screen still *offered* `5.53`, which requires the file to be there) |
 
 Two defects were in the checker itself and both are recorded in it:
 

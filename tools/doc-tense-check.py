@@ -53,6 +53,10 @@ CONDITIONAL = re.compile(
     r"\bcould\b|\bmight\b|→|⇒"
 )
 BULLET = re.compile(r"^\s*(?:[-*+]|\d+\.)\s+")
+# A markdown table row is a discrete entry for the same reason a bullet is: a marker in one row
+# must not condemn a quotation in another. Found by the checker flagging this project's own
+# write-up of the sweep, which lists `Predictions:` in one row and a quoted example in the next.
+TABLE_ROW = re.compile(r"^\s*\|")
 
 
 def sentences(text: str) -> list[str]:
@@ -70,7 +74,7 @@ def paragraphs(lines: list[str]) -> list[tuple[int, list[str]]]:
                 out.append((start, buf))
             buf, quoted = [], False
             continue
-        if buf and (BULLET.match(ln) or is_q != quoted):
+        if buf and (BULLET.match(ln) or TABLE_ROW.match(ln) or is_q != quoted):
             out.append((start, buf))
             buf = []
         if not buf:
