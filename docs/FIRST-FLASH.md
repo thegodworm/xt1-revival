@@ -173,6 +173,10 @@ the first half of row three is **Confirmed** — but the reported number is not 
 we moved (`F051`). Row three's "reports 5.53" half is **Disproved**, and with it the assumption
 that these pairs track the ladder.
 
+**The next rung is not a version bump.** Everything above is header-only. Rung 4 changes one payload
+byte with the field left at stock, and it is the step that decides whether payload work is possible at
+all; see “Where rung 4 sits” below before staging it.
+
 **Measured 2026-11-11, second run — `5.58-version-only`.** Offered as `NEW 5.58`, completed, body
 works, screen still `5.52`. That was the first **modified** container this body has ever accepted:
 stock payload, stock checksum field, only `0x208` moved. It settles the discriminator in `F053` §3 —
@@ -184,6 +188,7 @@ a safe, repeatable thing to flash. Payload edits are still refused, and are stil
 ```
 5.52 stock  ->  5.53 container test  ->  5.54 + stub  ->  5.55 rollback
 5.52 stock  ->  5.53 + stub          (skips the container test)
+5.58 accepted -> 5.59 stock-field probe          (the only payload rung left worth running)
 ```
 
 The two 5.53 images are alternatives for the first step, not a sequence: they carry the same version
@@ -196,6 +201,7 @@ can be followed by the probe without skipping a version.
 | **1′** stub first, alternative to rung 1 | `5.53-stub/FWUP0005.DAT` (`117fc525…`) | 5.53 | `5.52` | `5.52` (not run; rung 1 took its place) |
 | **2** the probe | `5.54-stub/FWUP0005.DAT` (`c6a685bd…`) | 5.54 | `5.52` | `5.52` |
 | **3** rollback | `5.55-stock-payload/FWUP0005.DAT` (`534168b7…`) | 5.55 | `5.52` | `5.52` |
+| **4** the stock-field probe | `controls/5.59-stock-field/FWUP0005.DAT` (`a7b34485…`) | 5.59 | `5.52` | `5.52` |
 
 Every row is bracketed by its own pair, using the labels in that row: `tools/xt1-version-snapshot.sh
 5.54-before` before the card goes in, `5.54-after` once it comes out (Step 0). The `lands at` column
@@ -209,6 +215,32 @@ settings reset and the rung's own behaviour.
 Rung 3 is not tied to the rung above it: it works from any version below 5.55, which is the whole
 point of a rollback. What it must not read is `5.55` itself — the updater will refuse to reinstall
 the version already on the body — or nothing at all.
+
+### Where rung 4 sits, and why it is last
+
+Rung 4 is the **first rung that changes the payload**, and it is deliberately the last one in the
+ladder. Its file is `controls/5.59-stock-field/`, not `artifacts/`, because it violates `K` on
+purpose: one byte at payload `0x00e9796` turns `FUJIFILM-X-T1-` into `FUJIFILM-X-T8-` in the
+MakerNote template, `version2` moves `0x52` → `0x59`, and the checksum field stays at stock
+`0x7b9a6a21` where every previous payload rung moved it.
+
+It is last for two reasons, and neither is about difficulty — the staging is identical to any other
+rung:
+
+1. **It is the first rung whose payload differs from what the body runs.** Rungs 1–3 all keep the
+   payload bit-identical — `5.53` and `5.58` moved the version byte, `5.55` restored stock code — so
+   their worst case is a refused install. `G3` stands: there is no coming back from a bad rung 4,
+   which is why everything cheaper that could make it unnecessary belongs before it.
+2. **The payload rungs already built — `5.53-stub`, `5.54-stub`, `5.55-label-probe`,
+   `5.56-model-probe` — must not be re-run.** Each edited the payload *and* shifted the field, so a
+   refusal from any of them cannot say which of the two the body disliked. Re-running one adds
+   nothing; rung 4 exists to separate those two causes in a single attempt.
+
+What each outcome means is in that directory’s `README.md`, and it is short: refused in seconds means
+the field must track the payload and payload patching stays blocked; accepted means the field is a
+build stamp and payload patching works with the stock field from now on. The confirmation is a
+JPEG’s `EXIF Model` reading `X-T8` — not the version screen, which does not follow `version2`
+(`F051`).
 
 ## Rolling back
 

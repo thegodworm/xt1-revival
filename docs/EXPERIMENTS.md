@@ -379,6 +379,7 @@ Ordered by risk class, then by cost. "Cost" is hands-on time including staging, 
 | 11 | Experiments 18 / 19 / 20 | R2 | 15–20 min each | the write-window model |
 | 12 | **Experiment 7, run 5** — does the body's own button honour a host-written ISO? | R2 + press | ~10 min | the product's shape: camera accessory vs tethered rig |
 | 13 | **Duration re-measure of the `5.57-bad-field` control** | **R4-stock** | ~10 min | **does a refusal follow a 42.6 MB read?** — the field-over-payload question, bought with an image that cannot change what runs |
+| 13′ | **`5.59-stock-field`** — one payload byte edited, checksum field left at stock (`controls/5.59-stock-field/`) | **R4** | ~10 min | the one combination never crossed: **must the field track the payload?** Refused keeps payload patching blocked and kills the delta rule for good; accepted makes payload patching possible with the stock field, today |
 | 14 | Head module third anchor (exception vector table) | R0 | 2–4 h | a base for the head, by a method that does not need pointer population |
 | 15 | 407-run backward boundary; the `0x830adc` run | R0 | 1–2 h each | table extents (`F058` gave the forward end) |
 | 16 | `cfgdata` region map; resolve `08 FW Version: 2.39` | R0 | ~1 h | what the dump's populated regions are |
@@ -414,6 +415,22 @@ almost nothing in risk terms.
 **4. R2 is not cheap either, in evidence terms.** Items 9–12 can produce a *false* result — a write
 that reports success and is not honoured (`SAFETY.md` rule 6, `D049`). Each one needs a read-back and
 an EXIF or display confirmation, which is why they are not free despite being reversible.
+
+**5. Item 13′ is the only row here that spends the risk `D075` accepted.** Everything else either
+cannot touch the body or cannot change what it runs. 13′ writes a payload the body has never run, and
+`G3` stands: a body that will not boot is the end of this project for this body. That is not an
+argument against the row — it is the question the project was started to answer, and the edit is one
+byte inside a fixed-width string. It is an argument for running it **last**: every free item above it
+either makes it unnecessary (a `fffw` answer at 2, an early gate at 1) or makes its result
+interpretable (the duration at 13 separates *refused before reading* from *refused after reading*).
+Ten minutes at the desk does not buy a one-way body.
+
+The relative price, in one line: **items 1–12 and 14–18 cost desk hours and cannot end the project;
+13 costs a card staging and cannot change what runs; 13′ costs the same staging and is one-way.**
+Running the field check first is not caution for its own sake: it buys the cheaper half of the same
+evidence, and its duration is what makes the probe's refusal interpretable if it is refused. The probe
+is not expensive in time — it is expensive in what it can leave behind, which is why it belongs at the
+end of the queue rather than at the front of it.
 
 ### One flash is not one action
 

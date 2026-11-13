@@ -7,13 +7,13 @@ It exists to ask one question that no rung has ever asked.
 
 ## The question
 
-Five images have gone onto this body, and their payload state and field state line up in a way that
-has never been crossed:
+Every image built so far crosses the same two variables the same way, and the crossing that matters has
+never been made:
 
 | rung | payload | field | outcome |
 |---|---|---|---|
 | `5.53-version-only` | stock | stock | **accepted** |
-| `5.54-stub`, `5.55-label-probe`, `5.56-model-probe` | edited | shifted by the delta rule | refused |
+| `5.54-stub`, `5.55-label-probe`, `5.56-model-probe` | edited | shifted by the delta rule | **refused** (seconds) |
 | `5.57-bad-field` | **stock** | wrong on purpose | refused |
 | `5.58-version-only` | stock | stock | **accepted** |
 | **`5.59-stock-field`** | **edited** | **stock** | **not run** |
@@ -21,6 +21,9 @@ has never been crossed:
 Every payload edit so far also moved the field. So "refused" cannot distinguish *the field was
 wrong* from *the payload was wrong*. This image separates them by holding the one variable that was
 never held still.
+
+(`5.53-stub` carries the same probe at 5.53 and was never offered — rung 1 took its place. It does not
+change the table.)
 
 ## The three outcomes
 
