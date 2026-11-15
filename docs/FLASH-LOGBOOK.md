@@ -81,7 +81,7 @@ less than an honest one.
 | ◆ | final state: did it reach `UPDATEEND`? | **no** |
 | ◆ | outcome | **refused at the payload stage.** LCD text maps to none of the twelve identifiers with confidence (closest class `UPDATEERROR`), so it is recorded unmapped rather than guessed |
 | | body behaviour afterwards | **not yet re-snapshotted** — nothing was written (the run stopped before `UPDATEEND`), but that is an inference, not a reading |
-| | `5.59-after` snapshot taken? | **no** — the camera was off the bus at the time; next action |
+| | `5.59-after` snapshot taken? | **yes** — `version-5.59-after-20261115-234135`: bcdDevice **5.52**, DeviceInfo **5.52**, the two sources **agree**, exit 0. The before/after pair is complete: the refusal changed nothing the body reports. |
 
 ### What this run decided — and what it did not
 

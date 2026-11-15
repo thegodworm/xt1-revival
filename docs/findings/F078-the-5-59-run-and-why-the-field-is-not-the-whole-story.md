@@ -94,14 +94,18 @@ that this body's payload cannot be patched by editing the container.
 
 - Power state was not recorded, so §1 is short of *attributable* by the project's own rule; the ≈10 s
   timing and the displayed `5.52 → 5.59` are what carry the weight.
-- The body's state after the refusal has not been re-snapshotted (it was off the bus at the time).
-  Nothing was written — the run did not reach `UPDATEEND` — but that is an inference, not a reading.
+- That nothing was written is now **measured**, not inferred: `version-5.59-after-20261115-234135`
+  reads bcdDevice **5.52**, DeviceInfo **5.52**, sources **agree**, exit 0. The before/after pair is
+  complete. That establishes the body boots and its PTP stack answers; it does not exercise the
+  shutter or the dead dial — a frame does that.
 - `K` is *preserved*, never *derived*: the arithmetic tells us how to move the field when the payload
   changes, and says nothing about what `0xf7336111` means.
 
 ## 7. Next action
 
-1. Confirm the body still boots and still reports `5.52` (`tools/xt1-version-snapshot.sh 5.59-after`).
+1. ~~Confirm the body still boots and still reports `5.52`.~~ **Done 2026-11-15 23:41**, exit 0 —
+   see §6. (The read needs normal PTP, `04cb:02bf`; **not** jig. Any of the three connection modes
+   answers it.)
 2. Stage `5.59-field-fixed` and run it, recording every ◆ field — the screen wording verbatim, the
    `NEW` value, the stopwatch, and **the power state**, which is what §1 lacks.
 3. Whichever way it goes, write the answer into `F053`/`F048`: this run either opens payload patching

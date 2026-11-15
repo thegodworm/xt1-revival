@@ -1,0 +1,9 @@
+### lsusb
+Bus 003 Device 077: ID 04cb:02bf Fuji Photo Film Co., Ltd USB PTP Camera
+
+### sysfs descriptor
+device      : /sys/bus/usb/devices/3-10
+idProduct   : 02bf
+bcdDevice   : 0552 -> 5.52
+manufacturer: 
+product     : USB PTP Camera

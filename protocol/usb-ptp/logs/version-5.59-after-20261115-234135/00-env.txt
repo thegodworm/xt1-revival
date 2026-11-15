@@ -1,0 +1,6 @@
+### snapshot
+label       : 5.59-after
+when        : 2026-11-15T23:41:35+01:00
+git         : edaf352 Record the 5.59 run and build the rung that isolates the field
+wrapper     : /home/soldierboy/Documents/XT1-Revival/xt1-revival/tools/bin/xt1-gphoto2
+output      : /home/soldierboy/Documents/XT1-Revival/xt1-revival/protocol/usb-ptp/logs/version-5.59-after-20261115-234135
