@@ -1,0 +1,23 @@
+xt1-env ready
+  gphoto2 : /usr/bin/gphoto2 (system package)
+  camera  : Fujifilm X-T1, USB 04cb:02bf
+  logs    : /home/soldierboy/Documents/XT1-Revival/xt1-revival/protocol/usb-ptp/logs
+  use     : xt1-gphoto2 --auto-detect
+xt1-gphoto2: pinned to usb:003,077 (D047)
+
+*** Error ***              
+Sorry, your camera does not support generic capture
+ERROR: Could not capture image.
+ERROR: Could not capture.
+*** Error (-6: 'Unsupported operation') ***       
+
+For debugging messages, please use the --debug option.
+Debugging messages may help finding a solution to your problem.
+If you intend to send any error or debug messages to the gphoto
+developer mailing list <gphoto-devel@lists.sourceforge.net>, please run
+gphoto2 as follows:
+
+    env LANG=C gphoto2 --debug --debug-logfile=my-logfile.txt --port usb:003,077 --capture-image-and-download --filename /home/soldierboy/Documents/XT1-Revival/xt1-revival/protocol/usb-ptp/logs/frame-health-20261115-234323/frame.%C
+
+Please make sure there is sufficient quoting around the arguments.
+

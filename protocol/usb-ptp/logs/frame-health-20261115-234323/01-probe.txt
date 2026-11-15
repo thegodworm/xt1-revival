@@ -1,0 +1,47 @@
+==================================================================
+ xt1-ptp probe — READ-ONLY. No property is written.
+ logs: /home/soldierboy/Documents/XT1-Revival/xt1-revival/protocol/usb-ptp/logs/exp-23-ptp-probe-20261115-234323
+==================================================================
+
+[23:43:23] the camera's own DeviceInfo — not libgphoto2's:
+
+manufacturer : FUJIFILM
+model        : X-T1
+firmware     : 5.52
+serial       : 59333130303415111953B03021E39A
+vendor ext   : 0x00000006 fujifilm.co.jp: 1.0; 
+operations   : 25
+properties   : 4
+capture fmts : 0
+
+connection mode (inferred from the camera): MTP(PTP) storage profile — 4 properties, no capture formats.
+  0xD201 is NOT exposed in this mode. A DRIVE result is impossible here;
+  the camera must be in PC SHOOT FIXED or PC SHOOT AUTO.
+
+[23:43:23] properties the CAMERA lists (4):
+  0x5001  BatteryLevel
+  0xd303  
+  0xd406  
+  0xd407  
+
+[23:43:23] descriptors for the properties this project cares about:
+
+  --- 0x5001 BatteryLevel (in the camera's list: yes) ---
+      property   : 0x5001  BatteryLevel
+      datatype   : UINT8
+      camera says: READ-ONLY
+      current    : 3
+      factory    : 3
+      form       : range
+      range      : 0 .. 3 step 1
+
+  --- 0x500f ExposureIndex (ISO) (in the camera's list: no) ---
+      camera answered DevicePropNotSupported
+
+  --- 0xd201 Fuji ReleaseMode (DRIVE) (in the camera's list: no) ---
+      camera answered DevicePropNotSupported
+
+  --- 0xd207 Fuji PriorityMode (in the camera's list: no) ---
+      camera answered DevicePropNotSupported
+
+[23:43:23] probe complete. Nothing was written. logs: /home/soldierboy/Documents/XT1-Revival/xt1-revival/protocol/usb-ptp/logs/exp-23-ptp-probe-20261115-234323

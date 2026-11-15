@@ -1,0 +1,6 @@
+INVALID — the transport failed, so nothing was measured about the camera.
+
+python libusb1 is not importable by this interpreter.
+On this machine it is installed in the project venv beside the repo:
+  ../.venv-emu/bin/python  (XT1-Revival/.venv-emu)
+Run this tool with that interpreter, or `pip install libusb1`.

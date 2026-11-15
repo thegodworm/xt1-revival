@@ -1,0 +1,19 @@
+FRAME HEALTH CHECK — 2026-11-15 23:43 local
+===========================================
+
+DEVICE      : 04cb:02bf present, Bus 003 (root port), model X-T1
+PROFILE     : MTP(PTP) storage profile — 4 properties, 25 operations
+0x100E      : InitiateCapture NOT advertised by this profile
+STORAGE     : store_10000001 enumerated; no files in '/' — nothing to validate
+SHUTTER CTL : --get-config shuttercounter -> -1 Unspecified error (not exposed here)
+CAPTURE     : xt1-gphoto2 --capture-image-and-download -> -6 Unsupported operation
+              no file written
+
+VERDICT     : BLOCKED BY THE MODE GATE, not by the body. This is the F004 trap:
+              in MTP(PTP) the camera advertises a card-reader profile and no
+              capture, so neither a frame nor a counter can be had over USB.
+              Nothing here says the body cannot take a photograph.
+
+NEXT        : MENU -> SET UP -> CONNECTION SETTING -> PC CONNECTION MODE ->
+              PC SHOOT FIXED, then re-run: counter, capture, counter, EXIF.
+              (D053: set it back to MTP(PTP) when the session ends.)
