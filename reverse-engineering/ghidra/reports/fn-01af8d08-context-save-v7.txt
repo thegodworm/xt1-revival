@@ -1,0 +1,152 @@
+program       : module-0x0193ffb8-main-app.bin
+language      : ARM:LE:32:v7
+compiler spec : default
+image base    : 00000000
+exec format   : Raw Binary
+sha256        : 98b6191f465a74896b2f83e8a72b584b91a88db02e5aeae8161cee44c4186190
+
+== memory blocks ==
+  ram              0193ffb8 - 01d3cfb7   4182016 bytes  rwx
+
+== census ==
+  instructions : 279
+  functions    : 15
+
+== functions ==
+  01ac0044  FUN_01ac0044                       68 bytes
+  01ac01d8  FUN_01ac01d8                       32 bytes
+  01ac0358  FUN_01ac0358                       32 bytes
+  01af4f34  FUN_01af4f34                       52 bytes
+  01af5134  FUN_01af5134                       56 bytes
+  01af8d30  FUN_01af8d30                       96 bytes
+  01af8d90  FUN_01af8d90                       52 bytes
+  01af8dc4  FUN_01af8dc4                       52 bytes
+  01af8e0c  FUN_01af8e0c                       60 bytes
+  01af8e98  FUN_01af8e98                       32 bytes
+  01af8eb8  FUN_01af8eb8                      124 bytes
+  01af8fa8  FUN_01af8fa8                       76 bytes
+  01afa1e4  FUN_01afa1e4                       24 bytes
+  01b25670  FUN_01b25670                       32 bytes
+  01b25690  FUN_01b25690                       32 bytes
+
+== disassembly from 01af8d08 (120 instructions) ==
+  01af8d08  04b02de5  str r11,[sp,#-0x4]!
+  01af8d0c  00b08de2  add r11,sp,#0x0
+  01af8d10  743008e3  movw r3,#0x8074
+  01af8d14  893140e3  movt r3,#0x189
+  01af8d18  000083e5  str r0,[r3,#0x0]
+  01af8d1c  041083e5  str r1,[r3,#0x4]
+  01af8d20  082083e5  str r2,[r3,#0x8]
+  01af8d24  00d08be2  add sp,r11,#0x0
+  01af8d28  0008bde8  ldmia sp!,{r11}
+  01af8d2c  1eff2fe1  bx lr
+  01af8d30  00482de9  stmdb sp!,{r11,lr}
+  01af8d34  04b08de2  add r11,sp,#0x4
+  01af8d38  60d04de2  sub sp,sp,#0x60
+  01af8d3c  60004be2  sub r0,r11,#0x60
+  01af8d40  0010a0e3  mov r1,#0x0
+  01af8d44  5c20a0e3  mov r2,#0x5c
+  01af8d48  9833b8eb  bl 0x00905bb0   -> 00905bb0
+  01af8d4c  60004be2  sub r0,r11,#0x60
+  01af8d50  44190fe3  movw r1,#0xf944
+  01af8d54  c81140e3  movt r1,#0x1c8
+  01af8d58  8c31b8eb  bl 0x00905390   -> 00905390
+  01af8d5c  743008e3  movw r3,#0x8074
+  01af8d60  893140e3  movt r3,#0x189
+  01af8d64  002093e5  ldr r2,[r3,#0x0]
+  01af8d68  40200be5  str r2,[r11,#-0x40]
+  01af8d6c  042093e5  ldr r2,[r3,#0x4]
+  01af8d70  38200be5  str r2,[r11,#-0x38]
+  01af8d74  083093e5  ldr r3,[r3,#0x8]
+  01af8d78  30300be5  str r3,[r11,#-0x30]
+  01af8d7c  60004be2  sub r0,r11,#0x60
+  01af8d80  0010a0e3  mov r1,#0x0
+  01af8d84  04b3b4eb  bl 0x0082599c   -> 0082599c
+  01af8d88  04d04be2  sub sp,r11,#0x4
+  01af8d8c  0088bde8  ldmia sp!,{r11,pc}
+  01af8d90  00482de9  stmdb sp!,{r11,lr}
+  01af8d94  04b08de2  add r11,sp,#0x4
+  01af8d98  50d04de2  sub sp,sp,#0x50
+  01af8d9c  273800e3  movw r3,#0x827
+  01af8da0  50300be5  str r3,[r11,#-0x50]
+  01af8da4  74350be3  movw r3,#0xb574
+  01af8da8  8e3140e3  movt r3,#0x18e
+  01af8dac  1c3093e5  ldr r3,[r3,#0x1c]
+  01af8db0  4c300be5  str r3,[r11,#-0x4c]
+  01af8db4  50004be2  sub r0,r11,#0x50
+  01af8db8  6a5ab8eb  bl 0x0090f768   -> 0090f768
+  01af8dbc  04d04be2  sub sp,r11,#0x4
+  01af8dc0  0088bde8  ldmia sp!,{r11,pc}
+  01af8dc4  00482de9  stmdb sp!,{r11,lr}
+  01af8dc8  04b08de2  add r11,sp,#0x4
+  01af8dcc  50d04de2  sub sp,sp,#0x50
+  01af8dd0  283800e3  movw r3,#0x828
+  01af8dd4  50300be5  str r3,[r11,#-0x50]
+  01af8dd8  74350be3  movw r3,#0xb574
+  01af8ddc  8e3140e3  movt r3,#0x18e
+  01af8de0  1c3093e5  ldr r3,[r3,#0x1c]
+  01af8de4  4c300be5  str r3,[r11,#-0x4c]
+  01af8de8  50004be2  sub r0,r11,#0x50
+  01af8dec  5d5ab8eb  bl 0x0090f768   -> 0090f768
+  01af8df0  04d04be2  sub sp,r11,#0x4
+  01af8df4  0088bde8  ldmia sp!,{r11,pc}
+  01af8df8  04b02de5  str r11,[sp,#-0x4]!
+  01af8dfc  00b08de2  add r11,sp,#0x0
+  01af8e00  00d08be2  add sp,r11,#0x0
+  01af8e04  0008bde8  ldmia sp!,{r11}
+  01af8e08  1eff2fe1  bx lr
+  01af8e0c  f0482de9  stmdb sp!,{r4,r5,r6,r7,r11,lr}
+  01af8e10  14b08de2  add r11,sp,#0x14
+  01af8e14  0070a0e1  cpy r7,r0
+  01af8e18  044080e2  add r4,r0,#0x4
+  01af8e1c  0150a0e1  cpy r5,r1
+  01af8e20  0060a0e1  cpy r6,r0
+  01af8e24  0500a0e1  cpy r0,r5
+  01af8e28  38f1b5eb  bl 0x00875310   -> 00875310
+  01af8e2c  0100c6e4  strb r0,[r6],#0x1
+  01af8e30  015085e2  add r5,r5,#0x1
+  01af8e34  040056e1  cmp r6,r4
+  01af8e38  f9ffff1a  bne 0x01af8e24   -> 01af8e24
+  01af8e3c  0030a0e3  mov r3,#0x0
+  01af8e40  0430c7e5  strb r3,[r7,#0x4]
+  01af8e44  f088bde8  ldmia sp!,{r4,r5,r6,r7,r11,pc}
+  01af8e48  04b02de5  str r11,[sp,#-0x4]!
+  01af8e4c  00b08de2  add r11,sp,#0x0
+  01af8e50  00d08be2  add sp,r11,#0x0
+  01af8e54  0008bde8  ldmia sp!,{r11}
+  01af8e58  1eff2fe1  bx lr
+  01af8e5c  04b02de5  str r11,[sp,#-0x4]!
+  01af8e60  00b08de2  add r11,sp,#0x0
+  01af8e64  00d08be2  add sp,r11,#0x0
+  01af8e68  0008bde8  ldmia sp!,{r11}
+  01af8e6c  1eff2fe1  bx lr
+  01af8e70  04b02de5  str r11,[sp,#-0x4]!
+  01af8e74  00b08de2  add r11,sp,#0x0
+  01af8e78  74350be3  movw r3,#0xb574
+  01af8e7c  8e3140e3  movt r3,#0x18e
+  01af8e80  010050e2  subs r0,r0,#0x1
+  01af8e84  0100a013  movne r0,#0x1
+  01af8e88  5c0083e5  str r0,[r3,#0x5c]
+  01af8e8c  00d08be2  add sp,r11,#0x0
+  01af8e90  0008bde8  ldmia sp!,{r11}
+  01af8e94  1eff2fe1  bx lr
+  01af8e98  04b02de5  str r11,[sp,#-0x4]!
+  01af8e9c  00b08de2  add r11,sp,#0x0
+  01af8ea0  74350be3  movw r3,#0xb574
+  01af8ea4  8e3140e3  movt r3,#0x18e
+  01af8ea8  5c0093e5  ldr r0,[r3,#0x5c]
+  01af8eac  00d08be2  add sp,r11,#0x0
+  01af8eb0  0008bde8  ldmia sp!,{r11}
+  01af8eb4  1eff2fe1  bx lr
+  01af8eb8  30482de9  stmdb sp!,{r4,r5,r11,lr}
+  01af8ebc  0cb08de2  add r11,sp,#0xc
+  01af8ec0  38d04de2  sub sp,sp,#0x38
+  01af8ec4  c60400eb  bl 0x01afa1e4   -> 01afa1e4
+  01af8ec8  0050a0e1  cpy r5,r0
+  01af8ecc  f1ffffeb  bl 0x01af8e98   -> 01af8e98
+  01af8ed0  0040a0e1  cpy r4,r0
+  01af8ed4  44004be2  sub r0,r11,#0x44
+  01af8ed8  0010a0e3  mov r1,#0x0
+  01af8edc  3820a0e3  mov r2,#0x38
+  01af8ee0  3233b8eb  bl 0x00905bb0   -> 00905bb0
+  01af8ee4  583300e3  movw r3,#0x358

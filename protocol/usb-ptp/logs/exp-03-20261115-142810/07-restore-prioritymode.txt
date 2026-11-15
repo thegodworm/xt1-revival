@@ -1,0 +1,2 @@
+$ gphoto2 --set-config prioritymode=Camera
+[exit 0]

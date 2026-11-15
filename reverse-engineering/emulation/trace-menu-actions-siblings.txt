@@ -1,0 +1,49 @@
+# Emulated fingerprints — the action entries around the proven ADV patch site
+# Harness: reverse-engineering/emulation/xt1emu.py (Unicorn, ROM calls stubbed `bx lr`)
+# Image: FWUP0005-payload-xor.bin (decoded); vaddr = payload_offset + 0x0123ffb8
+# Generated 2026-11-15 (F075). Nothing flashed; desk-only.
+
+# The 16 contiguous action thunks referenced from the pointer run at 0x01c93fa0..0x01c93fdc.
+# Only the first two dispatch a UI slot; the other fourteen set the u16 at 0x018bc38c+0x66
+# (a menu/popup state word) and return. That is why this run is an action list, not the
+# shooting menu's item table: image size / image quality are value items and are not here
+# in an identifiable form.
+
+entry  thunk        role in emulation                                   dispatch
+  0    0x01adb510   calls 0x01af0654 (slot-53 controller)               1x53  clean return
+  1    0x01adb580   calls 0x01af07ec (slot-54 ADV controller)           1x54  then UcError at pc=0x010c036c (unchanged from F074)
+  2    0x01adb5f0   state word := 9, call 0x01b06b2c                    none  clean return
+  3    0x01adb614   call 0x01af8d30                                     none  clean return
+  4    0x01adb628   state word := 8, call 0x01b06b18                    none  clean return
+  5    0x01adb64c   state word := 8 (no call)                           none  clean return
+  6    0x01adb674   state word := 8, call 0x01b06b2c                    none  clean return
+  7    0x01adb698   state word := 1, call 0x01b06b3c                    none  clean return
+  8    0x01adb6bc   reads [0x018bb99c+0x224], calls 0x1b0708c/…          none  clean return
+  9    0x01adb75c   state word := 0, call 0x01b06cc0                    none  clean return
+ 10    0x01adb780   state word := 0 (no call)                           none  clean return
+ 11    0x01adb7a8   calls 0x1b06d24/0x1b0726c/0x1b06ef8/…                none  clean return
+ 12    0x01adb844   state word := 2, call 0x01b06fec                    none  clean return
+ 13    0x01adb868   calls 0x01af07ec then 0x01af0654                    none  clean return
+ 14    0x01adb8d8   state word := 0 (no call)                           none  clean return
+ 15    0x01adb900   state word := 6, calls 0x1b06f48/0x1b06b18           none  clean return
+
+# Table structure read from the image (word runs, zeros as separators):
+#   0x01c93f44  12 pointers   0x01ad9d44 … 0x01ada42c
+#   0x01c93f7c   4 pointers   0x01adb200 … 0x01adb304
+#   0x01c93f94   3 pointers   0x01adb4ac … 0x01adb4e8
+#   0x01c93fa0  16 pointers   0x01adb510 … 0x01adb900   <-- ADV entry 0x01adb580 at +0x04
+#   0x01c94028  13 pointers
+#   0x01c94064   5 pointers
+#   0x01c94088  31 pointers
+#   0x01c94110   9 pointers
+#   0x01c94140  27 pointers
+#
+# Negative result that shapes the next step: NONE of these run bases is any slot's T2
+# sub-table. Checking every slot 0..406 for T2[slot] showed only T2[49]=0x01c93f74
+# (CUSTOMWB) and T2[51]=0x01c93f8c (CUSTOMSAVEOK) pointing inside this region, i.e. the
+# region mixes per-slot handler sub-tables with action lists and must be walked with the
+# slot descriptors, not indexed as one table.
+
+# The proven mechanism is unchanged and still stands on its own (F074):
+#   0x01adb588: 97 54 00 eb  ->  40 48 00 eb     (bl ADV-ctrl -> bl drive-ctrl)
+#   patched run: dispatch slot 22 (DRVMENU), clean return.

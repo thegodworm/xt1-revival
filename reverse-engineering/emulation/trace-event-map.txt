@@ -1,0 +1,40 @@
+# Executed: event code @ 0x018bb99c+0x34 -> DRVMENU dispatch (guard +0 == 0x11f)
+# Consumer/map: controller 0x01aed690.  Harness: xt1emu.py (Unicorn 2.1.4).
+# Generated 2026-11-15T20:14:42Z
+#
+# Each run pokes the guard and one event code, calls the controller, and reports
+# whether slot 22 (DRVMENU) was dispatched. 0x99 is the negative control.
+
+================= event +0x34 = 0x89 =================
+## stop reason: UcError Invalid memory fetch (UC_ERR_FETCH_UNMAPPED) at pc=0x011d011c
+## instructions executed: 169
+## calls made: 9
+   0x01ac7f50  <-- DISPATCH slot 22 == DRVMENU
+## drive-path landmarks reached: NONE
+
+================= event +0x34 = 0x88 =================
+## stop reason: UcError Invalid memory fetch (UC_ERR_FETCH_UNMAPPED) at pc=0x010e010e
+## instructions executed: 165
+## calls made: 9
+   0x01ac7f50  <-- DISPATCH slot 22 == DRVMENU
+## drive-path landmarks reached: NONE
+
+================= event +0x34 = 0x12 =================
+## stop reason: returned to sentinel (clean top-level return)
+## instructions executed: 131
+## calls made: 5
+   0x01ac7f50  <-- DISPATCH slot 22 == DRVMENU
+## drive-path landmarks reached: NONE
+
+================= event +0x34 = 0x2d =================
+## stop reason: UcError Invalid memory fetch (UC_ERR_FETCH_UNMAPPED) at pc=0x0090f768
+## instructions executed: 159
+## calls made: 9
+   0x01ac7f50  <-- DISPATCH slot 22 == DRVMENU
+## drive-path landmarks reached: NONE
+
+================= event +0x34 = 0x99 =================
+## stop reason: returned to sentinel (clean top-level return)
+## instructions executed: 26
+## calls made: 0
+## drive-path landmarks reached: NONE

@@ -163,6 +163,8 @@ class PTPDevice:
         self._interface: int | None = None
         self._ep_in: int | None = None
         self._ep_out: int | None = None
+        self._ep_event: int | None = None        # interrupt IN, where PTP events arrive
+        self._max_packet_event = 64
         self._max_packet_in = 512
         self._txn = 0
         self._session_open = False
@@ -194,8 +196,8 @@ class PTPDevice:
         except ImportError as exc:
             raise PTPTransportError(
                 "python libusb1 is not importable by this interpreter.\n"
-                "This project installed it at:\n"
-                "  /home/thegodworm/.local/xt1-tools/venv-fffw/bin/python3\n"
+                "On this machine it is installed in the project venv beside the repo:\n"
+                "  ../.venv-emu/bin/python  (XT1-Revival/.venv-emu)\n"
                 "Run this tool with that interpreter, or `pip install libusb1`."
             ) from exc
 
@@ -230,6 +232,11 @@ class PTPDevice:
                         for endpoint in setting:
                             attrs = endpoint.getAttributes() & 0x03
                             address = endpoint.getAddress()
+                            if attrs == 0x03 and address & 0x80:   # interrupt IN = events
+                                self._ep_event = address
+                                self._max_packet_event = (
+                                    endpoint.getMaxPacketSize() or 64)
+                                continue
                             if attrs != 0x02:          # bulk only
                                 continue
                             if address & 0x80:
@@ -354,6 +361,36 @@ class PTPDevice:
                     f"transfer stalled at {len(buf)} of {declared} declared bytes")
             buf.extend(more)
         return ptp.parse_container(bytes(buf[:declared]))
+
+    def read_event(self, timeout_ms: int = 500):
+        """Read one PTP event from the interrupt endpoint, or None on timeout.
+
+        READ-ONLY: it reads the interrupt IN endpoint and sends nothing. Events are how
+        the camera announces property changes, captures and vendor notifications. If a
+        control produces any host-visible signal at all, it surfaces here. Returns a
+        tuple (code, [params]) or None. The event CODE is the PTP event namespace
+        (0x40xx standard, 0xC1xx vendor) — NOT the firmware's internal UI key code, which
+        no USB channel exposes (0xD212 is unreadable; see docs/MENU-ROUTE-CHECK.md).
+        """
+        if self._handle is None or self._ep_event is None:
+            return None
+        try:
+            import usb1  # noqa: PLC0415
+            raw = self._handle.interruptRead(
+                self._ep_event, self._max_packet_event, timeout_ms)
+        except Exception as exc:  # usb1.USBErrorTimeout among them
+            if exc.__class__.__name__ == "USBErrorTimeout":
+                return None
+            raise PTPTransportError(f"interrupt read failed: {exc}") from exc
+        if not raw or len(raw) < ptp.CONTAINER_HEADER_LEN:
+            return None
+        c = ptp.parse_container(bytes(raw))
+        nparams = len(c.payload) // 4
+        params = list(struct.unpack_from("<%dI" % nparams, c.payload, 0)) if nparams else []
+        return (c.code, params)
+
+    def has_event_endpoint(self) -> bool:
+        return self._ep_event is not None
 
     def transact(self, operation: int, params: list[int] | tuple[int, ...] = (),
                  data_out: bytes | None = None, expect_data: bool = False) -> Exchange:

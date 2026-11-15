@@ -1,0 +1,292 @@
+program       : module-0x0193ffb8-main-app.bin
+language      : ARM:LE:32:v7
+compiler spec : default
+image base    : 00000000
+exec format   : Raw Binary
+sha256        : 98b6191f465a74896b2f83e8a72b584b91a88db02e5aeae8161cee44c4186190
+
+== memory blocks ==
+  ram              0193ffb8 - 01d3cfb7   4182016 bytes  rwx
+
+== census ==
+  instructions : 3333
+  functions    : 75
+
+== functions ==
+  01ac7f50  FUN_01ac7f50                      252 bytes
+  01ac804c  FUN_01ac804c                       16 bytes
+  01ac805c  FUN_01ac805c                       36 bytes
+  01ac8080  FUN_01ac8080                       36 bytes
+  01ac80a4  FUN_01ac80a4                       20 bytes
+  01ac80b8  FUN_01ac80b8                       24 bytes
+  01ac80d0  FUN_01ac80d0                       32 bytes
+  01ac80f0  FUN_01ac80f0                       16 bytes
+  01ac8100  FUN_01ac8100                       76 bytes
+  01ac814c  FUN_01ac814c                       80 bytes
+  01ac819c  FUN_01ac819c                       32 bytes
+  01ac81bc  FUN_01ac81bc                       64 bytes
+  01ac81fc  FUN_01ac81fc                       16 bytes
+  01ac820c  FUN_01ac820c                       20 bytes
+  01ac8238  FUN_01ac8238                      192 bytes
+  01ac82f8  FUN_01ac82f8                       20 bytes
+  01ac830c  FUN_01ac830c                      144 bytes
+  01ac839c  FUN_01ac839c                       84 bytes
+  01ac83f0  FUN_01ac83f0                      160 bytes
+  01ac8490  FUN_01ac8490                      152 bytes
+  01aeae48  FUN_01aeae48                     1132 bytes
+  01aeb62c  FUN_01aeb62c                      676 bytes
+  01aebb60  FUN_01aebb60                     1072 bytes
+  01aebf94  FUN_01aebf94                      312 bytes
+  01aec0f8  FUN_01aec0f8                      564 bytes
+  01aec3f0  FUN_01aec3f0                      900 bytes
+  01aed48c  FUN_01aed48c                      516 bytes
+  01aee1e4  FUN_01aee1e4                      308 bytes
+  01aefac8  FUN_01aefac8                     1360 bytes
+  01af3b70  FUN_01af3b70                     1864 bytes
+  01af5988  FUN_01af5988                       44 bytes
+  01af7128  FUN_01af7128                       52 bytes
+  01af733c  FUN_01af733c                       44 bytes
+  01af7480  FUN_01af7480                       32 bytes
+  01af74e8  FUN_01af74e8                       32 bytes
+  01af762c  FUN_01af762c                       32 bytes
+  01af7684  FUN_01af7684                       32 bytes
+  01af7720  FUN_01af7720                       52 bytes
+  01af7754  FUN_01af7754                       60 bytes
+  01af7938  FUN_01af7938                       28 bytes
+  01af7954  FUN_01af7954                       36 bytes
+  01af7978  FUN_01af7978                       36 bytes
+  01af799c  FUN_01af799c                       84 bytes
+  01af8764  FUN_01af8764                       32 bytes
+  01af8784  FUN_01af8784                       68 bytes
+  01af8850  FUN_01af8850                       32 bytes
+  01af8870  FUN_01af8870                      104 bytes
+  01af8a3c  FUN_01af8a3c                       32 bytes
+  01af8a5c  FUN_01af8a5c                      292 bytes
+  01af8c38  FUN_01af8c38                       36 bytes
+  01af8d08  FUN_01af8d08                       40 bytes
+  01af8d30  FUN_01af8d30                       96 bytes
+  01af9498  FUN_01af9498                      156 bytes
+  01af9534  FUN_01af9534                      432 bytes
+  01b05fe0  FUN_01b05fe0                       32 bytes
+  01b069e0  FUN_01b069e0                       32 bytes
+  01b0d1fc  FUN_01b0d1fc                       32 bytes
+  01b0e908  FUN_01b0e908                       32 bytes
+  01b0fa9c  FUN_01b0fa9c                       32 bytes
+  01b12874  FUN_01b12874                       32 bytes
+  01b139b8  FUN_01b139b8                      184 bytes
+  01b13c10  FUN_01b13c10                       20 bytes
+  01b13c24  FUN_01b13c24                       20 bytes
+  01b13c78  FUN_01b13c78                       32 bytes
+  01b13f24  FUN_01b13f24                       32 bytes
+  01b20590  FUN_01b20590                       32 bytes
+  01b24c0c  FUN_01b24c0c                       32 bytes
+  01b25db4  FUN_01b25db4                       32 bytes
+  01b25dd4  FUN_01b25dd4                       32 bytes
+  01b25e08  FUN_01b25e08                       40 bytes
+  01b27400  FUN_01b27400                       48 bytes
+  01b294a4  FUN_01b294a4                       32 bytes
+  01b29d1c  FUN_01b29d1c                       32 bytes
+  01b2f63c  FUN_01b2f63c                       56 bytes
+  01b309cc  FUN_01b309cc                       32 bytes
+
+== disassembly from 01ac7f50 (200 instructions) ==
+  01ac7f50  f04f2de9  stmdb sp!,{r4,r5,r6,r7,r8,r9,r10,r11,lr}
+  01ac7f54  20b08de2  add r11,sp,#0x20
+  01ac7f58  0cd04de2  sub sp,sp,#0xc
+  01ac7f5c  0050a0e1  cpy r5,r0
+  01ac7f60  d03803e3  movw r3,#0x38d0
+  01ac7f64  c93140e3  movt r3,#0x1c9
+  01ac7f68  006193e7  ldr r6,[r3,r0,lsl #0x2]
+  01ac7f6c  c03d01e3  movw r3,#0x1dc0
+  01ac7f70  c93140e3  movt r3,#0x1c9
+  01ac7f74  009193e7  ldr r9,[r3,r0,lsl #0x2]
+  01ac7f78  d03e04e3  movw r3,#0x4ed0
+  01ac7f7c  c93140e3  movt r3,#0x1c9
+  01ac7f80  003193e7  ldr r3,[r3,r0,lsl #0x2]
+  01ac7f84  28300be5  str r3,[r11,#-0x28]
+  01ac7f88  3c260de3  movw r2,#0xd63c
+  01ac7f8c  8e2140e3  movt r2,#0x18e
+  01ac7f90  8030a0e1  mov r3,r0, lsl #0x1
+  01ac7f94  b37092e1  ldrh r7,[r2,r3]
+  01ac7f98  fc2f06e3  movw r2,#0x6ffc
+  01ac7f9c  c92140e3  movt r2,#0x1c9
+  01ac7fa0  b38092e1  ldrh r8,[r2,r3]
+  01ac7fa4  8c230ce3  movw r2,#0xc38c
+  01ac7fa8  8b2140e3  movt r2,#0x18b
+  01ac7fac  b34092e1  ldrh r4,[r2,r3]
+  01ac7fb0  000056e3  cmp r6,#0x0
+  01ac7fb4  0000a003  moveq r0,#0x0
+  01ac7fb8  2100000a  beq 0x01ac8044   -> 01ac8044
+  01ac7fbc  0500a0e1  cpy r0,r5
+  01ac7fc0  0410a0e1  cpy r1,r4
+  01ac7fc4  0720a0e1  cpy r2,r7
+  01ac7fc8  4ec300eb  bl 0x01af8d08   -> 01af8d08
+  01ac7fcc  974824e0  mla r4,r7,r8,r4
+  01ac7fd0  7440ffe6  uxth r4,r4
+  01ac7fd4  84a086e0  add r10,r6,r4, lsl #0x1
+  01ac7fd8  8430d6e7  ldrb r3,[r6,r4,lsl #0x1]
+  01ac7fdc  033199e7  ldr r3,[r9,r3,lsl #0x2]
+  01ac7fe0  000053e3  cmp r3,#0x0
+  01ac7fe4  0040a003  moveq r4,#0x0
+  01ac7fe8  0100000a  beq 0x01ac7ff4   -> 01ac7ff4
+  01ac7fec  33ff2fe1  blx r3
+  01ac7ff0  0040a0e1  cpy r4,r0
+  01ac7ff4  0130dae5  ldrb r3,[r10,#0x1]
+  01ac7ff8  7320afe6  sxtb r2,r3
+  01ac7ffc  000052e3  cmp r2,#0x0
+  01ac8000  080000da  ble 0x01ac8028   -> 01ac8028
+  01ac8004  0230a0e1  cpy r3,r2
+  01ac8008  28201be5  ldr r2,[r11,#-0x28]
+  01ac800c  033192e7  ldr r3,[r2,r3,lsl #0x2]
+  01ac8010  000053e3  cmp r3,#0x0
+  01ac8014  0400a001  cpyeq r0,r4
+  01ac8018  0900000a  beq 0x01ac8044   -> 01ac8044
+  01ac801c  33ff2fe1  blx r3
+  01ac8020  0400a0e1  cpy r0,r4
+  01ac8024  060000ea  b 0x01ac8044   -> 01ac8044
+  01ac8028  8c230ce3  movw r2,#0xc38c
+  01ac802c  8b2140e3  movt r2,#0x18b
+  01ac8030  8550a0e1  mov r5,r5, lsl #0x1
+  01ac8034  7330afe6  sxtb r3,r3
+  01ac8038  003063e2  rsb r3,r3,#0x0
+  01ac803c  b53082e1  strh r3,[r2,r5]
+  01ac8040  0400a0e1  cpy r0,r4
+  01ac8044  20d04be2  sub sp,r11,#0x20
+  01ac8048  f08fbde8  ldmia sp!,{r4,r5,r6,r7,r8,r9,r10,r11,pc}
+  01ac804c  00482de9  stmdb sp!,{r11,lr}
+  01ac8050  04b08de2  add r11,sp,#0x4
+  01ac8054  b8bc00eb  bl 0x01af733c   -> 01af733c
+  01ac8058  0088bde8  ldmia sp!,{r11,pc}
+  01ac805c  00482de9  stmdb sp!,{r11,lr}
+  01ac8060  04b08de2  add r11,sp,#0x4
+  01ac8064  e19000eb  bl 0x01aec3f0   -> 01aec3f0
+  01ac8068  030050e3  cmp r0,#0x3
+  01ac806c  8c330c13  movwne r3,#0xc38c
+  01ac8070  8b314013  movtne r3,#0x18b
+  01ac8074  0120a013  movne r2,#0x1
+  01ac8078  b020c311  strhne r2,[r3,#0x0]
+  01ac807c  0088bde8  ldmia sp!,{r11,pc}
+  01ac8080  00482de9  stmdb sp!,{r11,lr}
+  01ac8084  04b08de2  add r11,sp,#0x4
+  01ac8088  d89000eb  bl 0x01aec3f0   -> 01aec3f0
+  01ac808c  030050e3  cmp r0,#0x3
+  01ac8090  8c330c03  movweq r3,#0xc38c
+  01ac8094  8b314003  movteq r3,#0x18b
+  01ac8098  0020a003  moveq r2,#0x0
+  01ac809c  b020c301  strheq r2,[r3,#0x0]
+  01ac80a0  0088bde8  ldmia sp!,{r11,pc}
+  01ac80a4  00482de9  stmdb sp!,{r11,lr}
+  01ac80a8  04b08de2  add r11,sp,#0x4
+  01ac80ac  1fc300eb  bl 0x01af8d30   -> 01af8d30
+  01ac80b0  0000a0e3  mov r0,#0x0
+  01ac80b4  0088bde8  ldmia sp!,{r11,pc}
+  01ac80b8  00482de9  stmdb sp!,{r11,lr}
+  01ac80bc  04b08de2  add r11,sp,#0x4
+  01ac80c0  0100a0e3  mov r0,#0x1
+  01ac80c4  cd7c01eb  bl 0x01b27400   -> 01b27400
+  01ac80c8  7e9e00eb  bl 0x01aefac8   -> 01aefac8
+  01ac80cc  0088bde8  ldmia sp!,{r11,pc}
+  01ac80d0  00482de9  stmdb sp!,{r11,lr}
+  01ac80d4  04b08de2  add r11,sp,#0x4
+  01ac80d8  8c330ce3  movw r3,#0xc38c
+  01ac80dc  8b3140e3  movt r3,#0x18b
+  01ac80e0  0220a0e3  mov r2,#0x2
+  01ac80e4  b020c3e1  strh r2,[r3,#0x0]
+  01ac80e8  769e00eb  bl 0x01aefac8   -> 01aefac8
+  01ac80ec  0088bde8  ldmia sp!,{r11,pc}
+  01ac80f0  00482de9  stmdb sp!,{r11,lr}
+  01ac80f4  04b08de2  add r11,sp,#0x4
+  01ac80f8  729e00eb  bl 0x01aefac8   -> 01aefac8
+  01ac80fc  0088bde8  ldmia sp!,{r11,pc}
+  01ac8100  00482de9  stmdb sp!,{r11,lr}
+  01ac8104  04b08de2  add r11,sp,#0x4
+  01ac8108  683a0ee3  movw r3,#0xea68
+  01ac810c  8b3140e3  movt r3,#0x18b
+  01ac8110  0430d3e5  ldrb r3,[r3,#0x4]
+  01ac8114  010053e3  cmp r3,#0x1
+  01ac8118  0500001a  bne 0x01ac8134   -> 01ac8134
+  01ac811c  8c330ce3  movw r3,#0xc38c
+  01ac8120  8b3140e3  movt r3,#0x18b
+  01ac8124  0020a0e3  mov r2,#0x0
+  01ac8128  b020c3e1  strh r2,[r3,#0x0]
+  01ac812c  659e00eb  bl 0x01aefac8   -> 01aefac8
+  01ac8130  0088bde8  ldmia sp!,{r11,pc}
+  01ac8134  8c330ce3  movw r3,#0xc38c
+  01ac8138  8b3140e3  movt r3,#0x18b
+  01ac813c  0220a0e3  mov r2,#0x2
+  01ac8140  b020c3e1  strh r2,[r3,#0x0]
+  01ac8144  5f9e00eb  bl 0x01aefac8   -> 01aefac8
+  01ac8148  0088bde8  ldmia sp!,{r11,pc}
+  01ac814c  00482de9  stmdb sp!,{r11,lr}
+  01ac8150  04b08de2  add r11,sp,#0x4
+  01ac8154  85ae00eb  bl 0x01af3b70   -> 01af3b70
+  01ac8158  000050e3  cmp r0,#0x0
+  01ac815c  0500001a  bne 0x01ac8178   -> 01ac8178
+  01ac8160  8c330ce3  movw r3,#0xc38c
+  01ac8164  8b3140e3  movt r3,#0x18b
+  01ac8168  0420a0e3  mov r2,#0x4
+  01ac816c  b020c3e1  strh r2,[r3,#0x0]
+  01ac8170  0000a0e3  mov r0,#0x0
+  01ac8174  0088bde8  ldmia sp!,{r11,pc}
+  01ac8178  030050e3  cmp r0,#0x3
+  01ac817c  8c330ce3  movw r3,#0xc38c
+  01ac8180  8b3140e3  movt r3,#0x18b
+  01ac8184  0020a003  moveq r2,#0x0
+  01ac8188  b020c301  strheq r2,[r3,#0x0]
+  01ac818c  0400a003  moveq r0,#0x4
+  01ac8190  0320a013  movne r2,#0x3
+  01ac8194  b020c311  strhne r2,[r3,#0x0]
+  01ac8198  0088bde8  ldmia sp!,{r11,pc}
+  01ac819c  00482de9  stmdb sp!,{r11,lr}
+  01ac81a0  04b08de2  add r11,sp,#0x4
+  01ac81a4  8c330ce3  movw r3,#0xc38c
+  01ac81a8  8b3140e3  movt r3,#0x18b
+  01ac81ac  0420a0e3  mov r2,#0x4
+  01ac81b0  b020c3e1  strh r2,[r3,#0x0]
+  01ac81b4  6dae00eb  bl 0x01af3b70   -> 01af3b70
+  01ac81b8  0088bde8  ldmia sp!,{r11,pc}
+  01ac81bc  00482de9  stmdb sp!,{r11,lr}
+  01ac81c0  04b08de2  add r11,sp,#0x4
+  01ac81c4  69ae00eb  bl 0x01af3b70   -> 01af3b70
+  01ac81c8  000050e3  cmp r0,#0x0
+  01ac81cc  0800000a  beq 0x01ac81f4   -> 01ac81f4
+  01ac81d0  030050e3  cmp r0,#0x3
+  01ac81d4  8c330ce3  movw r3,#0xc38c
+  01ac81d8  8b3140e3  movt r3,#0x18b
+  01ac81dc  0020a003  moveq r2,#0x0
+  01ac81e0  b020c301  strheq r2,[r3,#0x0]
+  01ac81e4  0400a003  moveq r0,#0x4
+  01ac81e8  0320a013  movne r2,#0x3
+  01ac81ec  b020c311  strhne r2,[r3,#0x0]
+  01ac81f0  0088bde8  ldmia sp!,{r11,pc}
+  01ac81f4  0000a0e3  mov r0,#0x0
+  01ac81f8  0088bde8  ldmia sp!,{r11,pc}
+  01ac81fc  00482de9  stmdb sp!,{r11,lr}
+  01ac8200  04b08de2  add r11,sp,#0x4
+  01ac8204  0f8b00eb  bl 0x01aeae48   -> 01aeae48
+  01ac8208  0088bde8  ldmia sp!,{r11,pc}
+  01ac820c  00482de9  stmdb sp!,{r11,lr}
+  01ac8210  04b08de2  add r11,sp,#0x4
+  01ac8214  2b9e00eb  bl 0x01aefac8   -> 01aefac8
+  01ac8218  0a8b00eb  bl 0x01aeae48   -> 01aeae48
+  01ac821c  0088bde8  ldmia sp!,{r11,pc}
+  01ac8220  04b02de5  str r11,[sp,#-0x4]!
+  01ac8224  00b08de2  add r11,sp,#0x0
+  01ac8228  0000a0e3  mov r0,#0x0
+  01ac822c  00d08be2  add sp,r11,#0x0
+  01ac8230  0008bde8  ldmia sp!,{r11}
+  01ac8234  1eff2fe1  bx lr
+  01ac8238  18482de9  stmdb sp!,{r3,r4,r11,lr}
+  01ac823c  0cb08de2  add r11,sp,#0xc
+  01ac8240  05c200eb  bl 0x01af8a5c   -> 01af8a5c
+  01ac8244  f88c00eb  bl 0x01aeb62c   -> 01aeb62c
+  01ac8248  080050e3  cmp r0,#0x8
+  01ac824c  0900001a  bne 0x01ac8278   -> 01ac8278
+  01ac8250  8c330ce3  movw r3,#0xc38c
+  01ac8254  8b3140e3  movt r3,#0x18b
+  01ac8258  0140a0e3  mov r4,#0x1
+  01ac825c  b240c3e1  strh r4,[r3,#0x2]
+  01ac8260  2ebd00eb  bl 0x01af7720   -> 01af7720
+  01ac8264  0400a0e1  cpy r0,r4
+  01ac8268  84bc00eb  bl 0x01af7480   -> 01af7480
+  01ac826c  488f00eb  bl 0x01aebf94   -> 01aebf94

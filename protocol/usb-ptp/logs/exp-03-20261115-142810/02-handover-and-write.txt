@@ -1,0 +1,49 @@
+$ gphoto2 --set-config prioritymode=USB --set-config iso=400 --get-config iso
+
+*** Error ***              
+The property 'Priority Mode' / 0xd207 was not set (0x2019: PTP Device Busy)
+
+*** Error ***              
+Property 'prioritymode' not found.
+
+*** Error ***              
+Failed to set new configuration value USB for configuration entry prioritymode.
+
+*** Error ***              
+The property 'ISO Speed' / 0x500f was not set (0x2019: PTP Device Busy)
+
+*** Error ***              
+The property 'ISO Speed' / 0x500f was not set (0x2019: PTP Device Busy)
+
+*** Error ***              
+Property 'iso' not found.
+
+*** Error ***              
+Failed to set new configuration value 400 for configuration entry iso.
+Label: ISO Speed
+Readonly: 0
+Type: RADIO
+Current: 1600
+Choice: 0 100
+Choice: 1 200
+Choice: 2 250
+Choice: 3 320
+Choice: 4 400
+Choice: 5 500
+Choice: 6 640
+Choice: 7 800
+Choice: 8 1000
+Choice: 9 1250
+Choice: 10 1600
+Choice: 11 2000
+Choice: 12 2500
+Choice: 13 3200
+Choice: 14 4000
+Choice: 15 5000
+Choice: 16 6400
+Choice: 17 12800
+Choice: 18 25600
+Choice: 19 51200
+Choice: 20 4294967295
+END
+[exit 0]

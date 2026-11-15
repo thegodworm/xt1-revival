@@ -35,7 +35,7 @@
 # INSTALL (run from anywhere -- no cd required):
 #
 #   sudo tee /etc/udev/rules.d/80-fujifilm-no-automount.rules >/dev/null <<'EOF'
-#   ACTION=="add|change", SUBSYSTEM=="usb", ENV{ID_VENDOR_ID}=="04cb", ENV{ID_MODEL_ID}=="02bf", ENV{ID_GPHOTO2}="", ENV{GPHOTO2_DRIVER}=""
+#   ACTION=="add|change|bind", SUBSYSTEM=="usb", ATTR{idVendor}=="04cb", ATTR{idProduct}=="02bf", ENV{ID_GPHOTO2}="", ENV{GPHOTO2_DRIVER}=""
 #   EOF
 #   sudo udevadm control --reload-rules
 #
@@ -52,7 +52,14 @@
 #   sudo rm /etc/udev/rules.d/80-fujifilm-no-automount.rules
 #   sudo udevadm control --reload-rules
 #
+# NOTE: matches on ATTR{} not ENV{ID_VENDOR_ID}: that property is not yet set on the usb
+# device node when this rule runs, so an ENV match never fired (verified 15 Nov 2026).
+#
+# ACTION includes "bind": the kernel emits a bind event after add, and 60-libgphoto2 has no
+# ACTION filter, so it re-sets ID_GPHOTO2=1 after an add|change-only rule had cleared it
+# (verified 15 Nov 2026 by replug and by `udevadm trigger --action=bind`).
+#
 # The number 80 matters: it must sort AFTER 60-libgphoto2-6t64.rules, which is
 # the rule that sets ID_GPHOTO2=1 in the first place.
 
-ACTION=="add|change", SUBSYSTEM=="usb", ENV{ID_VENDOR_ID}=="04cb", ENV{ID_MODEL_ID}=="02bf", ENV{ID_GPHOTO2}="", ENV{GPHOTO2_DRIVER}=""
+ACTION=="add|change|bind", SUBSYSTEM=="usb", ATTR{idVendor}=="04cb", ATTR{idProduct}=="02bf", ENV{ID_GPHOTO2}="", ENV{GPHOTO2_DRIVER}=""

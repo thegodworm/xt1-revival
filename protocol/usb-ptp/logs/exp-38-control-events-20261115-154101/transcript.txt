@@ -1,0 +1,1016 @@
+device 04cb:02bf at bus 3 addr 19
+interface 0, bulk in 0x82, out 0x01, max packet 512
+-> OpenSession(0x0001) txn=1
+<- 0x2001 OK
+session 1 open
+-> GetDeviceInfo() txn=2
+<- data phase, 591 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0x5001) txn=3
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0x5003) txn=4
+<- data phase, 239 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0x5005) txn=5
+<- data phase, 36 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0x500a) txn=6
+<- data phase, 18 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0x500b) txn=7
+<- data phase, 18 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0x500c) txn=8
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0x500e) txn=9
+<- data phase, 20 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0x500f) txn=10
+<- data phase, 100 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0x5011) txn=11
+<- data phase, 71 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0x5012) txn=12
+<- data phase, 18 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0x5015) txn=13
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0x5018) txn=14
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0x5019) txn=15
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0x501c) txn=16
+<- data phase, 18 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd001) txn=17
+<- data phase, 34 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd002) txn=18
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd003) txn=19
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd004) txn=20
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd005) txn=21
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd007) txn=22
+<- data phase, 20 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd008) txn=23
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd009) txn=24
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd00a) txn=25
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd00b) txn=26
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd00c) txn=27
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd00d) txn=28
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd00e) txn=29
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd00f) txn=30
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd010) txn=31
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd011) txn=32
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd012) txn=33
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd013) txn=34
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd014) txn=35
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd015) txn=36
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd016) txn=37
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd017) txn=38
+<- data phase, 74 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd018) txn=39
+<- data phase, 22 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd019) txn=40
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd01a) txn=41
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd01b) txn=42
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd01c) txn=43
+<- data phase, 22 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd100) txn=44
+<- data phase, 11 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd101) txn=45
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd102) txn=46
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd103) txn=47
+<- data phase, 20 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd104) txn=48
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd105) txn=49
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd106) txn=50
+<- data phase, 18 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd107) txn=51
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd108) txn=52
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd109) txn=53
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd10a) txn=54
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd10b) txn=55
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd10c) txn=56
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd10d) txn=57
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd10e) txn=58
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd10f) txn=59
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd110) txn=60
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd111) txn=61
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd112) txn=62
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd113) txn=63
+<- data phase, 20 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd114) txn=64
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd115) txn=65
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd116) txn=66
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd117) txn=67
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd118) txn=68
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd119) txn=69
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd11a) txn=70
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd11b) txn=71
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd11c) txn=72
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd11d) txn=73
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd11e) txn=74
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd11f) txn=75
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd120) txn=76
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd121) txn=77
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd122) txn=78
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd123) txn=79
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd124) txn=80
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd125) txn=81
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd126) txn=82
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd127) txn=83
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd128) txn=84
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd129) txn=85
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd12a) txn=86
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd12b) txn=87
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd12c) txn=88
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd12d) txn=89
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd12e) txn=90
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd12f) txn=91
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd130) txn=92
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd131) txn=93
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd132) txn=94
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd133) txn=95
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd134) txn=96
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd135) txn=97
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd136) txn=98
+<- data phase, 18 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd137) txn=99
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd138) txn=100
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd139) txn=101
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd13a) txn=102
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd13b) txn=103
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd13c) txn=104
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd13d) txn=105
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd13e) txn=106
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd13f) txn=107
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd140) txn=108
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd141) txn=109
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd142) txn=110
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd143) txn=111
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd144) txn=112
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd145) txn=113
+<- data phase, 19 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd146) txn=114
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd147) txn=115
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd148) txn=116
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd149) txn=117
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd14a) txn=118
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd14b) txn=119
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd14c) txn=120
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd14d) txn=121
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd14e) txn=122
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd14f) txn=123
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd150) txn=124
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd151) txn=125
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd152) txn=126
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd153) txn=127
+<- data phase, 9 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd154) txn=128
+<- data phase, 26 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd155) txn=129
+<- data phase, 26 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd157) txn=130
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd158) txn=131
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd159) txn=132
+<- data phase, 19 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd15a) txn=133
+<- data phase, 14 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd15b) txn=134
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd15c) txn=135
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd15d) txn=136
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd15e) txn=137
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd15f) txn=138
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd160) txn=139
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd161) txn=140
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd200) txn=141
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd201) txn=142
+<- data phase, 14 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd202) txn=143
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd203) txn=144
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd204) txn=145
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd205) txn=146
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd206) txn=147
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd207) txn=148
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd208) txn=149
+<- data phase, 20 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd209) txn=150
+<- data phase, 18 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd20a) txn=151
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd20b) txn=152
+<- data phase, 43 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd20c) txn=153
+<- data phase, 20 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd20d) txn=154
+<- data phase, 59 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd20e) txn=155
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd20f) txn=156
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd210) txn=157
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd211) txn=158
+<- data phase, 26 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd212) txn=159
+<- data phase, 5 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd213) txn=160
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd214) txn=161
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd215) txn=162
+<- data phase, 11 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd216) txn=163
+<- data phase, 11 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd217) txn=164
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd218) txn=165
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd219) txn=166
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd21a) txn=167
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd21b) txn=168
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd406) txn=169
+<- data phase, 12 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd407) txn=170
+<- data phase, 14 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0x5001) txn=171
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0x5003) txn=172
+<- data phase, 239 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0x5005) txn=173
+<- data phase, 36 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0x500a) txn=174
+<- data phase, 18 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0x500b) txn=175
+<- data phase, 18 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0x500c) txn=176
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0x500e) txn=177
+<- data phase, 20 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0x500f) txn=178
+<- data phase, 100 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0x5011) txn=179
+<- data phase, 71 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0x5012) txn=180
+<- data phase, 18 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0x5015) txn=181
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0x5018) txn=182
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0x5019) txn=183
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0x501c) txn=184
+<- data phase, 18 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd001) txn=185
+<- data phase, 34 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd002) txn=186
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd003) txn=187
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd004) txn=188
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd005) txn=189
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd007) txn=190
+<- data phase, 20 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd008) txn=191
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd009) txn=192
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd00a) txn=193
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd00b) txn=194
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd00c) txn=195
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd00d) txn=196
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd00e) txn=197
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd00f) txn=198
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd010) txn=199
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd011) txn=200
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd012) txn=201
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd013) txn=202
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd014) txn=203
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd015) txn=204
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd016) txn=205
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd017) txn=206
+<- data phase, 74 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd018) txn=207
+<- data phase, 22 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd019) txn=208
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd01a) txn=209
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd01b) txn=210
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd01c) txn=211
+<- data phase, 22 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd100) txn=212
+<- data phase, 11 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd101) txn=213
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd102) txn=214
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd103) txn=215
+<- data phase, 20 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd104) txn=216
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd105) txn=217
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd106) txn=218
+<- data phase, 18 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd107) txn=219
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd108) txn=220
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd109) txn=221
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd10a) txn=222
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd10b) txn=223
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd10c) txn=224
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd10d) txn=225
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd10e) txn=226
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd10f) txn=227
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd110) txn=228
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd111) txn=229
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd112) txn=230
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd113) txn=231
+<- data phase, 20 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd114) txn=232
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd115) txn=233
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd116) txn=234
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd117) txn=235
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd118) txn=236
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd119) txn=237
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd11a) txn=238
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd11b) txn=239
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd11c) txn=240
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd11d) txn=241
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd11e) txn=242
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd11f) txn=243
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd120) txn=244
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd121) txn=245
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd122) txn=246
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd123) txn=247
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd124) txn=248
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd125) txn=249
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd126) txn=250
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd127) txn=251
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd128) txn=252
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd129) txn=253
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd12a) txn=254
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd12b) txn=255
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd12c) txn=256
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd12d) txn=257
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd12e) txn=258
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd12f) txn=259
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd130) txn=260
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd131) txn=261
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd132) txn=262
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd133) txn=263
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd134) txn=264
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd135) txn=265
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd136) txn=266
+<- data phase, 18 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd137) txn=267
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd138) txn=268
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd139) txn=269
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd13a) txn=270
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd13b) txn=271
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd13c) txn=272
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd13d) txn=273
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd13e) txn=274
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd13f) txn=275
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd140) txn=276
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd141) txn=277
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd142) txn=278
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd143) txn=279
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd144) txn=280
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd145) txn=281
+<- data phase, 19 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd146) txn=282
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd147) txn=283
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd148) txn=284
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd149) txn=285
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd14a) txn=286
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd14b) txn=287
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd14c) txn=288
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd14d) txn=289
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd14e) txn=290
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd14f) txn=291
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd150) txn=292
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd151) txn=293
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd152) txn=294
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd153) txn=295
+<- data phase, 9 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd154) txn=296
+<- data phase, 26 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd155) txn=297
+<- data phase, 26 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd157) txn=298
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd158) txn=299
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd159) txn=300
+<- data phase, 19 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd15a) txn=301
+<- data phase, 14 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd15b) txn=302
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd15c) txn=303
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd15d) txn=304
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd15e) txn=305
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd15f) txn=306
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd160) txn=307
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd161) txn=308
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd200) txn=309
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd201) txn=310
+<- data phase, 14 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd202) txn=311
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd203) txn=312
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd204) txn=313
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd205) txn=314
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd206) txn=315
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd207) txn=316
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd208) txn=317
+<- data phase, 20 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd209) txn=318
+<- data phase, 18 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd20a) txn=319
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd20b) txn=320
+<- data phase, 43 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd20c) txn=321
+<- data phase, 20 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd20d) txn=322
+<- data phase, 59 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd20e) txn=323
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd20f) txn=324
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd210) txn=325
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd211) txn=326
+<- data phase, 26 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd212) txn=327
+<- data phase, 5 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd213) txn=328
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd214) txn=329
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd215) txn=330
+<- data phase, 11 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd216) txn=331
+<- data phase, 11 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd217) txn=332
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd218) txn=333
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd219) txn=334
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd21a) txn=335
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd21b) txn=336
+<- data phase, 0 byte(s)
+<- 0x200a DevicePropNotSupported
+-> GetDevicePropDesc(0xd406) txn=337
+<- data phase, 12 byte(s)
+<- 0x2001 OK
+-> GetDevicePropDesc(0xd407) txn=338
+<- data phase, 14 byte(s)
+<- 0x2001 OK

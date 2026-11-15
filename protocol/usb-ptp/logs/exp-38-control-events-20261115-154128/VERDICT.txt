@@ -1,0 +1,2 @@
+SILENT — control 'Fn2': 0 event(s), 0 property change(s).
+SILENT means no host-visible signal; the internal UI code is not readable here (see the function docstring and F070/F071).

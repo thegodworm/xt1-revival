@@ -1,0 +1,23 @@
+$ gphoto2 --set-config prioritymode=Camera
+
+*** Error ***              
+The property 'Priority Mode' / 0xd207 was not set (0x2019: PTP Device Busy)
+
+*** Error ***              
+Property 'prioritymode' not found.
+
+*** Error ***              
+Failed to set new configuration value Camera for configuration entry prioritymode.
+*** Error (-2: 'Bad parameters') ***       
+
+For debugging messages, please use the --debug option.
+Debugging messages may help finding a solution to your problem.
+If you intend to send any error or debug messages to the gphoto
+developer mailing list <gphoto-devel@lists.sourceforge.net>, please run
+gphoto2 as follows:
+
+    env LANG=C gphoto2 --debug --debug-logfile=my-logfile.txt --set-config prioritymode=Camera
+
+Please make sure there is sufficient quoting around the arguments.
+
+[exit 1]

@@ -68,10 +68,17 @@ So address-absolute reasoning is legitimate in the main-app program and absolute
 resolve. The old 1.25 MiB carve is kept only so F013's census stays auditable — **quote
 addresses from the main-app program, not from it.**
 
+**Processor: analyse the main module at `ARM:LE:32:v7`, not `v5t`
+([F068](../../docs/findings/F068-the-screens-are-dispatched-by-index.md) §7).** The core
+executes `movw`/`movt` immediate pairs (ARMv6T2+), which a v5t disassembly misreads as data —
+so a v5t import silently breaks every function that loads a pointer that way. `v5t` decoded the
+common subset, which is why F013/F014 still succeeded; `v7` additionally recovers those. F013's
+ARM32-LE result and F014's base solve are unaffected (v5t ⊂ v7).
+
 ```
 ghidra-headless ~/Projects/XT1-Revival/ghidra-projects XT1 \
   -import .../module-0x0193ffb8-main-app.bin \
-  -processor ARM:LE:32:v5t \
+  -processor ARM:LE:32:v7 \
   -loader BinaryLoader -loader-baseAddr 0193ffb8
 ```
 

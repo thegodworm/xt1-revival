@@ -1,0 +1,2 @@
+$ gphoto2 --set-config prioritymode=USB --set-config iso=1600
+[exit 0]

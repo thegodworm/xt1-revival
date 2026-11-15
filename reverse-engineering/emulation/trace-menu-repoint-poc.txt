@@ -1,0 +1,18 @@
+# POC: repoint a reachable menu entry to the drive menu (emulation-proven)
+# Patch site vaddr 0x01adb588 (payload offset 0x89b5d0): bl ADV-ctrl 0x01af07ec -> bl drive-ctrl 0x01aed690
+# word 0xeb005497 -> 0xeb004840   bytes 97 54 00 eb -> 40 48 00 eb
+# Harness xt1emu.py (ROM-helper calls stubbed as bx lr). Generated 2026-11-15T21:09:21Z
+
+=== UNPATCHED: reachable ADV menu thunk 0x01adb580 ===
+## stop reason: UcError Invalid instruction (UC_ERR_INSN_INVALID) at pc=0x010c036c
+   0x01ac7f50  <-- DISPATCH slot 54
+## slots dispatched via 0x01ac7f50 (count): 1×54
+## external/ROM-helper calls stubbed (bx lr): 2 distinct pages
+   ~0x00905000  x1
+   ~0x010c0000  x1
+
+=== PATCHED: same thunk, bl repointed to the drive controller ===
+# patch 0x01adb588: 97 54 00 eb -> 40 48 00 eb
+## stop reason: returned to sentinel (clean top-level return)
+   0x01ac7f50  <-- DISPATCH slot 22 == DRVMENU
+## slots dispatched via 0x01ac7f50 (count): 1×22

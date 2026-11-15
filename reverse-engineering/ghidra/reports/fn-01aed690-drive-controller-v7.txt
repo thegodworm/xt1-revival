@@ -1,0 +1,297 @@
+program       : module-0x0193ffb8-main-app.bin
+language      : ARM:LE:32:v7
+compiler spec : default
+image base    : 00000000
+exec format   : Raw Binary
+sha256        : 98b6191f465a74896b2f83e8a72b584b91a88db02e5aeae8161cee44c4186190
+
+== memory blocks ==
+  ram              0193ffb8 - 01d3cfb7   4182016 bytes  rwx
+
+== census ==
+  instructions : 810
+  functions    : 20
+
+== functions ==
+  01ac0044  FUN_01ac0044                       68 bytes
+  01ac01d8  FUN_01ac01d8                       32 bytes
+  01ac0358  FUN_01ac0358                       32 bytes
+  01ac7f50  FUN_01ac7f50                      252 bytes
+  01aed690  FUN_01aed690                      708 bytes
+  01aed954  FUN_01aed954                      712 bytes
+  01af4f34  FUN_01af4f34                       52 bytes
+  01af5134  FUN_01af5134                       56 bytes
+  01af8d08  FUN_01af8d08                       40 bytes
+  01af8d30  FUN_01af8d30                       96 bytes
+  01af8d90  FUN_01af8d90                       52 bytes
+  01af8dc4  FUN_01af8dc4                       52 bytes
+  01af8e0c  FUN_01af8e0c                       60 bytes
+  01af8e98  FUN_01af8e98                       32 bytes
+  01af8eb8  FUN_01af8eb8                      124 bytes
+  01af8fa8  FUN_01af8fa8                       76 bytes
+  01af8ff4  FUN_01af8ff4                       44 bytes
+  01afa1e4  FUN_01afa1e4                       24 bytes
+  01b25670  FUN_01b25670                       32 bytes
+  01b25690  FUN_01b25690                       32 bytes
+
+== disassembly from 01aed690 (260 instructions) ==
+  01aed690  18482de9  stmdb sp!,{r3,r4,r11,lr}
+  01aed694  0cb08de2  add r11,sp,#0xc
+  01aed698  9c390be3  movw r3,#0xb99c
+  01aed69c  8b3140e3  movt r3,#0x18b
+  01aed6a0  b030d3e1  ldrh r3,[r3,#0x0]
+  01aed6a4  1f2100e3  movw r2,#0x11f
+  01aed6a8  020053e1  cmp r3,r2
+  01aed6ac  3b00001a  bne 0x01aed7a0   -> 01aed7a0
+  01aed6b0  9c390be3  movw r3,#0xb99c
+  01aed6b4  8b3140e3  movt r3,#0x18b
+  01aed6b8  343093e5  ldr r3,[r3,#0x34]
+  01aed6bc  890053e3  cmp r3,#0x89
+  01aed6c0  0600001a  bne 0x01aed6e0   -> 01aed6e0
+  01aed6c4  3c360de3  movw r3,#0xd63c
+  01aed6c8  8e3140e3  movt r3,#0x18e
+  01aed6cc  0020a0e3  mov r2,#0x0
+  01aed6d0  bc22c3e1  strh r2,[r3,#0x2c]
+  01aed6d4  1600a0e3  mov r0,#0x16
+  01aed6d8  1c6affeb  bl 0x01ac7f50   -> 01ac7f50
+  01aed6dc  1888bde8  ldmia sp!,{r3,r4,r11,pc}
+  01aed6e0  880053e3  cmp r3,#0x88
+  01aed6e4  0600001a  bne 0x01aed704   -> 01aed704
+  01aed6e8  3c360de3  movw r3,#0xd63c
+  01aed6ec  8e3140e3  movt r3,#0x18e
+  01aed6f0  0120a0e3  mov r2,#0x1
+  01aed6f4  bc22c3e1  strh r2,[r3,#0x2c]
+  01aed6f8  1600a0e3  mov r0,#0x16
+  01aed6fc  136affeb  bl 0x01ac7f50   -> 01ac7f50
+  01aed700  1888bde8  ldmia sp!,{r3,r4,r11,pc}
+  01aed704  120053e3  cmp r3,#0x12
+  01aed708  0600001a  bne 0x01aed728   -> 01aed728
+  01aed70c  3c360de3  movw r3,#0xd63c
+  01aed710  8e3140e3  movt r3,#0x18e
+  01aed714  0220a0e3  mov r2,#0x2
+  01aed718  bc22c3e1  strh r2,[r3,#0x2c]
+  01aed71c  1600a0e3  mov r0,#0x16
+  01aed720  0a6affeb  bl 0x01ac7f50   -> 01ac7f50
+  01aed724  1888bde8  ldmia sp!,{r3,r4,r11,pc}
+  01aed728  2d0053e3  cmp r3,#0x2d
+  01aed72c  0600001a  bne 0x01aed74c   -> 01aed74c
+  01aed730  3c360de3  movw r3,#0xd63c
+  01aed734  8e3140e3  movt r3,#0x18e
+  01aed738  0320a0e3  mov r2,#0x3
+  01aed73c  bc22c3e1  strh r2,[r3,#0x2c]
+  01aed740  1600a0e3  mov r0,#0x16
+  01aed744  016affeb  bl 0x01ac7f50   -> 01ac7f50
+  01aed748  1888bde8  ldmia sp!,{r3,r4,r11,pc}
+  01aed74c  1f2043e2  sub r2,r3,#0x1f
+  01aed750  010052e3  cmp r2,#0x1
+  01aed754  0600008a  bhi 0x01aed774   -> 01aed774
+  01aed758  3c360de3  movw r3,#0xd63c
+  01aed75c  8e3140e3  movt r3,#0x18e
+  01aed760  0420a0e3  mov r2,#0x4
+  01aed764  bc22c3e1  strh r2,[r3,#0x2c]
+  01aed768  1600a0e3  mov r0,#0x16
+  01aed76c  f769ffeb  bl 0x01ac7f50   -> 01ac7f50
+  01aed770  1888bde8  ldmia sp!,{r3,r4,r11,pc}
+  01aed774  103043e2  sub r3,r3,#0x10
+  01aed778  010053e3  cmp r3,#0x1
+  01aed77c  0000a083  movhi r0,#0x0
+  01aed780  1888bd88  ldmiahi sp!,{r3,r4,r11,pc}
+  01aed784  3c360de3  movw r3,#0xd63c
+  01aed788  8e3140e3  movt r3,#0x18e
+  01aed78c  0520a0e3  mov r2,#0x5
+  01aed790  bc22c3e1  strh r2,[r3,#0x2c]
+  01aed794  1600a0e3  mov r0,#0x16
+  01aed798  ec69ffeb  bl 0x01ac7f50   -> 01ac7f50
+  01aed79c  1888bde8  ldmia sp!,{r3,r4,r11,pc}
+  01aed7a0  022100e3  movw r2,#0x102
+  01aed7a4  020053e1  cmp r3,r2
+  01aed7a8  0600001a  bne 0x01aed7c8   -> 01aed7c8
+  01aed7ac  3c360de3  movw r3,#0xd63c
+  01aed7b0  8e3140e3  movt r3,#0x18e
+  01aed7b4  0620a0e3  mov r2,#0x6
+  01aed7b8  bc22c3e1  strh r2,[r3,#0x2c]
+  01aed7bc  1600a0e3  mov r0,#0x16
+  01aed7c0  e269ffeb  bl 0x01ac7f50   -> 01ac7f50
+  01aed7c4  1888bde8  ldmia sp!,{r3,r4,r11,pc}
+  01aed7c8  012100e3  movw r2,#0x101
+  01aed7cc  020053e1  cmp r3,r2
+  01aed7d0  0600001a  bne 0x01aed7f0   -> 01aed7f0
+  01aed7d4  3c360de3  movw r3,#0xd63c
+  01aed7d8  8e3140e3  movt r3,#0x18e
+  01aed7dc  0720a0e3  mov r2,#0x7
+  01aed7e0  bc22c3e1  strh r2,[r3,#0x2c]
+  01aed7e4  1600a0e3  mov r0,#0x16
+  01aed7e8  d869ffeb  bl 0x01ac7f50   -> 01ac7f50
+  01aed7ec  1888bde8  ldmia sp!,{r3,r4,r11,pc}
+  01aed7f0  102401e3  movw r2,#0x1410
+  01aed7f4  020053e1  cmp r3,r2
+  01aed7f8  1400001a  bne 0x01aed850   -> 01aed850
+  01aed7fc  9c490be3  movw r4,#0xb99c
+  01aed800  8b4140e3  movt r4,#0x18b
+  01aed804  220e84e2  add r0,r4,#0x220
+  01aed808  081094e5  ldr r1,[r4,#0x8]
+  01aed80c  1020a0e3  mov r2,#0x10
+  01aed810  6c60b8eb  bl 0x009059c8   -> 009059c8
+  01aed814  203294e5  ldr r3,[r4,#0x220]
+  01aed818  080053e3  cmp r3,#0x8
+  01aed81c  4a00001a  bne 0x01aed94c   -> 01aed94c
+  01aed820  44340ae3  movw r3,#0xa444
+  01aed824  8e3140e3  movt r3,#0x18e
+  01aed828  3e21d3e5  ldrb r2,[r3,#0x13e]
+  01aed82c  022082e3  orr r2,r2,#0x2
+  01aed830  3e21c3e5  strb r2,[r3,#0x13e]
+  01aed834  3c360de3  movw r3,#0xd63c
+  01aed838  8e3140e3  movt r3,#0x18e
+  01aed83c  0820a0e3  mov r2,#0x8
+  01aed840  bc22c3e1  strh r2,[r3,#0x2c]
+  01aed844  1600a0e3  mov r0,#0x16
+  01aed848  c069ffeb  bl 0x01ac7f50   -> 01ac7f50
+  01aed84c  1888bde8  ldmia sp!,{r3,r4,r11,pc}
+  01aed850  032f05e3  movw r2,#0x5f03
+  01aed854  020053e1  cmp r3,r2
+  01aed858  0600001a  bne 0x01aed878   -> 01aed878
+  01aed85c  3c360de3  movw r3,#0xd63c
+  01aed860  8e3140e3  movt r3,#0x18e
+  01aed864  0920a0e3  mov r2,#0x9
+  01aed868  bc22c3e1  strh r2,[r3,#0x2c]
+  01aed86c  1600a0e3  mov r0,#0x16
+  01aed870  b669ffeb  bl 0x01ac7f50   -> 01ac7f50
+  01aed874  1888bde8  ldmia sp!,{r3,r4,r11,pc}
+  01aed878  0d2401e3  movw r2,#0x140d
+  01aed87c  020053e1  cmp r3,r2
+  01aed880  0600001a  bne 0x01aed8a0   -> 01aed8a0
+  01aed884  3c360de3  movw r3,#0xd63c
+  01aed888  8e3140e3  movt r3,#0x18e
+  01aed88c  0a20a0e3  mov r2,#0xa
+  01aed890  bc22c3e1  strh r2,[r3,#0x2c]
+  01aed894  1600a0e3  mov r0,#0x16
+  01aed898  ac69ffeb  bl 0x01ac7f50   -> 01ac7f50
+  01aed89c  1888bde8  ldmia sp!,{r3,r4,r11,pc}
+  01aed8a0  012a0de3  movw r2,#0xda01
+  01aed8a4  020053e1  cmp r3,r2
+  01aed8a8  0600001a  bne 0x01aed8c8   -> 01aed8c8
+  01aed8ac  3c360de3  movw r3,#0xd63c
+  01aed8b0  8e3140e3  movt r3,#0x18e
+  01aed8b4  0b20a0e3  mov r2,#0xb
+  01aed8b8  bc22c3e1  strh r2,[r3,#0x2c]
+  01aed8bc  1600a0e3  mov r0,#0x16
+  01aed8c0  a269ffeb  bl 0x01ac7f50   -> 01ac7f50
+  01aed8c4  1888bde8  ldmia sp!,{r3,r4,r11,pc}
+  01aed8c8  05250de3  movw r2,#0xd505
+  01aed8cc  020053e1  cmp r3,r2
+  01aed8d0  0600001a  bne 0x01aed8f0   -> 01aed8f0
+  01aed8d4  3c360de3  movw r3,#0xd63c
+  01aed8d8  8e3140e3  movt r3,#0x18e
+  01aed8dc  0c20a0e3  mov r2,#0xc
+  01aed8e0  bc22c3e1  strh r2,[r3,#0x2c]
+  01aed8e4  1600a0e3  mov r0,#0x16
+  01aed8e8  9869ffeb  bl 0x01ac7f50   -> 01ac7f50
+  01aed8ec  1888bde8  ldmia sp!,{r3,r4,r11,pc}
+  01aed8f0  082401e3  movw r2,#0x1408
+  01aed8f4  020053e1  cmp r3,r2
+  01aed8f8  0c00001a  bne 0x01aed930   -> 01aed930
+  01aed8fc  9c390be3  movw r3,#0xb99c
+  01aed900  8b3140e3  movt r3,#0x18b
+  01aed904  920f83e2  add r0,r3,#0x248
+  01aed908  081093e5  ldr r1,[r3,#0x8]
+  01aed90c  0420a0e3  mov r2,#0x4
+  01aed910  2c60b8eb  bl 0x009059c8   -> 009059c8
+  01aed914  3c360de3  movw r3,#0xd63c
+  01aed918  8e3140e3  movt r3,#0x18e
+  01aed91c  0d20a0e3  mov r2,#0xd
+  01aed920  bc22c3e1  strh r2,[r3,#0x2c]
+  01aed924  1600a0e3  mov r0,#0x16
+  01aed928  8869ffeb  bl 0x01ac7f50   -> 01ac7f50
+  01aed92c  1888bde8  ldmia sp!,{r3,r4,r11,pc}
+  01aed930  3c360de3  movw r3,#0xd63c
+  01aed934  8e3140e3  movt r3,#0x18e
+  01aed938  0e20a0e3  mov r2,#0xe
+  01aed93c  bc22c3e1  strh r2,[r3,#0x2c]
+  01aed940  1600a0e3  mov r0,#0x16
+  01aed944  8169ffeb  bl 0x01ac7f50   -> 01ac7f50
+  01aed948  1888bde8  ldmia sp!,{r3,r4,r11,pc}
+  01aed94c  0000a0e3  mov r0,#0x0
+  01aed950  1888bde8  ldmia sp!,{r3,r4,r11,pc}
+  01aed954  18482de9  stmdb sp!,{r3,r4,r11,lr}
+  01aed958  0cb08de2  add r11,sp,#0xc
+  01aed95c  9c390be3  movw r3,#0xb99c
+  01aed960  8b3140e3  movt r3,#0x18b
+  01aed964  b030d3e1  ldrh r3,[r3,#0x0]
+  01aed968  022100e3  movw r2,#0x102
+  01aed96c  020053e1  cmp r3,r2
+  01aed970  0600001a  bne 0x01aed990   -> 01aed990
+  01aed974  3c360de3  movw r3,#0xd63c
+  01aed978  8e3140e3  movt r3,#0x18e
+  01aed97c  0020a0e3  mov r2,#0x0
+  01aed980  be22c3e1  strh r2,[r3,#0x2e]
+  01aed984  1700a0e3  mov r0,#0x17
+  01aed988  7069ffeb  bl 0x01ac7f50   -> 01ac7f50
+  01aed98c  1888bde8  ldmia sp!,{r3,r4,r11,pc}
+  01aed990  012100e3  movw r2,#0x101
+  01aed994  020053e1  cmp r3,r2
+  01aed998  0600001a  bne 0x01aed9b8   -> 01aed9b8
+  01aed99c  3c360de3  movw r3,#0xd63c
+  01aed9a0  8e3140e3  movt r3,#0x18e
+  01aed9a4  0120a0e3  mov r2,#0x1
+  01aed9a8  be22c3e1  strh r2,[r3,#0x2e]
+  01aed9ac  1700a0e3  mov r0,#0x17
+  01aed9b0  6669ffeb  bl 0x01ac7f50   -> 01ac7f50
+  01aed9b4  1888bde8  ldmia sp!,{r3,r4,r11,pc}
+  01aed9b8  1f2100e3  movw r2,#0x11f
+  01aed9bc  020053e1  cmp r3,r2
+  01aed9c0  0600001a  bne 0x01aed9e0   -> 01aed9e0
+  01aed9c4  3c360de3  movw r3,#0xd63c
+  01aed9c8  8e3140e3  movt r3,#0x18e
+  01aed9cc  0220a0e3  mov r2,#0x2
+  01aed9d0  be22c3e1  strh r2,[r3,#0x2e]
+  01aed9d4  1700a0e3  mov r0,#0x17
+  01aed9d8  5c69ffeb  bl 0x01ac7f50   -> 01ac7f50
+  01aed9dc  1888bde8  ldmia sp!,{r3,r4,r11,pc}
+  01aed9e0  512c83e2  add r2,r3,#0x5100
+  01aed9e4  7220ffe6  uxth r2,r2
+  01aed9e8  0f0052e3  cmp r2,#0xf
+  01aed9ec  0600008a  bhi 0x01aeda0c   -> 01aeda0c
+  01aed9f0  3c360de3  movw r3,#0xd63c
+  01aed9f4  8e3140e3  movt r3,#0x18e
+  01aed9f8  0320a0e3  mov r2,#0x3
+  01aed9fc  be22c3e1  strh r2,[r3,#0x2e]
+  01aeda00  1700a0e3  mov r0,#0x17
+  01aeda04  5169ffeb  bl 0x01ac7f50   -> 01ac7f50
+  01aeda08  1888bde8  ldmia sp!,{r3,r4,r11,pc}
+  01aeda0c  261c83e2  add r1,r3,#0x2600
+  01aeda10  7110ffe6  uxth r1,r1
+  01aeda14  032a0de3  movw r2,#0xda03
+  01aeda18  020053e1  cmp r3,r2
+  01aeda1c  01005113  cmpne r1,#0x1
+  01aeda20  0c00008a  bhi 0x01aeda58   -> 01aeda58
+  01aeda24  9c390be3  movw r3,#0xb99c
+  01aeda28  8b3140e3  movt r3,#0x18b
+  01aeda2c  0a0d83e2  add r0,r3,#0x280
+  01aeda30  081093e5  ldr r1,[r3,#0x8]
+  01aeda34  0420a0e3  mov r2,#0x4
+  01aeda38  e25fb8eb  bl 0x009059c8   -> 009059c8
+  01aeda3c  3c360de3  movw r3,#0xd63c
+  01aeda40  8e3140e3  movt r3,#0x18e
+  01aeda44  0420a0e3  mov r2,#0x4
+  01aeda48  be22c3e1  strh r2,[r3,#0x2e]
+  01aeda4c  1700a0e3  mov r0,#0x17
+  01aeda50  3e69ffeb  bl 0x01ac7f50   -> 01ac7f50
+  01aeda54  1888bde8  ldmia sp!,{r3,r4,r11,pc}
+  01aeda58  252c83e2  add r2,r3,#0x2500
+  01aeda5c  7220ffe6  uxth r2,r2
+  01aeda60  010052e3  cmp r2,#0x1
+  01aeda64  0c00008a  bhi 0x01aeda9c   -> 01aeda9c
+  01aeda68  9c390be3  movw r3,#0xb99c
+  01aeda6c  8b3140e3  movt r3,#0x18b
+  01aeda70  a10f83e2  add r0,r3,#0x284
+  01aeda74  081093e5  ldr r1,[r3,#0x8]
+  01aeda78  0420a0e3  mov r2,#0x4
+  01aeda7c  d15fb8eb  bl 0x009059c8   -> 009059c8
+  01aeda80  3c360de3  movw r3,#0xd63c
+  01aeda84  8e3140e3  movt r3,#0x18e
+  01aeda88  0520a0e3  mov r2,#0x5
+  01aeda8c  be22c3e1  strh r2,[r3,#0x2e]
+  01aeda90  1700a0e3  mov r0,#0x17
+  01aeda94  2d69ffeb  bl 0x01ac7f50   -> 01ac7f50
+  01aeda98  1888bde8  ldmia sp!,{r3,r4,r11,pc}
+  01aeda9c  102401e3  movw r2,#0x1410

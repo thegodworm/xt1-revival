@@ -357,11 +357,75 @@ next, in order. The rest of the file is reference.
 9. [ ] **Record shooting mode at session start**, alongside the connection-mode label
    `D050` already requires. No experiment ever logged it. → `D052`
 
-Not in the queue on purpose: the firmware workstream. Its three live leads
+~~Not in the queue on purpose: the firmware workstream. Its three live leads
 (`ISOMENU` / `DRVMENU` / `RECS1LOCKISO`) all came back with zero references, the head
 module's base is unsolvable by the existing tools (`F017`), and two sessions there
 produced no advance on the dials. It is a background read-only workstream, not a route to
-objective #1.
+objective #1.~~
+**Reopened 2026-11-15 by `F068`.** The "zero references" premise was searching the wrong
+addressing mode: the screens are dispatched by **slot index**, not by the name string's
+address. `0x01ac7f50` is a Ghidra-confirmed (v7) UI-state dispatcher called 721×; `DRVMENU`
+(22) reaches it from **15 literal sites**, `ISOMENU` (10) from 3, and each has a real handler
+pointer in the per-slot table `T1@0x01c938d0`. The firmware route to the dial revival now has a
+concrete Route-B target. Live firmware front:
+- [x] **Traced the 15 `DRVMENU` sites back to their parent** (`F069`): all sit in the drive
+  controller `0x01aed690`, reached via three thunks in `RECDISP`'s (slot 21) handler sub-table
+  `T2[21] @ 0x01c95b10`. So the drive menu is entered from the **live shooting screen**.
+- [x] **Built a Unicorn unit-emulator** (`reverse-engineering/emulation/xt1emu.py`) — a
+  recovery-free sandbox that sidesteps `G3`. Confirmed the chain **by execution**: each RECDISP
+  thunk runs thunk→`0x01aed690`→dispatch slot 22, `r0=22` captured live, zero peripheral accesses
+  (`F069`, `trace-drvmenu-chain.txt`).
+- [x] **Read the event→handler map** (`F070`): controller `0x01aed690` opens DRVMENU when the
+  context word `u16 @ 0x018bb99c == 0x11f` and the event `u32 @ 0x018bb99c+0x34` ∈ {`0x89`,`0x88`,
+  `0x12`,`0x2d`,…}. Confirmed **in the emulator** — mapped codes dispatch slot 22, `0x99` does not
+  (`trace-event-map.txt`). Event field is written by `0x01b24b10`/`0x01b24b50` (input-posting layer).
+- [x] **Traced up from the event struct** (`F071`) — and it corrects `F070`: `0x01b24b10`/`0x01b24b50`
+  are **PANORAMA (slot 39)** posters, not drive producers. **No main-module code** writes a drive code
+  to `+0x34` or `0x11f` to `+0`; the producer reaches the struct by an **indirect pointer** = the
+  input/event layer, which is not in the mapped module. So the event struct `0x018bb99c` is the
+  input→UI boundary.
+- [🤖] **Route B is now consumer-side:** patch the controller `0x01aed690` to dispatch slot 22 on a
+  **surviving control's** event code (a few instructions, mapped + emulatable). The one missing input
+  is that code — get it by (a) locating the input key-map table, or (b) **reading it off the live
+  camera** (press a surviving button, correlate). Then verify the rebind in the emulator. → `F071` §8.
+- [x] **Built + hardware-verified the live control-event probe** (`F072`): `xt1-ptp.py events`
+  (interrupt-endpoint `read_event`, read-only) + `tools/exp-38-control-event-probe.sh`. Captures PTP
+  events + property changes per control. Verified live (168 props, event endpoint found, snapshot now
+  skips unparseable vendor descriptors). **Boundary confirmed:** it cannot read the internal UI code
+  (`0xD212` unreadable), so menu-nav controls read SILENT — that points the code hunt at the static
+  key-map, not the camera.
+- [ ] 🖐 **Run `exp-38` with the owner** actuating each surviving control once (MENU/Q/Fn/selector/
+  playback), recording SIGNAL/SILENT per control. Needs the owner's hands + camera on the cable.
+- [x] **Menu-route check answered** (owner, on-camera): shooting menu has **Auto-ISO only** (not
+  direct ISO), **no drive mode**; ADV effect selection **is** in the menu. So drive-mode needs the
+  patch; direct ISO is tethered-solvable (`F005`); ADV already works. `F072` §7a.
+- [x] **Built a validated patch-test emulator** (`F073`): `xt1emu.py --patch` applies a candidate
+  byte-patch before running; proven by flipping the drive controller's dispatch 22→10. The drive menu
+  is fully patch-testable on the desk.
+- [x] **Route-B blocker CLEARED** (`F074`): `F073`'s wall was a **ROM/OS helper** (`0x009059c8`), not
+  menu logic — the secondary base never mattered. The emulator now **stubs ROM calls** (`bx lr`), so
+  the reachable ADV menu path runs and dispatches slot 54. Tried the cross-module-call-target base
+  anchor first: **plateau** (7/252), confirming the called code is not in the payload (ROM/RAM). The
+  menu logic itself is in the patchable main module.
+- [x] **Patch PROVEN in emulation** (`F074`): one instruction at `0x01adb588` (payload `0x89b5d0`),
+  `bl` ADV-ctrl → `bl` drive-ctrl (`97 54 00 eb` → `40 48 00 eb`), makes a **reachable menu entry
+  dispatch slot 22 (DRVMENU)**. `trace-menu-repoint-poc.txt`.
+- [🤖] **Build the non-sacrificial patch:** the owner named **IMAGE SIZE** and **IMAGE QUALITY** as
+  items they never use (always max quality + RAW). `F075` mapped the action list around the proven
+  patch site — run base `0x01c93fa0`, 16 entries, only entries 0/1 dispatch a slot (53/54), the other
+  fourteen are state setters — but **could not attribute an entry to either item**, so no patch was
+  built: item labels are tokenised (`F054`/`F056`) and `0x5003` has no code anchor (0 `movw` in the
+  whole image). Next: read the REC-menu item table from its screen controller (message id → action
+  pointer), then rewrite that entry's `bl` to `0x01aed690` and prove slot 22, as in `F074`. `F075` §8.
+- [ ] Flashing still gated by `G3`/`F047` — the patch is desk-provable, not yet safe to flash.
+- [🤖] **Point the dispatcher locator at `0x01d04e54`** — the *second* dispatcher, carrying the
+  erase/album cluster (`PLAYSTART`, `DIRECTERASE`); `0x01ac7f50` does not. → `F068` §8
+- [ ] **Re-analyse the main module at `v7`** to recover functions a v5t import broke on
+  `movw/movt` (`F068` §7).
+- [ ] **Emulator next uses:** a PTP-responder variant for host-bridge development without the body;
+  and (larger, uncertain, scoped separately) full-system boot once a peripheral map exists.
+Flashing gates `G3`/`F047` are untouched; all of this is desk work that makes a *patch* designable
+and testable offline, not a reason to flash.
 
 ## Milestone 00 — initialization
 

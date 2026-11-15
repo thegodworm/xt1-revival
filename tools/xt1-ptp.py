@@ -578,6 +578,119 @@ def cmd_handback(args: argparse.Namespace) -> int:
         return 4
 
 
+def cmd_events(args: argparse.Namespace) -> int:
+    """READ-ONLY: capture PTP events and property changes during a control actuation.
+
+    WHAT IT CAN SEE, AND WHAT IT CANNOT (be honest in the log):
+    - CAN: PTP events the camera pushes on its interrupt endpoint (DevicePropChanged,
+      CaptureComplete, vendor 0xC1xx), and any of its ~168 properties whose value moves.
+    - CANNOT: the firmware's internal UI key code (the 0x89-namespace the drive controller
+      0x01aed690 switches on, F070). That lives in RAM at 0x018bb99c and no USB channel
+      exposes it — 0xD212 FUJI_CurrentState answers 0x201b (MENU-ROUTE-CHECK.md). So a
+      control that only navigates menus may surface NOTHING here, and that silence is a
+      real datum, not a failure.
+
+    Writes nothing, triggers no release. It only reads DeviceInfo, property descriptors and
+    the interrupt endpoint.
+    """
+    out = log_dir("exp-38-control-events")
+    print("=" * 66)
+    print(" xt1-ptp events — READ-ONLY. No property is written, no release sent.")
+    print(f" control under test: {args.control}")
+    print(f" logs: {out}")
+    print("=" * 66)
+
+    record: dict = {"when": dt.datetime.now().isoformat(), "control": args.control,
+                    "writes_attempted": 0, "events": []}
+    try:
+        with PTPDevice(verbose=args.verbose) as dev:
+            info, _ = dev.get_device_info()
+            print(f"\n[{stamp()}] camera: {info.model} {info.device_version}, "
+                  f"{len(info.device_properties)} properties "
+                  f"({connection_mode_hint(info)})")
+            if len(info.device_properties) < 100:
+                print("  ⚠ fewer than 100 properties — this is NOT PC SHOOT FIXED. The "
+                      "drive surface is only present in FIXED; set the mode and retry.")
+            if not dev.has_event_endpoint():
+                print("  ⚠ no interrupt endpoint found — event capture unavailable on this "
+                      "interface; only the property diff will run.")
+
+            skipped: set[int] = set()
+
+            def snapshot() -> dict:
+                # A single property with a descriptor this codec cannot parse (some vendor
+                # forms) must not abort the whole probe — skip it and record which.
+                snap = {}
+                for code in info.device_properties:
+                    try:
+                        desc, _ = dev.get_prop_desc(code)
+                    except Exception as exc:  # PTPCodecError among them
+                        skipped.add(code)
+                        continue
+                    if desc is not None:
+                        snap[code] = desc.current
+                return snap
+
+            before = {} if args.no_snapshot else snapshot()
+            if before:
+                print(f"[{stamp()}] baseline captured: {len(before)} property values"
+                      + (f" ({len(skipped)} unparseable, skipped)" if skipped else ""))
+
+            print(f"\n[{stamp()}] >>> ACTUATE '{args.control}' NOW — listening "
+                  f"{args.seconds:.0f}s <<<\n")
+            import time
+            deadline = time.monotonic() + args.seconds
+            n = 0
+            while time.monotonic() < deadline:
+                ev = dev.read_event(timeout_ms=500)
+                if ev is None:
+                    continue
+                code, params = ev
+                n += 1
+                line = (f"[{stamp()}] EVENT 0x{code:04x} "
+                        f"params={[hex(p) for p in params]}")
+                print("  " + line)
+                record["events"].append({"code": f"0x{code:04x}",
+                                         "params": [hex(p) for p in params]})
+            print(f"\n[{stamp()}] listening done — {n} event(s) captured")
+
+            diff = {}
+            if before:
+                after = snapshot()
+                for code in before:
+                    if code in after and after[code] != before[code]:
+                        diff[code] = (before[code], after[code])
+                if diff:
+                    print(f"[{stamp()}] property changes during the window:")
+                    for code, (b, a) in diff.items():
+                        name = ptp.PROPERTY_NAMES.get(code, "")
+                        print(f"   0x{code:04x} {name}: {b} -> {a}")
+                else:
+                    print(f"[{stamp()}] no property changed (the control is not "
+                          "PTP-property-visible)")
+            record["property_changes"] = {
+                f"0x{c:04x}": [b, a] for c, (b, a) in diff.items()}
+            record["n_events"] = n
+            (out / "transcript.txt").write_text("\n".join(dev.transcript) + "\n")
+    except PTPTransportError as exc:
+        print(f"\nTRANSPORT FAILED — {exc}")
+        (out / "VERDICT.txt").write_text(
+            f"INVALID — transport failed, nothing measured.\n\n{exc}\n")
+        return 4
+
+    (out / "events.json").write_text(json.dumps(record, indent=2) + "\n")
+    verdict = ("SIGNAL" if (record["n_events"] or record.get("property_changes"))
+               else "SILENT")
+    (out / "VERDICT.txt").write_text(
+        f"{verdict} — control '{args.control}': "
+        f"{record['n_events']} event(s), "
+        f"{len(record.get('property_changes', {}))} property change(s).\n"
+        "SILENT means no host-visible signal; the internal UI code is not readable here "
+        "(see the function docstring and F070/F071).\n")
+    print(f"\n[{stamp()}] {verdict}. Nothing was written. logs: {out}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -613,6 +726,16 @@ def main(argv: list[str] | None = None) -> int:
     h.add_argument("--value", type=int, help="value to write; must be in the camera's enum")
     h.add_argument("--dry-run", action="store_true", help="read only, send nothing")
 
+    ev = sub.add_parser("events",
+                        help="READ-ONLY: capture PTP events + property changes while a "
+                             "control is actuated")
+    ev.add_argument("--seconds", type=float, default=20.0,
+                    help="how long to listen on the event endpoint")
+    ev.add_argument("--control", default="(unnamed)",
+                    help="name of the control the owner will actuate, for the log")
+    ev.add_argument("--no-snapshot", action="store_true",
+                    help="skip the before/after full-property diff (events only)")
+
     args = parser.parse_args(argv)
     if args.command == "probe":
         return cmd_probe(args)
@@ -626,6 +749,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_capture(args)
     if args.command == "handback":
         return cmd_handback(args)
+    if args.command == "events":
+        return cmd_events(args)
     return 2
 
 

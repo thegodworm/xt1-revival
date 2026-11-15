@@ -1,0 +1,97 @@
+# Executed traces — RECDISP -> drive controller -> DRVMENU dispatch
+# Harness: reverse-engineering/emulation/xt1emu.py (Unicorn 2.1.4), image FWUP0005-payload-xor.bin
+# Generated 2026-11-15T20:04:58Z
+
+=== dispatcher 0x01ac7f50 with r0=22 (slot 22 = DRVMENU) ===
+## stop reason: returned to sentinel (clean top-level return)
+## instructions executed: 62
+## calls made: 1
+
+## distinct call targets (first-seen order):
+   0x01af8d08
+
+## drive-path landmarks reached: NONE
+
+
+=== drive controller 0x01aed690 (r0=0) ===
+## stop reason: returned to sentinel (clean top-level return)
+## instructions executed: 156
+## calls made: 6
+
+## distinct call targets (first-seen order):
+   0x01ac7f50  <-- DISPATCH slot 22 == DRVMENU
+   0x01af8d08
+   0x01ae70cc
+   0x01b30830
+   0x01ad4a0c
+   0x01aeb4f8
+
+## drive-path landmarks reached: NONE
+
+## slots dispatched via 0x01ac7f50 (count): 1×22
+
+## peripheral / RAM pages touched (unmapped, zero-filled): 0
+
+=== RECDISP thunk 0x01ad0448 -> controller -> DRVMENU ===
+## stop reason: returned to sentinel (clean top-level return)
+## instructions executed: 183
+## calls made: 8
+
+## distinct call targets (first-seen order):
+   0x01aed690  <-- == DRIVE CONTROLLER 0x01aed690 ==
+   0x01ac7f50  <-- DISPATCH slot 22 == DRVMENU
+   0x01af8d08
+   0x01ae70cc
+   0x01b30830
+   0x01ad4a0c
+   0x01aeb4f8
+   0x01b12e1c
+
+## drive-path landmarks reached: 0x01aed690
+
+## slots dispatched via 0x01ac7f50 (count): 1×22
+
+## peripheral / RAM pages touched (unmapped, zero-filled): 0
+
+=== RECDISP thunk 0x01ad0544 -> controller -> DRVMENU ===
+## stop reason: returned to sentinel (clean top-level return)
+## instructions executed: 206
+## calls made: 11
+
+## distinct call targets (first-seen order):
+   0x01b12dcc
+   0x01af80a0
+   0x01af7480
+   0x01aed690  <-- == DRIVE CONTROLLER 0x01aed690 ==
+   0x01ac7f50  <-- DISPATCH slot 22 == DRVMENU
+   0x01af8d08
+   0x01ae70cc
+   0x01b30830
+   0x01ad4a0c
+   0x01aeb4f8
+   0x01b12e1c
+
+## drive-path landmarks reached: 0x01aed690
+
+
+=== RECDISP thunk 0x01ad0818 -> controller -> DRVMENU ===
+## stop reason: returned to sentinel (clean top-level return)
+## instructions executed: 188
+## calls made: 8
+
+## distinct call targets (first-seen order):
+   0x01aed690  <-- == DRIVE CONTROLLER 0x01aed690 ==
+   0x01ac7f50  <-- DISPATCH slot 22 == DRVMENU
+   0x01af8d08
+   0x01ae70cc
+   0x01b30830
+   0x01ad4a0c
+   0x01aeb4f8
+   0x01b12e1c
+
+## drive-path landmarks reached: 0x01aed690
+
+## slots dispatched via 0x01ac7f50 (count): 1×22
+
+## peripheral / RAM pages touched (unmapped, zero-filled): 0
+

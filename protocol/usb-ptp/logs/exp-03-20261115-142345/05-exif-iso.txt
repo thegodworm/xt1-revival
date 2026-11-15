@@ -1,0 +1,13 @@
+F Number                        : undef
+Exposure Program                : Aperture-priority AE
+ISO                             : 1600
+Sensitivity Type                : Standard Output Sensitivity
+Shutter Speed Value             : 7.8
+Aperture Value                  : 1.0
+Max Aperture Value              : 1.0
+Picture Mode                    : Aperture-priority AE
+Shutter Type                    : Mechanical
+Max Aperture At Min Focal       : undef
+Max Aperture At Max Focal       : undef
+Aperture                        : undef
+Shutter Speed                   : 7.5

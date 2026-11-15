@@ -1,0 +1,5 @@
+$ gphoto2 --capture-image-and-download --filename /home/soldierboy/Documents/XT1-Revival/xt1-revival/protocol/usb-ptp/logs/exp-03-20261115-142345/exp03-frame.%C
+New file is in location /store_10000001/DSCF0001.jpg on the camera
+Saving file as /home/soldierboy/Documents/XT1-Revival/xt1-revival/protocol/usb-ptp/logs/exp-03-20261115-142345/exp03-frame.jpg
+Deleting file /store_10000001/DSCF0001.jpg on the camera
+[exit 0]
