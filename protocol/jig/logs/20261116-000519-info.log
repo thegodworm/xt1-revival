@@ -1,0 +1,16 @@
+=== ff80-guard ===
+when   : 2026-11-16T00:05:19+01:00
+command: info
+key    : info
+mode   : reads_only
+device : Bus 003 Device 087: ID 04cb:ff80 Fuji Photo Film Co., Ltd 
+fffw   : unknown
+===
+01 Vendor Name: FUJIFILM
+02 Manufacturer: FUJIFILM
+04 Product Name: X-T1
+08 FW Version?: 2.39
+10 Device Type: CAMERA
+20 Serial Number: [redacted]
+40 Framework: 1.00
+=== exit 0 ===

@@ -478,6 +478,14 @@ concrete Route-B target. Live firmware front:
 - [ ] ⚠ **Owner's choice re-opened by `F082`**: RAM proof only / implement the upload protocol
   (separate, irreversible-first project) / A. No tool touches `ff80` until that is recorded; the
   camera is in normal PTP mode and nothing has been run against the service personality.
+- [x] **Rung 1 of `D077` — read-only service contact** (`F083`, 2026-11-16 00:05): body entered
+  `04cb:ff80` first try (Shutter + Up). `info` → **X-T1**, service firmware field **2.39**, Device
+  Type CAMERA, serial matching the PTP identity, Framework 1.00; `ping` → `4905` / `nop`. Both
+  `reads_only`, exit 0, logged. Guard fixed: its provenance line said `fffw: unknown` because root's
+  `git -C` refuses the user-owned clone; now passes `-c safe.directory` (HEAD `ccee949`).
+- [ ] 🖐 **Rung 2 — RAM write**: needs (a) the patch site's live address from the module base (`F014`)
+  and the patch (`F074`/`F077`), and (b) the guard's write gate opened for exactly `ram write`, as its
+  own approval. One instruction, erased by a power cycle.
 - [x] **After-snapshot for the field rung** (`version-5.59-field-fixed-after-20261115-235652`):
   bcdDevice **5.52**, DeviceInfo **5.52**, the two sources **agree**, exit 0. The earlier 23:55
   attempt recorded `no 04cb`, exit 76. The refusal wrote nothing the body reports; the shutter has
