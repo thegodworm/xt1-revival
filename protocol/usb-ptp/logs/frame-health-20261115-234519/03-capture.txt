@@ -1,0 +1,12 @@
+xt1-env ready
+  gphoto2 : /usr/bin/gphoto2 (system package)
+  camera  : Fujifilm X-T1, USB 04cb:02bf
+  logs    : /home/soldierboy/Documents/XT1-Revival/xt1-revival/protocol/usb-ptp/logs
+  use     : xt1-gphoto2 --auto-detect
+xt1-gphoto2: pinned to usb:003,079 (D047)
+New file is in location /store_10000001/DSCF0001.raf on the camera
+Saving file as /home/soldierboy/Documents/XT1-Revival/xt1-revival/protocol/usb-ptp/logs/frame-health-20261115-234519/health.raf
+Deleting file /store_10000001/DSCF0001.raf on the camera
+New file is in location /store_10000001/DSCF0002.jpg on the camera
+Saving file as /home/soldierboy/Documents/XT1-Revival/xt1-revival/protocol/usb-ptp/logs/frame-health-20261115-234519/health.jpg
+Deleting file /store_10000001/DSCF0002.jpg on the camera

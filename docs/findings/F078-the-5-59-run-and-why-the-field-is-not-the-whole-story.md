@@ -96,8 +96,9 @@ that this body's payload cannot be patched by editing the container.
   timing and the displayed `5.52 → 5.59` are what carry the weight.
 - That nothing was written is now **measured**, not inferred: `version-5.59-after-20261115-234135`
   reads bcdDevice **5.52**, DeviceInfo **5.52**, sources **agree**, exit 0. The before/after pair is
-  complete. That establishes the body boots and its PTP stack answers; it does not exercise the
-  shutter or the dead dial — a frame does that.
+  complete. That establishes the body boots and its PTP stack answers. The shutter was exercised
+  separately (`F079`: one actuation, RAW+JPEG, EXIF `Software` = `Ver5.52`); the drive dial remains
+  the open fault, untouched by all of it.
 - `K` is *preserved*, never *derived*: the arithmetic tells us how to move the field when the payload
   changes, and says nothing about what `0xf7336111` means.
 

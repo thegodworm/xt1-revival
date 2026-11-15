@@ -53,7 +53,9 @@ esp32/**/build/
 sdkconfig.old
 
 # Camera files pulled during experiments
+# Both cases: the body writes `.JPG`, gphoto2's `%C` expands to `.jpg`/`.raf` lowercase.
 *.RAF
+*.raf
 *.JPG
 *.jpg
 !docs/findings/media/*.jpg

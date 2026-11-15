@@ -453,6 +453,12 @@ concrete Route-B target. Live firmware front:
   `K = 0xf7336111`. Passes the read → the field is the gate and payload patching is unblocked. Still
   "broken" → the gate is not the field (a signature is the leading alternative), and `F048`'s
   arithmetic is beside the point.
+- [x] **Body health after the refusal — measured** (`F079`, 2026-11-15 23:45): `PC SHOOT FIXED` (168
+  properties), shutter counter **48896 → 48897** (Δ **1**), one actuation producing **RAW+JPEG**
+  (`DSCF0001.raf` 33,352,192 B; `DSCF0002.jpg` 4896×3264, 16.0 MP, `ff d9` complete). EXIF `Software`
+  reads **`Digital Camera X-T1 Ver5.52`** — a **third** independent 5.52 witness, after `bcdDevice`
+  and `DeviceInfo`. The first attempt in `MTP(PTP)` could not capture at all (4 properties, no
+  `0x100E`, counter `-1`, capture `-6`): the `F004` mode gate, logged as a verdict, not a body fault.
 - [x] **Staging defect fixed** (`F076` §5): `xt1-stage-card.sh` used `xxd`, which is not installed,
   so the 5.57 control check compared empty strings and would have passed any image. Now `od`;
   `--simulate` re-verified against the 5.59 hash.
