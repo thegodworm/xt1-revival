@@ -1,6 +1,7 @@
 # F086 — The flash part cannot be identified from the data we hold
 
-**Date:** 2026-11-16 · **Status:** open — blocked on one photograph of the mainboard
+**Date:** 2026-11-16 · **Status:** open — four photos received and read (see below); still
+ blocked on a photograph of the mainboard's **component side**
 **Related:** `F082` (no public flash route), `F008` §2 (the vendor image is not a dump), `D077`
 (persistent write is a separate decision)
 
@@ -110,16 +111,52 @@ Additional gates that decide feasibility as much as the package does:
 - A part with no available adapter and a boot-critical role: the dump becomes a rework job rather than
   a clip job.
 
+## The photographs that were received (2026-11-16 00:41)
+
+Four frames were taken by the owner and read at 00:45 as 2–3× upscaled crops (Lanczos + unsharp
+mask). Nothing below is inferred through blur.
+
+| frame | shows | storage IC? |
+|---|---|---|
+| top plate, detached | the dial/button flex board: `Fn` switch, two encoders, the Wi-Fi antenna coil, FPC tails | no — controls only |
+| body, top assembly off | the main PCB's **top strip** from the component side: SD-card cage, FPC connectors, passives, one small inductor/regulator, flex tails | no |
+| body, three-quarter | the same board wider, over the metal battery chassis | no |
+| accessories | two NP-W126 packs | — |
+
+**Still not identified, and the reason is framing rather than resolution.** The main PCB is seen along
+its upper edge. The large devices — SoC, DRAM, storage — sit further down that board, under the metal
+chassis/heat spreader, outside every frame. Nothing in frame is larger than a SOT/SON package; there
+is no BGA and no TSOP; no shield can is visible; no top marking is legible even at 3×.
+
+What the frames do establish, usefully:
+
+- The **SD slot is on the main PCB**, not on a separate board.
+- The board is a **single green PCB** continuing down under the metal chassis toward the sensor — so
+  the storage device is on that hidden run, or on the board's underside.
+- The top-plate board carries no storage: switches, encoders and the antenna only.
+- The body was off USB at 00:45 (`lsusb`: no `04cb` device).
+
+### What to shoot next
+
+1. **The main PCB's component side, full frame** — either the hidden lower half with the bracket
+   lifted, or the board's underside.
+2. A **straight-on macro of every IC** whose body is larger than ~5 mm, filling the frame. Laser-etched
+   markings are low-contrast: light them at a **grazing angle** (torch from the side), no flash, and
+   keep the board square to the lens.
+3. The **SoC marking** and the largest square IC nearest the SD slot.
+4. Whether a **shield can** covers any of it. Do not pry one open yet.
+
 ## What this changes
 
+- Those four photos locate the part's neighbourhood but not the part; the package question is still open.
 - The next step is **physical and free**: one photo session. No programmer, adapter or hot-air station
   should be bought until the package is known.
 - The software read stub is independent of this finding and remains the cheaper route to a backup.
 
 ## What was not done
 
-No camera was opened. No tool was bought. No probe was applied. The body is untouched and still
-enumerates normally.
+I opened no camera, applied no probe and bought no tool. The owner opened the top cover and supplied
+the four frames below; at 00:45 the body was not enumerated on USB.
 
 ## Confidence
 

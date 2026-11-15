@@ -507,7 +507,10 @@ concrete Route-B target. Live firmware front:
   session: mainboard top and bottom, macro of every large IC, the SoC marking, and whether a shield
   can covers the board. The **package** decides the dump route — TSOP-48 → adapter; BGA/eMMC/PoP →
   chip-off or ISP. No tool purchase before that photo; the software read route does not need the part
-  number at all.
+  number at all. **Four photos arrived 2026-11-16 00:41 and were read as 3× crops** (`F086`, photographs section): the
+  top-plate flex board and the main PCB's *top strip* (SD cage, FPC connectors, passives) — nothing
+  larger than a SOT/SON package is in frame, so still no part. The board continues under the metal
+  chassis; the next shots must be its **component side or underside**, lit at a grazing angle.
 - [ ] 🖐 **One-shot: the JIG key event** (`D078`, 2026-11-16): `xe2 jig off` now calls
   `debug_send_key('JIG','off')` — the tool's own "send a key or change mode" channel, the name from its
   own key map, no invented opcode — and the guard admits exactly one `off` under
