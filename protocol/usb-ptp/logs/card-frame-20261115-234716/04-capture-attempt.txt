@@ -1,0 +1,13 @@
+==================================================================
+ xt1-ptp capture — InitiateCapture, no property written
+ attempts            : 1, gap 3s
+ storage / format    : 0xffffffff / 0x00000000
+ logs                : /home/soldierboy/Documents/XT1-Revival/xt1-revival/protocol/usb-ptp/logs/exp-37-raw-capture-20261115-234730
+==================================================================
+
+ 0x100E only. Nothing is downloaded and no value is set, so a capture here cannot
+ be blamed on a write this tool made.
+
+before: None
+capture 1: refused 0x2002 GeneralError (1 ms)
+after: None

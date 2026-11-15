@@ -1,0 +1,18 @@
+CARD-FRAME READBACK — 2026-11-15 23:47 local
+=============================================
+
+DEVICE   : 04cb:02bf (Bus 003), model X-T1, mode MTP(PTP) — 4 properties
+STORE    : store_10000001 enumerated; no files in '/' or the store root
+HOST SHOT: tools/xt1-ptp.py capture --times 1  (bare 0x100E, no property written)
+           capture 1: REFUSED 0x2002 GeneralError, 1 ms
+           (libgphoto2's --capture-image-and-download gives -6 Unsupported operation)
+
+VERDICT  : The host cannot fire the shutter in MTP(PTP). This is stronger than
+           "0x100E is absent from OperationsSupported": the body receives the
+           opcode and answers 0x2002, so the profile is enforced, not merely
+           under-advertised. Nothing was written and the card is untouched.
+
+NEXT     : a frame on the card in this mode has to come from the SHUTTER BUTTON.
+           Press the release once with a card in the slot; the body writes
+           RAW+JPEG to the card, and the host can then list and download it over
+           PTP (that is the read-back this dir exists for).
