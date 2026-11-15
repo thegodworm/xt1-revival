@@ -459,6 +459,13 @@ concrete Route-B target. Live firmware front:
   reads **`Digital Camera X-T1 Ver5.52`** — a **third** independent 5.52 witness, after `bcdDevice`
   and `DeviceInfo`. The first attempt in `MTP(PTP)` could not capture at all (4 properties, no
   `0x100E`, counter `-1`, capture `-6`): the `F004` mode gate, logged as a verdict, not a body fault.
+- [x] **Card write + read-back in `MTP(PTP)`** (`F080`): two shutter presses landed `_DSF0001.JPG` and
+  `_DSF0002.JPG` in `/store_10000001/DCIM/100_FUJI` (3,263,602 / 2,784,535 B, 4896×3264, ISO 800),
+  both downloaded intact over PTP (`ff d9`), thumbnails showing real scene content. **No `.RAF`
+  beside them**, though the tether capture 12 min earlier produced one — cause not established, and
+  it matters because RAW+JPEG is the owner's required setting. Method trap recorded: a bare
+  `--get-file N` blocks on an overwrite prompt in a non-interactive shell; use `--folder <path>
+  --get-all-files`.
 - [x] **Staging defect fixed** (`F076` §5): `xt1-stage-card.sh` used `xxd`, which is not installed,
   so the 5.57 control check compared empty strings and would have passed any image. Now `od`;
   `--simulate` re-verified against the 5.59 hash.

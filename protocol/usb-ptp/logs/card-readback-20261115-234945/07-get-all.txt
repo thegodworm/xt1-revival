@@ -1,0 +1,8 @@
+xt1-env ready
+  gphoto2 : /usr/bin/gphoto2 (system package)
+  camera  : Fujifilm X-T1, USB 04cb:02bf
+  logs    : /home/soldierboy/Documents/XT1-Revival/xt1-revival/protocol/usb-ptp/logs
+  use     : xt1-gphoto2 --auto-detect
+xt1-gphoto2: pinned to usb:003,084 (D047)
+Saving file as card._DSF0001.JPG
+Saving file as card._DSF0002.JPG

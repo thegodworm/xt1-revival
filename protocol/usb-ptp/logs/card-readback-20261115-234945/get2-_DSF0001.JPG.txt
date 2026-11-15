@@ -1,0 +1,18 @@
+xt1-env ready
+  gphoto2 : /usr/bin/gphoto2 (system package)
+  camera  : Fujifilm X-T1, USB 04cb:02bf
+  logs    : /home/soldierboy/Documents/XT1-Revival/xt1-revival/protocol/usb-ptp/logs
+  use     : xt1-gphoto2 --auto-detect
+xt1-gphoto2: pinned to usb:003,084 (D047)
+File _DSF0001.JPG exists. Overwrite? [y|n] File _DSF0001.JPG exists. Overwrite? [y|n] *** Error (-1: 'Unspecified error') ***       
+
+For debugging messages, please use the --debug option.
+Debugging messages may help finding a solution to your problem.
+If you intend to send any error or debug messages to the gphoto
+developer mailing list <gphoto-devel@lists.sourceforge.net>, please run
+gphoto2 as follows:
+
+    env LANG=C gphoto2 --debug --debug-logfile=my-logfile.txt --port usb:003,084 --folder /store_10000001/DCIM/100_FUJI --get-file 1 /home/soldierboy/Documents/XT1-Revival/xt1-revival/protocol/usb-ptp/logs/card-readback-20261115-234945/_DSF0001.JPG
+
+Please make sure there is sufficient quoting around the arguments.
+
