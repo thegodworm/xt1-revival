@@ -55,6 +55,11 @@ advertised, `shuttercounter` returning `-1`, capture returning `-6 Unsupported o
 the `F004` mode gate, not a body fault; logged with a verdict in
 `protocol/usb-ptp/logs/frame-health-20261115-234323/` rather than left as a bare failure.
 
+A bare `0x100E` sent later through `xt1-ptp.py capture`, bypassing libgphoto2 entirely, was
+refused **`0x2002 GeneralError` in 1 ms** (`protocol/usb-ptp/logs/card-frame-20261115-234716/`).
+So the missing operation is **enforced** by the body, not merely absent from its advertised list —
+which closes the last host-side route to a card-writing capture in `MTP(PTP)`.
+
 ## 5. Next action
 
 1. Return `PC CONNECTION MODE` to `MTP(PTP)` (`D053`), so the body writes to the card again.
