@@ -34,6 +34,15 @@ write path for **this model** exists at all.
 both the read-only diagnostics and the irreversible commands, and a typo must not cross that line
 (`D030`). The owner's yes is to the goal; it does not make the first irreversible step the first step.
 
+**Material fact discovered while installing the tooling, same night:** the public tool **cannot flash at
+all**. `ffjlib.firmware_upload()` — the only firmware-upload implementation — is a stub that prints
+*"Easy way to brick the camera -- do not use!!!"* and returns, with its protocol left as TODOs
+(`F082`). So rung 2/3 can **prove** the patch on hardware from RAM, but nothing public can make it
+persist. A persistent repair would require implementing that protocol — a separate decision, and the
+same class of action as the `F047` brick. The owner's win (a usable camera after power-off) is
+**not** delivered by this decision as the tooling stands; the discrepancy is recorded here rather
+than resolved by optimism.
+
 **Reverses if:** the owner withdraws it; or rung 1 shows no usable write path for the X-T1, in which
 case B is not executable by this project and A is the honest close.
 

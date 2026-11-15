@@ -96,7 +96,15 @@ Record one line in `DECISIONS.md`, dated, with the option letter:
 - **B** — attempt the service write, accepting that a failure is final.
 - **C** — defer until a second body or a documented X-T1 write path exists.
 
-**Recorded 2026-11-15: B.** The first step is not a write — it is rung 1 of `D077`: install the tooling
-and run the read-only commands in jig mode, to establish whether a usable write path for this model
-exists at all. If it does not, B is not executable and A is the honest close. No irreversible command
-is run before rung 3 has shown the patch executing from RAM.
+**Recorded 2026-11-15: B**, and the tooling audit done the same night changed what B can deliver.
+`fffw`'s only firmware-upload function is **disabled in source and unfinished** — it prints *"Easy way
+to brick the camera -- do not use!!!"* and returns (`F082`). So:
+
+- **B can prove the patch** on real hardware by patching **RAM**, which a power cycle erases;
+- **B cannot make it persist.** The camera would need re-injection from a PC every session;
+- a persistent repair means **implementing the upload protocol** ourselves — a separate decision, and
+  the same class of action as the one that bricked the X-T1 in `F047`.
+
+So the honest choice in front of the owner is no longer A/B/C but: **RAM proof only**, **implement the
+upload** (a new project with the same body at stake), or **A**. Nothing irreversible has been run;
+rung 1 is still read-only and the camera is in normal PTP mode.

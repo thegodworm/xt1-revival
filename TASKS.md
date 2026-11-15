@@ -469,6 +469,15 @@ concrete Route-B target. Live firmware front:
   separate decision. First real step: install `fffw` on this host (the guard reports it missing) and
   establish whether the tool has any write path for the **X-T1**, since its only firmware-upload
   command is named for the X-E2.
+- [x] **Tooling installed and audited** (`F082`): `fffw` cloned to `~/.local/xt1-tools/fffw`
+  (`ccee949`), `ff80 -h` read with no camera attached. **The one firmware-upload function is a stub**
+  (`print("Easy way to brick the camera -- do not use!!!"); return`), with its protocol still TODOs —
+  so **no persistent write path exists in public tooling**. What does exist: `ram read/write/dump`,
+  `xe2 hack load/exec`, and a `bootrom` model list that includes the **X-T1**. B can therefore
+  **prove** the repoint from RAM and cannot make it survive a power cycle.
+- [ ] ⚠ **Owner's choice re-opened by `F082`**: RAM proof only / implement the upload protocol
+  (separate, irreversible-first project) / A. No tool touches `ff80` until that is recorded; the
+  camera is in normal PTP mode and nothing has been run against the service personality.
 - [x] **After-snapshot for the field rung** (`version-5.59-field-fixed-after-20261115-235652`):
   bcdDevice **5.52**, DeviceInfo **5.52**, the two sources **agree**, exit 0. The earlier 23:55
   attempt recorded `no 04cb`, exit 76. The refusal wrote nothing the body reports; the shutter has
