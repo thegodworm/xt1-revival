@@ -417,6 +417,13 @@ concrete Route-B target. Live firmware front:
   built: item labels are tokenised (`F054`/`F056`) and `0x5003` has no code anchor (0 `movw` in the
   whole image). Next: read the REC-menu item table from its screen controller (message id → action
   pointer), then rewrite that entry's `bl` to `0x01aed690` and prove slot 22, as in `F074`. `F075` §8.
+- [x] **Menu page selector located** (`F077`): the menu screens' `T1` entries are thunks writing a
+  page-id word at `0x018bc38c+0x6e` (**2** SETUP, **3** EXFUNC, **4** Q, **5** REC); the state machine
+  `0x1af0bb0` reads the input context `0x018bb99c`, writes a page index to `0x018ed63c+0x72` and
+  dispatches **slot 57** (or 81). Emulated clean. Items are reached through those two halfwords, which
+  is why the `F075` pointer hunt found nothing — attribution still not done.
+- [ ] **Attribute the item table by execution:** add `--watch-reads LO HI` to `xt1emu.py`, dispatch
+  slot 57 with page id 4 / index 0, and log which in-image addresses the renderer touches. `F077` §7.
 - [x] **A — recover the updater's verify routine from the image: bounded negative** (`F076`). The
   30-byte record walker is located (`0x01974dc4`; `(index-1)*15<<1`, copies `0x1f` bytes), but every
   anchor for the checksum code came back empty: the only `0x20C` literal is a data-record field, no
