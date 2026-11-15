@@ -80,7 +80,8 @@ Two process notes, because they are the kind that recur:
 
 ## 6. Next action
 
-Rung 2: write those four bytes and open the menu. The gate now exists (`D077`, 2026-11-16): `ram
-write` stays barred except this exact address and data under `XT1_ALLOW_RAM_PATCH_SITE=1`, so the
-approval cannot be stretched to a different write. The write is erased by the next power-off, which
-is the whole reason it is the first write rung.
+Rung 2 can write those four bytes, but **cannot show them** — service mode runs no camera
+application, so there is no menu to open in it, and its only exit is a power cycle that reloads RAM
+from flash (`F085`). The gate exists (`D077`, 2026-11-16): `ram write` stays barred except this exact
+address and data under `XT1_ALLOW_RAM_PATCH_SITE=1`, so the approval cannot be stretched to a
+different write.

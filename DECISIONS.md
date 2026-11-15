@@ -49,6 +49,13 @@ Any other address or data is refused before the tool starts, with the authorised
 The gate is an exact match, not a permission, so it cannot be reused for a different write or a
 second one without a new decision.
 
+**Known limit (2026-11-16, `F085`):** rung 2 can write the four bytes but cannot *show* them. Service
+mode runs no camera application, so there is no menu to open in it, and leaving it is a power cycle
+that reloads RAM from flash. The ladder's middle rung therefore tests the write path only; anything
+observable is the persistent rung, which this decision keeps as a separate approval. The one command
+that advertises a hand-back (`xe2 jig off`) is unimplemented in the tool (`F085` §3), so there is no
+soft exit to borrow.
+
 **Reverses if:** the owner withdraws it; or rung 1 shows no usable write path for the X-T1, in which
 case B is not executable by this project and A is the honest close.
 

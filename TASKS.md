@@ -493,9 +493,14 @@ concrete Route-B target. Live firmware front:
   refused before the tool starts, with the authorised tuple echoed back; the gate is an exact match,
   not a permission. Negative paths and the allow path were tested **without sending anything to the
   body** by pointing `FFFW_DIR` at a nonexistent directory.
-- [ ] 🖐 **Rung 2 — the write itself**: `XT1_ALLOW_RAM_PATCH_SITE=1 tools/ff80-guard.sh ram write
-  0x01adb588 404800EB`, then open the menu. Four bytes, erased by a power cycle; while live the
-  ADV-filter entry loses its function, and that is the entry the owner uses.
+- [ ] ⛔ **Rung 2 — blocked by physics, not by approval** (`F085`, 2026-11-16): the write is ready in
+  the guard, but service mode runs **no camera application** — blank screen, inert controls — so the
+  menu cannot be opened to see the patch, and the only way out of service mode is a power cycle, which
+  reinitializes RAM from flash. The four bytes would be written into mapped-but-idle code and erased
+  before any menu could draw. The RAM rung can prove the **write path** and nothing about the patch.
+  The one advertised hand-back, `xe2 jig off`, is **a parser stub** — `cmd_exp.py` dispatches only
+  `cmd01`/`cmd02` and prints "not implemented" for it (`F085` §3). Observing the drive screen needs a
+  **persistent** write: a separate decision (`D077`), and `F082` says the public tool's upload is a stub.
 - [x] **After-snapshot for the field rung** (`version-5.59-field-fixed-after-20261115-235652`):
   bcdDevice **5.52**, DeviceInfo **5.52**, the two sources **agree**, exit 0. The earlier 23:55
   attempt recorded `no 04cb`, exit 76. The refusal wrote nothing the body reports; the shutter has
