@@ -422,6 +422,17 @@ concrete Route-B target. Live firmware front:
   `0x1af0bb0` reads the input context `0x018bb99c`, writes a page index to `0x018ed63c+0x72` and
   dispatches **slot 57** (or 81). Emulated clean. Items are reached through those two halfwords, which
   is why the `F075` pointer hunt found nothing — attribution still not done.
+- [x] **Card staged for C** (2026-11-15 23:15): `controls/5.59-stock-field` written to `/dev/sdc1` and
+  verified off the medium `a7b344858784…` across an unmount/remount. The hub needed **PD** to come
+  up: fed from a USB-A port it enumerates as a **Billboard** only (class 17, no hub, no reader) — a
+  power/port problem, not a driver one.
+- [x] **Three staging defects fixed while staging:** the fingerprint looked for the filesystem on the
+  *disk* (this card carries it on `sdc1`); the label path depended on `blkid`/udev, neither of which
+  has it here (the card has **no** exFAT label, so `--unlabelled` is now an explicit, recorded
+  acceptance); and `udisksctl` returns no mountpoint in a headless root shell, so `--write` copied
+  and then died before verification. A first run also staged the **5.57 control**, because `IMAGE=`
+  before `sudo` is dropped by `env_reset`; that file was deleted before 5.59 was written.
+- [ ] **`5.59-before` snapshot** — camera is not on the bus (no `04cb`); take it before the card goes in.
 - [ ] **Attribute the item table by execution:** add `--watch-reads LO HI` to `xt1emu.py`, dispatch
   slot 57 with page id 4 / index 0, and log which in-image addresses the renderer touches. `F077` §7.
 - [x] **A — recover the updater's verify routine from the image: bounded negative** (`F076`). The

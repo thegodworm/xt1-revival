@@ -48,12 +48,33 @@ printf '%s' "$out" | grep -q 'expected 217a9a7b' && ok "refusal names the expect
 out=$(IMAGE=/nonexistent "$S" --simulate "$TMP/card5" 2>&1); rc=$?
 check 3 "$rc" "unreadable image exits 3"
 
-# ---------------------------------------------------------------- 5. real host, no card
+# ---------------------------------------------------------------- 5. real host
+# This used to assert "nothing accepted as the card", which only held while the bench had no
+# card attached. A genuine card may be present now, so what must still hold is that nothing
+# OTHER than the card fingerprint (exFAT + label 'disk' + 32-128 GiB, on the disk or its one
+# partition) is accepted. Verified per candidate rather than assumed from an empty bench.
 out=$("$S" --list 2>&1); rc=$?
-check 0 "$rc" "--list succeeds with no card attached"
+check 0 "$rc" "--list succeeds"
 printf '%s' "$out" | grep -q 'REFUSE: Ventoy install media' && ok "the Ventoy stick on this host is named and refused" \
   || bad "Ventoy not refused (or not present — check by hand)"
-printf '%s' "$out" | grep -q 'CANDIDATE' && bad "something was accepted as the card" || ok "no device accepted as the card"
+unexpected=0; seen=0
+for dev in $(printf '%s' "$out" | awk '$6 == "CANDIDATE" {print "/dev/"$1}'); do
+  seen=$((seen+1))
+  fs=$(lsblk -dno FSTYPE "$dev" 2>/dev/null); lb=$(lsblk -dno LABEL "$dev" 2>/dev/null)
+  if [ -z "$fs" ]; then
+    parts=$(lsblk -lno NAME,FSTYPE "$dev" 2>/dev/null | awk -v s="$(basename "$dev")" '$1 != s && $2 != "" {print $1}')
+    if [ "$(printf '%s\n' "$parts" | grep -c .)" -eq 1 ]; then
+      fs=$(lsblk -dno FSTYPE "/dev/$parts"); lb=$(lsblk -dno LABEL "/dev/$parts")
+    fi
+  fi
+  if [ "$fs" = "exfat" ] && [ "$lb" = "disk" ]; then
+    ok "accepted $dev matches the card fingerprint"
+  else
+    unexpected=1; bad "accepted a non-card device: $dev ($fs/${lb:-no label})"
+  fi
+done
+[ "$seen" -eq 0 ] && ok "no device accepted as the card"
+[ "$unexpected" -eq 0 ] && ok "nothing outside the card fingerprint accepted"
 
 printf '\n%d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

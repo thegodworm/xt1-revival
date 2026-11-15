@@ -5,7 +5,9 @@
 # (a hub reader that dropped off the bus, a card left with 59 GiB of test files on it),
 # and the wrong block device on this host is a Ventoy install stick that must never be
 # written. So identification is by the body's own fingerprint — exFAT, label `disk`,
-# 64 GiB class — and everything else is refused.
+# 64 GiB class — and everything else is refused. The fingerprint is resolved to the device
+# that carries the filesystem: the real card is partitioned (sdc -> sdc1), so a disk-level
+# check alone rejected it.
 #
 # Modes
 #   --list                 identify only, write nothing
@@ -14,6 +16,10 @@
 #                          Mounting a loopback image needs root, which this project forbids;
 #                          this shares the copy function instead of imitating it.
 #   --write                the real thing: mount, copy, sync, remount, hash off the medium
+#   --unlabelled           the card carries no exFAT volume label (verified on this host:
+#                          the root directory holds no 0x83 entry, 2026-11-15). Accept it by
+#                          size and filesystem instead of the 'disk' label. Ventoy, non-exFAT,
+#                          wrong size and ambiguity are still refused — this is not a bypass.
 #   (default)              dry run: identify, then say what it would do
 #
 # Exit codes
@@ -31,6 +37,7 @@ WANT_BYTES_MAX=$((128 * 1024 * 1024 * 1024))
 DEST_NAME="FWUP0005.DAT"
 WRITE=0
 LIST_ONLY=0
+UNLABELLED=0
 SIMULATE=""
 
 die() { printf 'xt1-stage-card: %s\n' "$*" >&2; exit "${2:-2}"; }
@@ -41,6 +48,7 @@ for arg in "$@"; do
   case "$arg" in
     --write)    WRITE=1 ;;
     --list)     LIST_ONLY=1 ;;
+    --unlabelled) UNLABELLED=1 ;;
     --simulate) SIMULATE="__auto__"; want_arg=1 ;;
     -h|--help)  sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *)          die "unknown argument: $arg (try --help)" 2 ;;
@@ -49,6 +57,8 @@ done
 
 # ---------------------------------------------------------------- candidates
 candidates=()
+candidate_disks=()
+candidate_labels=()
 identify() {
   printf '%-10s %-14s %-8s %-8s %-6s %s\n' DEVICE SIZE FSTYPE LABEL TRAN "VERDICT"
   local name dev bytes fstype label tran size_h verdict
@@ -60,6 +70,22 @@ identify() {
     fstype=$(lsblk -dno FSTYPE "$dev" 2>/dev/null || true)
     label=$(lsblk -dno LABEL "$dev" 2>/dev/null || true)
     tran=$(lsblk -dno TRAN "$dev" 2>/dev/null || true)
+    # The body formats its card as ONE exFAT filesystem, but that filesystem can live on a
+    # partition — the real card on this host is sdc -> sdc1 — and fingerprinting only the
+    # disk rejected it while every other check passed. Resolve to the device that actually
+    # carries the filesystem and keep the disk for the size class. More than one candidate
+    # partition stays a refusal: picking the first would be a guess about the owner's card.
+    fsdev="$dev"
+    mapfile -t parts < <(lsblk -lno NAME,FSTYPE "$dev" 2>/dev/null \
+                           | awk -v self="$name" '$1 != self && $2 != "" { print $1 }')
+    if [ "${#parts[@]}" -eq 1 ]; then fsdev="/dev/${parts[0]}"; fi
+    if [ "$fsdev" != "$dev" ] || [ -z "$fstype" ] || [ -z "$label" ]; then
+      fstype=$(lsblk -dno FSTYPE "$fsdev" 2>/dev/null || true)
+      label=$(lsblk -dno LABEL "$fsdev" 2>/dev/null || true)
+      # lsblk takes LABEL from the udev database, which the reader's node does not always get
+      # populated; blkid reads the superblock. Either source is fine, an empty label is not.
+      [ -n "$label" ] || label=$(blkid -o value -s LABEL "$fsdev" 2>/dev/null || true)
+    fi
     size_h=$(numfmt --to=iec --suffix=B "$bytes" 2>/dev/null || echo "$bytes")
     verdict=""
     # Ventoy puts its labels on PARTITIONS, not on the disk, so a disk-level check misses
@@ -69,16 +95,25 @@ identify() {
     elif [ "$bytes" -lt $((8 * 1024 * 1024 * 1024)) ]; then
       verdict="skip: too small to be the card"
     elif [ -z "$fstype" ]; then
-      verdict="skip: no filesystem on the device itself"
+      verdict="skip: no filesystem on the disk or its single partition"
     elif [ "$fstype" != "exfat" ]; then
       verdict="skip: $fstype, body formats exFAT"
-    elif [ "$label" != "$WANT_LABEL" ]; then
-      verdict="skip: label '${label}', want '$WANT_LABEL'"
-    elif [ "$bytes" -lt "$WANT_BYTES_MIN" ] || [ "$bytes" -gt "$WANT_BYTES_MAX" ]; then
-      verdict="skip: $size_h outside the 32-128 GiB class"
-    else
-      verdict="CANDIDATE"
-      candidates+=("$dev")
+    elif [ -n "$label" ] && [ "$label" != "$WANT_LABEL" ]; then
+      verdict="skip: label '$label', want '$WANT_LABEL'"
+    elif [ -z "$label" ] && [ "$UNLABELLED" != "1" ]; then
+      verdict="skip: no exFAT volume label (use --unlabelled if this is the card)"
+    fi
+    if [ -z "$verdict" ]; then
+      if [ "$bytes" -lt "$WANT_BYTES_MIN" ] || [ "$bytes" -gt "$WANT_BYTES_MAX" ]; then
+        verdict="skip: $size_h outside the 32-128 GiB class"
+      else
+        verdict="CANDIDATE"
+        [ "$fsdev" = "$dev" ] || verdict="CANDIDATE (fs ${fsdev##*/})"
+        [ -n "$label" ] || verdict="$verdict, unlabelled"
+        candidates+=("$fsdev")
+        candidate_disks+=("$dev")
+        candidate_labels+=("${label:-none}")
+      fi
     fi
     printf '%-10s %-14s %-8s %-8s %-6s %s\n' "$name" "$size_h" "${fstype:--}" "${label:--}" "${tran:--}" "$verdict"
   done < <(lsblk -dno NAME 2>/dev/null)
@@ -168,10 +203,24 @@ mountpoint_of() { lsblk -no MOUNTPOINT "$DEV" 2>/dev/null | head -1 || true; }
 do_mount() {
   local mp
   mp=$(udisksctl mount -b "$DEV" 2>/dev/null | sed -n 's/^Mounted \(.*\) at \(.*\)$/\2/p')
+  if [ -z "$mp" ]; then
+    # A headless root shell has no session for udisks/polkit, and udisksctl then returns
+    # nothing even though the device is perfectly mountable — the first real staging run
+    # died on exactly that, after copying. Mounting directly is the same operation on the
+    # same device, and the read-back still crosses a real unmount.
+    mp=$(mktemp -d "${TMPDIR:-/tmp}/xt1-card-mnt.XXXXXX" 2>/dev/null) || mp=""
+    if [ -n "$mp" ]; then
+      mount "$DEV" "$mp" 2>/dev/null || { rmdir "$mp" 2>/dev/null || true; mp=""; }
+    fi
+  fi
   [ -n "$mp" ] || mp=$(mountpoint_of)
   printf '%s' "$mp"
 }
-do_umount() { udisksctl unmount -b "$DEV" >/dev/null 2>&1 || umount "$DEV" >/dev/null 2>&1 || true; }
+do_umount() {
+  udisksctl unmount -b "$DEV" >/dev/null 2>&1 || umount "$DEV" >/dev/null 2>&1 || true
+  local mp; mp=$(mountpoint_of)
+  case "$mp" in /tmp/xt1-card-mnt.*) rmdir "$mp" 2>/dev/null || true ;; esac
+}
 
 MP=$(mountpoint_of)
 if [ -n "$MP" ]; then
@@ -211,7 +260,7 @@ printf 'read back     : %s bytes, sha256 %s\n' "$DST_BYTES" "$SECOND"
 cat <<EOF
 
 staged and verified off the medium.
-  card    : $DEV  ($(lsblk -no SIZE "$DEV" | head -1), label '$WANT_LABEL')
+  card    : ${candidate_disks[0]}  ($(lsblk -no SIZE "${candidate_disks[0]}" | head -1), label '${candidate_labels[0]}'), filesystem $DEV
   file    : $DEST_NAME, $DST_BYTES B, sha256 $SECOND
 
 before you flash (docs/FIRST-FLASH.md, docs/FLASH-LOGBOOK.md):
