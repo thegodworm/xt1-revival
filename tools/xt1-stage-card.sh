@@ -94,8 +94,10 @@ check_image() {
   # version of this check matched the filename, and the test below — which patches the field
   # back to stock under a different name — walked straight past it.
   local v2 field
-  v2=$(xxd -s 0x208 -l 4 -p "$IMAGE")
-  field=$(xxd -s 0x20c -l 4 -p "$IMAGE")
+  # `od`, not `xxd`: xxd is absent on this host (verified 2026-11-15), and its absence made the
+  # control check silently compare against empty strings — which would have *passed* any image.
+  v2=$(od -An -tx1 -j $((0x208)) -N 4 "$IMAGE" | tr -d ' \n')
+  field=$(od -An -tx1 -j $((0x20c)) -N 4 "$IMAGE" | tr -d ' \n')
   if [ "$v2" = "57000000" ]; then
     [ "$field" = "217a9a7b" ] || die "5.57 image carries field $field, expected 217a9a7b (stock +0x1000) — is this still the control?" 3
     printf 'control check : version 0x57, field %s = stock +0x1000, deliberately wrong  [ok]\n' "$field"

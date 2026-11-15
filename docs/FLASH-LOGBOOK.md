@@ -52,6 +52,48 @@ decided" (<1 s) — `EXPERIMENTS.md` item 13, and the reason the truncation ladd
 
 ---
 
+# Planned run — `5.59-stock-field` (NOT performed)
+
+Static fields are filled from the artifact so they cannot be forgotten at the bench; every runtime
+field stays blank until it is measured. This block is **void** until each ◆ is written in at the
+camera. Read `F065` §3 first: a refusal with no power state is unattributable, and
+`UPDATEACBATTERYATTENTION` looks exactly like a container rejection from outside.
+
+| ◆ | field | value |
+|---|---|---|
+| ◆ | date / local time started | |
+| ◆ | image name | `controls/5.59-stock-field/FWUP0005.DAT` |
+| ◆ | image `sha256` (first 12) | `a7b344858784` (verified on disk 2026-11-15) |
+| ◆ | container `version2` (`0x208`) | `0x59` (stock `0x52`) |
+| ◆ | checksum field (`0x20C`) | **stock, unmoved** `0x7b9a6a21` (`21 6a 9a 7b`) — deliberate |
+| ◆ | payload | stock except **one** byte at `0xe99aa` (stored `0xce`→`0xc7`): decoded `X-T1`→`X-T8` |
+| ◆ | size | 42,599,472 bytes; diff vs stock = **2 bytes** (`0x208`, `0xe99aa`) |
+| ◆ | card device + label + bytes | |
+| ◆ | `sha256` read back **off the medium** | |
+| ◆ | other files in card root | must be **none** |
+| ◆ | cable out before the card went in? | yes / no |
+| ◆ | power state (battery bars, AC in/out, or "unknown") | |
+| ◆ | `5.59-before` snapshot taken? | |
+| ◆ | **screen wording, verbatim, in quotes** | |
+| ◆ | **`NEW` displayed before confirming?** + its value | |
+| ◆ | **seconds from pressing `OK` to the first screen change** | |
+| ◆ | final state: did it reach `UPDATEEND`? | yes / no |
+| ◆ | outcome | |
+| | body behaviour afterwards | |
+| | `5.59-after` snapshot taken? | |
+
+### What this run decides
+
+| result | reading |
+|---|---|
+| **refused in seconds** | The field must track the payload (or a separate integrity gate exists). Payload patching stays blocked until the arithmetic is known. |
+| **accepted** | The field is a build stamp, not a checksum. Payload patching works with the stock field. Confirmation: a frame's `EXIF Model` reads `X-T8`. |
+| **accepted, `Model` still `X-T1`** | The write happened; the echo point was wrong. Acceptance is still the result. |
+
+Rollback if it misbehaves: `artifacts/5.55-stock-payload/FWUP0005.DAT` (`534168b7…`, stock payload, version byte only).
+
+---
+
 <div style="page-break-after: always"></div>
 
 # Appendix — two filled examples

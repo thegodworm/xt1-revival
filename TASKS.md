@@ -417,6 +417,20 @@ concrete Route-B target. Live firmware front:
   built: item labels are tokenised (`F054`/`F056`) and `0x5003` has no code anchor (0 `movw` in the
   whole image). Next: read the REC-menu item table from its screen controller (message id → action
   pointer), then rewrite that entry's `bl` to `0x01aed690` and prove slot 22, as in `F074`. `F075` §8.
+- [x] **A — recover the updater's verify routine from the image: bounded negative** (`F076`). The
+  30-byte record walker is located (`0x01974dc4`; `(index-1)*15<<1`, copies `0x1f` bytes), but every
+  anchor for the checksum code came back empty: the only `0x20C` literal is a data-record field, no
+  `movw/movt` builds the payload length, and the four references to the update records are all data.
+  The update flow is not a `0x01ac7f50` slot (indices stop at 94). Two explanations stay live — a
+  ROM/separate updater verifier, or a mapped-buffer base. **A cannot unblock payload patching.**
+- [ ] 🖐 **C — the payload rung, now the primary route:** `controls/5.59-stock-field`
+  (`a7b344858784…`, stock field, one MakerNote byte) is staged-verified and its logbook block is
+  pre-filled in `docs/FLASH-LOGBOOK.md`. Needs the card, a charged battery, and the ◆ fields written
+  down. Accepted → payload patching works with the stock field. Refused (properly recorded) → `F053`
+  stands on a clean observation instead of an unattributed one.
+- [x] **Staging defect fixed** (`F076` §5): `xt1-stage-card.sh` used `xxd`, which is not installed,
+  so the 5.57 control check compared empty strings and would have passed any image. Now `od`;
+  `--simulate` re-verified against the 5.59 hash.
 - [ ] Flashing still gated by `G3`/`F047` — the patch is desk-provable, not yet safe to flash.
 - [🤖] **Point the dispatcher locator at `0x01d04e54`** — the *second* dispatcher, carrying the
   erase/album cluster (`PLAYSTART`, `DIRECTERASE`); `0x01ac7f50` does not. → `F068` §8
