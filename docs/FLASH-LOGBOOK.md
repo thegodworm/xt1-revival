@@ -96,6 +96,44 @@ record, not sufficient. The rung that separates the two is `5.59-field-fixed`
 
 Rollback if it misbehaves: `artifacts/5.55-stock-payload/FWUP0005.DAT` (`534168b7…`, stock payload, version byte only).
 
+<div style="page-break-after: always"></div>
+
+# Run — `5.59-field-fixed` (staged the night of 2026-11-15→16, **not yet run**)
+
+Static fields are filled from the artifact. The only variable held between this rung and the refused
+one is **the checksum field** — if this passes the read, the field is the gate; if it says "broken"
+again, something beyond the field covers the payload (`F078` §5).
+
+| ◆ | field | value |
+|---|---|---|
+| ◆ | date / local time started | **pending** — the card is staged; the run has not happened |
+| ◆ | image name | `controls/5.59-field-fixed/FWUP0005.DAT` |
+| ◆ | image `sha256` (first 12) | `75e700286501` |
+| ◆ | container `version2` (`0x208`) | `0x59` (stock `0x52`) |
+| ◆ | checksum field (`0x20C`) | **moved** `0x7b9a6a28` (stock `0x7b9a6a21`, `+7`) so that `K` stays `0xf7336111` |
+| ◆ | payload | stock except **one** byte at `0xe99aa` (stored `0xce`→`0xc7`), identical to the refused rung |
+| ◆ | diff vs `5.59-stock-field` | **exactly one byte**, `0x20c` |
+| ◆ | size | 42,599,472 bytes |
+| ◆ | card device + label + bytes | `/dev/sdb1`, **no exFAT volume label** (`--unlabelled`), 58.2 GiB, reader `05e3:0764` |
+| ◆ | `sha256` read back **off the medium** | `75e700286501dbc4a8ebd74573999f7bccd8e23d475b14cb5abe33639769420c`, 42,599,472 B — read back by the tool across a remount, then re-verified under an independent read-only mount |
+| ◆ | other files in card root | a **`DCIM/100_FUJI`** folder holding the two JPEGs from `F080` — this is the card that was in the body for the shutter test. **No other firmware file** |
+| ◆ | cable out before the card went in? | **pending** |
+| ◆ | power state (battery bars, AC in/out, or "unknown") | **pending** — the field the refused run lacked; fill it this time |
+| ◆ | **screen wording, verbatim, in quotes** | **pending** |
+| ◆ | **`NEW` displayed before confirming?** + its value | **pending** — expect `NEW 5.59` |
+| ◆ | **seconds from pressing `OK` to the first screen change** | **pending** |
+| ◆ | final state: did it reach `UPDATEEND`? | **pending** |
+| ◆ | outcome | **pending** |
+| | body behaviour afterwards | **pending** |
+| | `5.59-field-fixed-after` snapshot taken? | **pending** |
+
+### What this run decides
+
+| result | reading |
+|---|---|
+| **passes the ≈10 s read and completes** | The field is the gate. The stock payload can be edited as long as `K` is preserved, and the menu repoint is back on the table. |
+| **"new firmware is broken" again** | The field is **not** the gate. Four `K`-preserving payload edits were already refused (`F078` §3), so a signature or second digest becomes the leading explanation — and payload patching by editing this container is closed. |
+
 ---
 
 <div style="page-break-after: always"></div>

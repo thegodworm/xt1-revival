@@ -47,19 +47,22 @@ xt1-gphoto2 --folder /store_10000001/DCIM/100_FUJI --get-all-files --filename 'c
 The folder is three levels deep (`store_10000001/DCIM/100_FUJI`); a bare index is resolved against
 `/`, which is empty, and returns `-107 Directory not found`.
 
-## 4. Open question — no RAW beside them
+## 4. The RAW question — narrowed by the medium, not answered
 
-The two card frames are **JPEG only**. Twelve minutes earlier the tether capture in `PC SHOOT FIXED`
-produced a **RAW+JPEG pair** (`F079`), which is the owner's required setting. Nothing here explains
-the difference, and the possibilities are not equivalent:
+The two card frames are **JPEG only**, and that is now confirmed **on the medium** rather than from a
+PTP listing: the card was later mounted read-only during the `5.59-field-fixed` staging, and
+`DCIM/100_FUJI` holds exactly the two JPEGs — byte-for-byte the sizes downloaded here — and **no
+`.RAF` at all**. So the candidate "the RAFs exist under a name the listing does not surface" is dead.
 
-- the image-quality setting was changed between the two runs (menu, or by the mode change);
-- the tether path writes RAW where the card path does not;
-- the RAW files exist on the card under a name the PTP listing does not surface.
+Twelve minutes earlier the tether capture in `PC SHOOT FIXED` produced a **RAW+JPEG pair** (`F079`),
+which is the owner's required setting. Two candidates remain, and they are not equivalent:
 
-Not resolved here, and worth resolving **before** any repoint is judged: the owner's requirement is
-max quality + RAW, and a frame that silently drops the RAF would meet the letter of "it still
-shoots" while breaking the setting the camera is actually used with.
+- the image-quality setting is **JPEG-only** now (changed at some point between the two runs);
+- the **tether path** writes RAW regardless of that setting, and the card path follows it.
+
+Either is cheap to separate — read the body's quality setting, take one card shot, look for the RAF.
+It matters **before** any repoint is judged: a frame that silently drops the RAF would meet the letter
+of "it still shoots" while breaking the setting the camera is actually used with.
 
 ## 5. Limitations
 

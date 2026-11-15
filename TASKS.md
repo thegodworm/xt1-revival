@@ -466,6 +466,13 @@ concrete Route-B target. Live firmware front:
   it matters because RAW+JPEG is the owner's required setting. Method trap recorded: a bare
   `--get-file N` blocks on an overwrite prompt in a non-interactive shell; use `--folder <path>
   --get-all-files`.
+- [x] **Card staged for the field rung** (night of 2026-11-15→16): `controls/5.59-field-fixed` written
+  to `/dev/sdb1` (58.2 GiB, no exFAT label, `--unlabelled`), sha read back **off the medium**
+  `75e700286501…`, 42,599,472 B — then verified again by an independent read-only mount. Card root
+  also holds `DCIM/100_FUJI` with `F080`'s two frames: **the staging card is the card that was in the
+  body for the shutter test**, which is how `F080` §4 got its medium-level answer (2 JPG, **0 RAF**).
+  No other firmware file in the root. Run still needs the cable out, a charged battery, and the
+  **power state recorded**.
 - [x] **Staging defect fixed** (`F076` §5): `xt1-stage-card.sh` used `xxd`, which is not installed,
   so the 5.57 control check compared empty strings and would have passed any image. Now `od`;
   `--simulate` re-verified against the 5.59 hash.
