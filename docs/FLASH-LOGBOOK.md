@@ -52,16 +52,17 @@ decided" (<1 s) — `EXPERIMENTS.md` item 13, and the reason the truncation ladd
 
 ---
 
-# Planned run — `5.59-stock-field` (NOT performed)
+# Run — `5.59-stock-field` (performed 2026-11-15 evening)
 
-Static fields are filled from the artifact so they cannot be forgotten at the bench; every runtime
-field stays blank until it is measured. This block is **void** until each ◆ is written in at the
-camera. Read `F065` §3 first: a refusal with no power state is unattributable, and
-`UPDATEACBATTERYATTENTION` looks exactly like a container rejection from outside.
+Static fields are filled from the artifact so they cannot be forgotten at the bench. Read `F065` §3
+first: a refusal with no power state is unattributable, and `UPDATEACBATTERYATTENTION` looks exactly
+like a container rejection from outside. **This run's screen wording is the operator's transcription
+over chat, not a photograph** — recorded as such, per the rule that a reconstructed field is worth
+less than an honest one.
 
 | ◆ | field | value |
 |---|---|---|
-| ◆ | date / local time started | |
+| ◆ | date / local time started | 2026-11-15, evening — exact clock **not recorded** |
 | ◆ | image name | `controls/5.59-stock-field/FWUP0005.DAT` |
 | ◆ | image `sha256` (first 12) | `a7b344858784` (verified on disk 2026-11-15) |
 | ◆ | container `version2` (`0x208`) | `0x59` (stock `0x52`) |
@@ -72,23 +73,26 @@ camera. Read `F065` §3 first: a refusal with no power state is unattributable, 
 | ◆ | `sha256` read back **off the medium** | `a7b3448587848d029d927fc5f37d71f15abd35914f760ed35db187aa7c54cabd` (staged 2026-11-15 23:15, verified across an unmount/remount) |
 | ◆ | other files in card root | **none** — card verified empty before the copy |
 | ◆ | cable out before the card went in? | yes — no `04cb` device on the bus at staging time |
-| ◆ | power state (battery bars, AC in/out, or "unknown") | unknown — to be measured at the camera |
+| ◆ | power state (battery bars, AC in/out, or "unknown") | **not recorded** — the first screen asked for a full charge; the operator did not state the bars |
 | ◆ | `5.59-before` snapshot taken? | **yes** — `version-5.59-before-20261115-232439`: bcdDevice **5.52**, DeviceInfo **5.52**, the two sources **agree**, exit 0. (First attempt recorded `no 04cb`, exit 76, in `version-5.59-before-20261115-231921`; the camera only enumerated once it was on a root port.) 5.52 is the expected baseline — `version-5.53-after` still read 5.52, `F051`. |
-| ◆ | **screen wording, verbatim, in quotes** | |
-| ◆ | **`NEW` displayed before confirming?** + its value | |
-| ◆ | **seconds from pressing `OK` to the first screen change** | |
-| ◆ | final state: did it reach `UPDATEEND`? | yes / no |
-| ◆ | outcome | |
-| | body behaviour afterwards | |
-| | `5.59-after` snapshot taken? | |
+| ◆ | **screen wording, verbatim, in quotes** | operator transcription **[not photographed]**: "format upgrade, ensure the battery is fully charged" → "body version 5.52" / `ok?` → "version 5.52 to 5.59" / `ok or cancel` → `ok` → "loading" ≈10 s → **"new firmware is broken"** |
+| ◆ | **`NEW` displayed before confirming?** + its value | **yes — `5.59`**, shown as "version 5.52 to 5.59" |
+| ◆ | **seconds from pressing `OK` to the first screen change** | ≈**10 s** to "loading", then the refusal — operator estimate; one decimal **not** recorded |
+| ◆ | final state: did it reach `UPDATEEND`? | **no** |
+| ◆ | outcome | **refused at the payload stage.** LCD text maps to none of the twelve identifiers with confidence (closest class `UPDATEERROR`), so it is recorded unmapped rather than guessed |
+| | body behaviour afterwards | **not yet re-snapshotted** — nothing was written (the run stopped before `UPDATEEND`), but that is an inference, not a reading |
+| | `5.59-after` snapshot taken? | **no** — the camera was off the bus at the time; next action |
 
-### What this run decides
+### What this run decided — and what it did not
 
-| result | reading |
-|---|---|
-| **refused in seconds** | The field must track the payload (or a separate integrity gate exists). Payload patching stays blocked until the arithmetic is known. |
-| **accepted** | The field is a build stamp, not a checksum. Payload patching works with the stock field. Confirmation: a frame's `EXIF Model` reads `X-T8`. |
-| **accepted, `Model` still `X-T1`** | The write happened; the echo point was wrong. Acceptance is still the result. |
+The body refused after ≈10 s with "new firmware is broken" (`F078` §1). That is the **payload stage**,
+not the header: it had already read and displayed `5.52 → 5.59`, so `0x208` is parsed and shown.
+
+It does **not** by itself prove the field is the gate. The archive holds four payload edits with `K`
+**preserved** that were also refused (`F078` §3) — a correct field is necessary and, on the existing
+record, not sufficient. The rung that separates the two is `5.59-field-fixed`
+(`75e700286501…`, `K` preserved, differing from this run's image by exactly the field byte
+`0x20c`).
 
 Rollback if it misbehaves: `artifacts/5.55-stock-payload/FWUP0005.DAT` (`534168b7…`, stock payload, version byte only).
 

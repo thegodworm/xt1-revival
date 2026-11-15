@@ -443,11 +443,16 @@ concrete Route-B target. Live firmware front:
   `movw/movt` builds the payload length, and the four references to the update records are all data.
   The update flow is not a `0x01ac7f50` slot (indices stop at 94). Two explanations stay live — a
   ROM/separate updater verifier, or a mapped-buffer base. **A cannot unblock payload patching.**
-- [ ] 🖐 **C — the payload rung, now the primary route:** `controls/5.59-stock-field`
-  (`a7b344858784…`, stock field, one MakerNote byte) is staged-verified and its logbook block is
-  pre-filled in `docs/FLASH-LOGBOOK.md`. Needs the card, a charged battery, and the ◆ fields written
-  down. Accepted → payload patching works with the stock field. Refused (properly recorded) → `F053`
-  stands on a clean observation instead of an unattributed one.
+- [x] 🖐 **C PERFORMED 2026-11-15 — refused at the payload stage.** The body parsed the container and
+  offered `5.52 → 5.59` (so `0x208` is read and displayed), read ≈10 s, then showed "new firmware is
+  broken"; no `UPDATEEND`. The container's implied `K` was `0xf733610a` against stock `0xf7336111` —
+  off by exactly the 7 the one changed byte induces. Power state was not recorded, so this stays short
+  of *attributable* by the project's own rule (`F065` §3); the timing, the offered `NEW 5.59`, and the
+  `K` arithmetic are the durable parts.
+- [ ] 🖐 **Next rung: `5.59-field-fixed`** — same one payload byte, field shifted to preserve
+  `K = 0xf7336111`. Passes the read → the field is the gate and payload patching is unblocked. Still
+  "broken" → the gate is not the field (a signature is the leading alternative), and `F048`'s
+  arithmetic is beside the point.
 - [x] **Staging defect fixed** (`F076` §5): `xt1-stage-card.sh` used `xxd`, which is not installed,
   so the 5.57 control check compared empty strings and would have passed any image. Now `od`;
   `--simulate` re-verified against the 5.59 hash.
