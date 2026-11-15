@@ -1,0 +1,7 @@
+### snapshot
+label       : 5.59-field-fixed-after
+when        : 2026-11-15T23:55:24+01:00
+git         : eb323a9 Stage the field rung and record what the card really holds
+wrapper     : /home/soldierboy/Documents/XT1-Revival/xt1-revival/tools/bin/xt1-gphoto2
+output      : /home/soldierboy/Documents/XT1-Revival/xt1-revival/protocol/usb-ptp/logs/version-5.59-field-fixed-after-20261115-235524
+verdict     : no Fujifilm device (04cb) on the bus; nothing to ask

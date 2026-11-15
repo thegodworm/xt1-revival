@@ -1,0 +1,4 @@
+### lsusb
+(no 04cb device on the bus)
+
+### sysfs descriptor

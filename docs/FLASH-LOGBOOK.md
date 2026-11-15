@@ -98,7 +98,7 @@ Rollback if it misbehaves: `artifacts/5.55-stock-payload/FWUP0005.DAT` (`534168b
 
 <div style="page-break-after: always"></div>
 
-# Run — `5.59-field-fixed` (staged the night of 2026-11-15→16, **not yet run**)
+# Run — `5.59-field-fixed` (performed the night of 2026-11-15→16, **refused**)
 
 Static fields are filled from the artifact. The only variable held between this rung and the refused
 one is **the checksum field** — if this passes the read, the field is the gate; if it says "broken"
@@ -106,7 +106,7 @@ again, something beyond the field covers the payload (`F078` §5).
 
 | ◆ | field | value |
 |---|---|---|
-| ◆ | date / local time started | **pending** — the card is staged; the run has not happened |
+| ◆ | date / local time started | the night of 2026-11-15→16 — exact clock **not recorded** |
 | ◆ | image name | `controls/5.59-field-fixed/FWUP0005.DAT` |
 | ◆ | image `sha256` (first 12) | `75e700286501` |
 | ◆ | container `version2` (`0x208`) | `0x59` (stock `0x52`) |
@@ -117,22 +117,27 @@ again, something beyond the field covers the payload (`F078` §5).
 | ◆ | card device + label + bytes | `/dev/sdb1`, **no exFAT volume label** (`--unlabelled`), 58.2 GiB, reader `05e3:0764` |
 | ◆ | `sha256` read back **off the medium** | `75e700286501dbc4a8ebd74573999f7bccd8e23d475b14cb5abe33639769420c`, 42,599,472 B — read back by the tool across a remount, then re-verified under an independent read-only mount |
 | ◆ | other files in card root | a **`DCIM/100_FUJI`** folder holding the two JPEGs from `F080` — this is the card that was in the body for the shutter test. **No other firmware file** |
-| ◆ | cable out before the card went in? | **pending** |
-| ◆ | power state (battery bars, AC in/out, or "unknown") | **pending** — the field the refused run lacked; fill it this time |
-| ◆ | **screen wording, verbatim, in quotes** | **pending** |
-| ◆ | **`NEW` displayed before confirming?** + its value | **pending** — expect `NEW 5.59` |
-| ◆ | **seconds from pressing `OK` to the first screen change** | **pending** |
-| ◆ | final state: did it reach `UPDATEEND`? | **pending** |
-| ◆ | outcome | **pending** |
-| | body behaviour afterwards | **pending** |
-| | `5.59-field-fixed-after` snapshot taken? | **pending** |
+| ◆ | cable out before the card went in? | **not recorded** |
+| ◆ | power state (battery bars, AC in/out, or "unknown") | **not recorded** — the field this rung was supposed to supply, and did not |
+| ◆ | **screen wording, verbatim, in quotes** | operator report, terse: **"new firmware broken"**. No full sequence, no `NEW` line, no timing |
+| ◆ | **`NEW` displayed before confirming?** + its value | **not recorded** |
+| ◆ | **seconds from pressing `OK` to the first screen change** | **not recorded** |
+| ◆ | final state: did it reach `UPDATEEND`? | **no** — refused |
+| ◆ | outcome | **refused**, same message as `5.59-stock-field`, with `K` verified preserved. `F081` |
+| | body behaviour afterwards | **unverified** — the body was off the bus at 23:55 |
+| | `5.59-field-fixed-after` snapshot taken? | **attempted, no reading** — `no 04cb`, exit 76, `version-5.59-field-fixed-after-20261115-235524`. Re-run when the body is back on the bus |
 
-### What this run decides
+### Result
 
-| result | reading |
-|---|---|
-| **passes the ≈10 s read and completes** | The field is the gate. The stock payload can be edited as long as `K` is preserved, and the menu repoint is back on the table. |
-| **"new firmware is broken" again** | The field is **not** the gate. Four `K`-preserving payload edits were already refused (`F078` §3), so a signature or second digest becomes the leading explanation — and payload patching by editing this container is closed. |
+**Refused, with the field correct.** The field is therefore **not** the gate: every container whose
+payload differs from stock has been refused, five of them with the checksum arithmetic satisfied,
+while every stock-payload container was accepted unless its field was altered.
+
+**Operational consequence:** the updater accepts this container only if the payload is
+**byte-identical to stock**. The payload patch that the repoint needs cannot be delivered through it,
+and the desk-provable route is exhausted (`F081` §4–5). The only remaining write path is the service
+(`ff80`) personality — a different risk class, with a brick on its record (`F047`), and now a
+decision for the owner rather than a next step.
 
 ---
 

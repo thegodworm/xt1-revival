@@ -24,7 +24,7 @@ findings; where a synthesis and a finding disagree, the finding wins ([D048](DEC
 | **anyone wanting a film look, or a settings backup** | **[`recipes/README.md`](recipes/README.md)** | the recipe schema, the two fields of the directive's own example that cannot be applied, and why `recipe capture` is this body's only settings backup |
 
 Primary sources, authoritative over all five: [`docs/findings/`](docs/findings/)
-(F001–F080), [`DECISIONS.md`](DECISIONS.md) (D001–D076),
+(F001–F081), [`DECISIONS.md`](DECISIONS.md) (D001–D076),
 [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md),
 [`protocol/usb-ptp/capability-matrix.md`](protocol/usb-ptp/capability-matrix.md).
 
@@ -83,7 +83,7 @@ Inside the repo:
 
 ```
 docs/              OVERVIEW · RECOVERY · RESEARCH · AGENT-GUIDE · EXPERIMENTS · SAFETY
-docs/findings/     F001-F080, each in the directive's section-8 reporting format
+docs/findings/     F001-F081, each in the directive's section-8 reporting format
 protocol/usb-ptp/  capability matrix, PTP property notes, libgphoto2 reference source
 protocol/jig/      service-protocol logs and the calibration dump's hash
 protocol/wifi/     Fujifilm Camera Remote notes (not started)

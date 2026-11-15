@@ -449,10 +449,22 @@ concrete Route-B target. Live firmware front:
   off by exactly the 7 the one changed byte induces. Power state was not recorded, so this stays short
   of *attributable* by the project's own rule (`F065` §3); the timing, the offered `NEW 5.59`, and the
   `K` arithmetic are the durable parts.
-- [ ] 🖐 **Next rung: `5.59-field-fixed`** — same one payload byte, field shifted to preserve
-  `K = 0xf7336111`. Passes the read → the field is the gate and payload patching is unblocked. Still
-  "broken" → the gate is not the field (a signature is the leading alternative), and `F048`'s
-  arithmetic is beside the point.
+- [x] 🖐 **`5.59-field-fixed` PERFORMED — REFUSED** (`F081`): same "new firmware is broken", with the
+  field verified at stock `K = 0xf7336111` and the image one byte from the rung it repeats. **The
+  field is not the gate.** Every stock-payload container was accepted unless its field was altered;
+  every changed-payload container was refused, five with the arithmetic satisfied.
+- [x] **Container route closed** (`F081` §4): the updater accepts this container only if the payload
+  is **byte-identical to stock**, so the repoint — which needs rewritten code bytes — cannot be
+  delivered through it. `F048`'s `K` hunt explained one refusal and fails to explain five; `F076`'s
+  "verifier not in the image" is what a ROM-side signature check would look like.
+- [ ] ⚠ **The only remaining write path is the service (`ff80`) personality** — a different risk
+  class: `F047` records a brick from exactly this tooling, there is **no verified jig write** (only
+  RAM/boot-ROM reads, `F009`/`F013`), and a failed write leaves no updater path back. This is a
+  recorded, explicit **owner decision**, not a next step: the non-sacrificial constraint implies the
+  honest close is that the drive dial cannot be restored without risking the body.
+- [ ] 🖐 **After-snapshot for the field rung** — the body was off the bus at 23:55 (`no 04cb`, exit
+  76). When it is back: `tools/xt1-version-snapshot.sh 5.59-field-fixed-after`, expect 5.52 / 5.52
+  agreeing.
 - [x] **Body health after the refusal — measured** (`F079`, 2026-11-15 23:45): `PC SHOOT FIXED` (168
   properties), shutter counter **48896 → 48897** (Δ **1**), one actuation producing **RAW+JPEG**
   (`DSCF0001.raf` 33,352,192 B; `DSCF0002.jpg` 4896×3264, 16.0 MP, `ff d9` complete). EXIF `Software`

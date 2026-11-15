@@ -3,7 +3,7 @@
 - **Date:** 2026-11-15
 - **Milestone:** 07 (firmware) — the update gate
 - **Author:** agent
-- **Status:** one run performed at the body; desk arithmetic complete; the decisive second run is built, not installed.
+- **Status:** fork **resolved to B** — the field rung was refused (`F081`), so payload edits are not deliverable.
 - **Headline:** The body **parsed the container, displayed `5.52 → 5.59`, read for ≈10 s and refused**
   with "new firmware is broken". The container's implied `K` was off by exactly the 7 the changed byte
   induces. That looked like a payload-integrity gate — **and it is not the whole gate**: four archived
@@ -90,6 +90,10 @@ It differs from the refused rung by **one variable**: the field. Passes the ≈1
 A, and the project can edit payloads. Says "broken" again → explanation B, and the honest report is
 that this body's payload cannot be patched by editing the container.
 
+**Resolved 2026-11-15: B.** The rung was refused with `K` verified preserved, so the field is not
+the gate and the payload must be byte-identical to stock for acceptance. The container route to the
+repoint is closed; see `F081`.
+
 ## 6. Limitations
 
 - Power state was not recorded, so §1 is short of *attributable* by the project's own rule; the ≈10 s
@@ -109,5 +113,4 @@ that this body's payload cannot be patched by editing the container.
    answers it.)
 2. Stage `5.59-field-fixed` and run it, recording every ◆ field — the screen wording verbatim, the
    `NEW` value, the stopwatch, and **the power state**, which is what §1 lacks.
-3. Whichever way it goes, write the answer into `F053`/`F048`: this run either opens payload patching
-   or closes it.
+3. ~~Whichever way it goes, write the answer into `F053`/`F048`.~~ **Done — it closed it** (`F081`).
