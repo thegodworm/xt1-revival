@@ -1,0 +1,40 @@
+diff --git a/ff80/ff80_cmd/cmd_exp.py b/ff80/ff80_cmd/cmd_exp.py
+index 6cc21bb..8a9e1bd 100644
+--- a/ff80/ff80_cmd/cmd_exp.py
++++ b/ff80/ff80_cmd/cmd_exp.py
+@@ -18,6 +18,8 @@ def cmd_xe2(jig, argv):
+         return _exp_cmd01(jig, argv)
+     elif argv.action == 'cmd02':
+         return _exp_cmd02(jig, argv)
++    elif argv.action == 'jig':
++        return _exp_jig(jig, argv)
+     else:
+         print(argv.command, 'action', argv.action, 'not implemented')
+ 
+@@ -117,3 +119,26 @@ def _exp_cmd02(jig,argv):
+         count += 1
+         time.sleep(0.2)
+     return
++
++def _exp_jig(jig, argv):
++    # Ask the running firmware to change jig mode, without a reset.
++    #
++    # No opcode is invented here. ffjlib.debug_send_key() is the tool's own
++    # key/mode channel -- its docstring is "Send a key or change mode" -- and it
++    # sends the text "<NAME> <state>\n" over mem_op 0x200001, function 5.
++    # cmd_data.key2code names 0x33f "JIG", so the name and the channel are both
++    # the tool's. Whether this firmware implements the event is exactly what the
++    # run is testing.
++    assert key2code['JIG'] == 0x33f
++    op = argv.op
++    old = jig.set_config_usb_debug(1)
++    try:
++        r = jig.debug_send_key('JIG', op)
++    finally:
++        jig.set_config_usb_debug(old)
++    print('sent:  JIG %s' % op)
++    print('reply: %s' % (r.hex() if r else '(empty)'))
++    if op != 'status':
++        print('Watch the body: if it honours the event it leaves jig mode and')
++        print('04cb:ff80 leaves the bus. If nothing changes, this firmware does')
++        print('not implement the JIG key/mode event for this model.')

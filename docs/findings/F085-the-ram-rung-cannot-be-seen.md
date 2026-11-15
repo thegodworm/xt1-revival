@@ -70,6 +70,9 @@ else:
 `xe2 jig off` prints `xe2 action jig not implemented` and sends nothing. The advertised toggle is a
 parser stub — the same class of empty promise as `firmware_upload()` in `F082`.
 
+*Later the same night:* `D078` adds a handler locally (`tools/patches/fffw-xe2-jig-off.patch`);
+upstream `ccee949` still has none.
+
 The other commands that could resume or execute code are barred by `D029` and `D077` (`xe2 hack`,
 `xe2 cmdline`, `xe2 key`, `echo`), and none of them is a personality switch anyway.
 

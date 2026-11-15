@@ -2,6 +2,36 @@
 
 Newest first. Each entry records what was decided, why, and what would reverse it.
 
+## D078 — One JIG key event, as the last attempt to see the RAM patch
+
+**Date:** 2026-11-16 · **Status:** accepted on the owner's instruction (*"try the JIG key event once
+as the last shot"*) · **One run, not a standing permission**
+
+`F085` closed the RAM rung: the service personality runs no camera application, so there is no menu to
+open, and its only exit is a power cycle that reloads RAM. The one remaining door is the firmware's own
+key/mode channel. The tool already carries it — `ffjlib.debug_send_key()` is documented as *"Send a key
+or change mode"* and sends the text `"<NAME> <state>\n"` — and its key map names `0x33f` `JIG`. The
+parser `xe2 jig status|on|off` existed with no handler.
+
+**Authorised:** implement the handler as a thin call to that existing channel, and send **one**
+`JIG off` event, behind `XT1_ALLOW_JIG_OFF=1` in the guard, which refuses `on`, `status` and every
+other argument. The handler implements all three; the gate authorises one.
+
+**Expected mechanics:** a key/mode event is a runtime action, not a config write, so the guard treats
+it as a write but this decision does not expect it to persist. If the body honours it, it stops being
+`04cb:ff80` without a reset, and the patched RAM is still there for the camera application to use.
+
+**What it would prove:** that this firmware implements the JIG mode event, and — if the application
+starts without a reset — that the RAM patch is observable. **What it costs if wrong:** one jig cycle.
+A body that ignores the event is unchanged; a body that resets lands in normal mode, which is where it
+would go anyway.
+
+**Stops the RAM route if:** the body ignores the event or resets. Then the only observation left is a
+persistent write, which stays a separate decision.
+
+**Reverses if:** the event turns out to write storage, or to leave the body in a state that a power
+cycle does not clear.
+
 ## D077 — The owner chose B: the service personality is opened as a staged ladder, RAM before flash
 
 **Date:** 2026-11-15, late · **Status:** accepted on the owner's explicit instruction · **Amends the

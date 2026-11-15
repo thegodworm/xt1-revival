@@ -498,9 +498,15 @@ concrete Route-B target. Live firmware front:
   menu cannot be opened to see the patch, and the only way out of service mode is a power cycle, which
   reinitializes RAM from flash. The four bytes would be written into mapped-but-idle code and erased
   before any menu could draw. The RAM rung can prove the **write path** and nothing about the patch.
-  The one advertised hand-back, `xe2 jig off`, is **a parser stub** — `cmd_exp.py` dispatches only
-  `cmd01`/`cmd02` and prints "not implemented" for it (`F085` §3). Observing the drive screen needs a
+  The one advertised hand-back, `xe2 jig off`, was **a parser stub** when `F085` was written; it now
+  has a handler and a one-shot gate (`D078`, below). Observing the drive screen otherwise needs a
   **persistent** write: a separate decision (`D077`), and `F082` says the public tool's upload is a stub.
+- [ ] 🖐 **One-shot: the JIG key event** (`D078`, 2026-11-16): `xe2 jig off` now calls
+  `debug_send_key('JIG','off')` — the tool's own "send a key or change mode" channel, the name from its
+  own key map, no invented opcode — and the guard admits exactly one `off` under
+  `XT1_ALLOW_JIG_OFF=1`. Sequence: patch RAM → re-read → `JIG off` → look at the body. If it leaves
+  jig mode without a reset, the patch is live and the menu can be checked. If it ignores the event or
+  resets, the RAM route is closed by evidence.
 - [x] **After-snapshot for the field rung** (`version-5.59-field-fixed-after-20261115-235652`):
   bcdDevice **5.52**, DeviceInfo **5.52**, the two sources **agree**, exit 0. The earlier 23:55
   attempt recorded `no 04cb`, exit 76. The refusal wrote nothing the body reports; the shutter has

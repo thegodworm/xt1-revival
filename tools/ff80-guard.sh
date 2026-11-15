@@ -55,6 +55,9 @@ declare -A ALLOW=(
     # the address rung 2 would write to. `ram write` stays in BARRED.
     ["ram read"]="reads_only"
     ["ram dump"]="reads_only"
+    # D078: the only write-shaped service command besides the patch site, and
+    # only in its `off` form — the form is checked below, not here.
+    ["xe2 jig"]="jig_off"
     ["dummy"]="reads_only"
     ["bootrom"]="ram_cfg_byte"
     ["syslog"]="ram_cfg_byte"
@@ -161,6 +164,34 @@ ff80-guard: AUTHORISED — D077 rung 2, one four-byte RAM write
   address : $PATCH_ADDR
   data    : $PATCH_DATA   (bl 0x01aed690 replacing bl 0x01af07ec)
   effect  : no storage is touched; the next power cycle discards it
+EOF
+fi
+
+if [ "$mode" = "jig_off" ]; then
+    if [ $# -ne 3 ] || [ "${3:-}" != "off" ] || [ "${XT1_ALLOW_JIG_OFF:-0}" != "1" ]; then
+        cat >&2 <<EOF
+ff80-guard: REFUSED — '$key' needs its own approval (D078).
+
+  It sends a named key/mode event into the firmware's debug interpreter:
+
+      JIG <on|off>
+
+  That is the only mechanism by which the body could be handed back to its
+  camera application without a power cycle — and therefore the only way a RAM
+  patch could ever be seen at all (F085).
+
+  One event is authorised, and only this one:
+      XT1_ALLOW_JIG_OFF=1 tools/ff80-guard.sh xe2 jig off
+
+  Got: ${*:3}$( [ $# -lt 3 ] && echo ' (nothing)' )
+EOF
+        exit 6
+    fi
+    cat >&2 <<EOF
+ff80-guard: AUTHORISED — D078, one JIG key/mode event
+  sends : JIG off
+  effect: asks the firmware to leave jig mode without a reset. The event itself
+          writes no storage; if it is honoured, 04cb:ff80 leaves the bus.
 EOF
 fi
 
