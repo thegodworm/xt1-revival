@@ -1,0 +1,6 @@
+### snapshot
+label       : 5.59-field-fixed-after
+when        : 2026-11-15T23:56:52+01:00
+git         : 4d620e1 Record the field rung's refusal and close the container route
+wrapper     : /home/soldierboy/Documents/XT1-Revival/xt1-revival/tools/bin/xt1-gphoto2
+output      : /home/soldierboy/Documents/XT1-Revival/xt1-revival/protocol/usb-ptp/logs/version-5.59-field-fixed-after-20261115-235652

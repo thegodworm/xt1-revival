@@ -20,8 +20,11 @@ field was verified preserved before staging and read back off the medium
 byte. A mis-staged image would have been caught by the read-back; a different image cannot produce
 this pairing by accident.
 
-The body was off the USB bus at 23:55, so the after-snapshot is recorded as **`no 04cb`, exit 76**
+The body was off the USB bus at 23:55, so the first attempt is recorded as **`no 04cb`, exit 76**
 (`version-5.59-field-fixed-after-20261115-235524`) — a recorded non-reading, not an assumption.
+**Re-run at 23:56 with the body on a root port:** bcdDevice **5.52**, DeviceInfo **5.52**, the sources
+**agree**, exit 0 (`version-5.59-field-fixed-after-20261115-235652`). Nothing the body reports
+changed.
 
 ## 2. The measurement that matters
 
@@ -84,13 +87,14 @@ owner's decision to make explicitly — not a step to slip into a work queue.
   other models, and nothing about whether the payload check is a signature or a digest.
 - This run's ◆ set is incomplete (§1). The conclusion does not depend on the missing fields, but the
   *record* is weaker than the `5.59-stock-field` one.
-- The after-snapshot has not been taken; the body's post-refusal state is **unverified** until it is
-  back on the bus. The previous refusal left it at 5.52 with both sources agreeing, and there is no
-  reason to expect worse — but "no reason to expect" is not a reading.
+- The after-snapshot was **taken at 23:56**: 5.52 from both sources, agreeing, exit 0. That is a
+  version reading, not a full health check — **the shutter has not been re-exercised since this
+  refusal**, though it was after the previous one (`F079`/`F080`).
 
 ## 7. Next action
 
-1. **Plug the body in** and take `5.59-field-fixed-after` — confirm 5.52, both sources agreeing.
+1. ~~Plug the body in and take `5.59-field-fixed-after`; confirm 5.52.~~ **Done 23:56** — 5.52 from
+   both sources, agreeing, exit 0.
 2. Mark the container route **closed** in `TASKS`/`F053`, and put the jig decision to the owner as a
    risk acceptance, in writing, before any tool touches the service personality.
 3. If the owner declines the risk — which the non-sacrificial constraint implies — the honest close

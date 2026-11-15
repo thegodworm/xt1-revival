@@ -462,9 +462,10 @@ concrete Route-B target. Live firmware front:
   RAM/boot-ROM reads, `F009`/`F013`), and a failed write leaves no updater path back. This is a
   recorded, explicit **owner decision**, not a next step: the non-sacrificial constraint implies the
   honest close is that the drive dial cannot be restored without risking the body.
-- [ ] 🖐 **After-snapshot for the field rung** — the body was off the bus at 23:55 (`no 04cb`, exit
-  76). When it is back: `tools/xt1-version-snapshot.sh 5.59-field-fixed-after`, expect 5.52 / 5.52
-  agreeing.
+- [x] **After-snapshot for the field rung** (`version-5.59-field-fixed-after-20261115-235652`):
+  bcdDevice **5.52**, DeviceInfo **5.52**, the two sources **agree**, exit 0. The earlier 23:55
+  attempt recorded `no 04cb`, exit 76. The refusal wrote nothing the body reports; the shutter has
+  not been re-exercised since this one.
 - [x] **Body health after the refusal — measured** (`F079`, 2026-11-15 23:45): `PC SHOOT FIXED` (168
   properties), shutter counter **48896 → 48897** (Δ **1**), one actuation producing **RAW+JPEG**
   (`DSCF0001.raf` 33,352,192 B; `DSCF0002.jpg` 4896×3264, 16.0 MP, `ff d9` complete). EXIF `Software`

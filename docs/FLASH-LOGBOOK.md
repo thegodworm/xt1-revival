@@ -124,8 +124,8 @@ again, something beyond the field covers the payload (`F078` §5).
 | ◆ | **seconds from pressing `OK` to the first screen change** | **not recorded** |
 | ◆ | final state: did it reach `UPDATEEND`? | **no** — refused |
 | ◆ | outcome | **refused**, same message as `5.59-stock-field`, with `K` verified preserved. `F081` |
-| | body behaviour afterwards | **unverified** — the body was off the bus at 23:55 |
-| | `5.59-field-fixed-after` snapshot taken? | **attempted, no reading** — `no 04cb`, exit 76, `version-5.59-field-fixed-after-20261115-235524`. Re-run when the body is back on the bus |
+| | body behaviour afterwards | **boots, enumerates, answers PTP** — evidenced by the version read below. The shutter has not been re-exercised since this refusal |
+| | `5.59-field-fixed-after` snapshot taken? | **yes** — `version-5.59-field-fixed-after-20261115-235652`: bcdDevice **5.52**, DeviceInfo **5.52**, the two sources **agree**, exit 0. (The 23:55 attempt recorded `no 04cb`, exit 76.) The refusal changed nothing the body reports |
 
 ### Result
 
