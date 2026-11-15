@@ -1,0 +1,11 @@
+RAM SCAN — 2026-11-16 00:07 local, body in jig mode (04cb:ff80)
+
+window          : 0x01adb000 .. 0x01aeb000  (65536 bytes read by `ram read -s 65536`)
+expected bytes  : 97 54 00 eb 08 00 50 e3   (payload 0x89b5d0 + 0x0123ffb8)
+at +0x588       : 97 54 00 eb 08 00 50 e3 06 00 00 1a 8c 33 0c e3
+match at +0x588 : True
+pattern hits    : 1  ->  ['0x1adb588']
+
+VERDICT: the site is at 0x01adb588 with the image's exact bytes; the pattern is unique in
+this window, so the module is at its link address and the address is measured, not assumed.
+The 64 KB dump (site.bin) is gitignored; this file is the committed record.

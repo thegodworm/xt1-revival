@@ -45,8 +45,9 @@ occurrences of 97 54 00 eb in 64 KB : 1  (at 0x01adb588)
 So the bytes are at the computed address, and they are **unique** in that window — this is not a
 coincidental pattern hit. The module runs at its link address; no relocation search was needed.
 
-Logs: `protocol/jig/logs/20261116-000708-ram-read.log`,
-`protocol/jig/logs/site-20261116-000708/site.bin` (the 64 KB window, kept as evidence).
+Logs: `protocol/jig/logs/20261116-000708-ram-read.log` (the 8-byte read, verbatim) and
+`protocol/jig/logs/site-20261116-000708/03-search.txt` (the comparison and the scan). The 64 KB
+window itself (`site.bin`) is **gitignored** and stays on disk; one `ram read` reproduces it.
 
 ## 3. The guard change this required (Recorded)
 
