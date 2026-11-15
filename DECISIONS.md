@@ -4,8 +4,8 @@ Newest first. Each entry records what was decided, why, and what would reverse i
 
 ## D078 — One JIG key event, as the last attempt to see the RAM patch
 
-**Date:** 2026-11-16 · **Status:** accepted on the owner's instruction (*"try the JIG key event once
-as the last shot"*) · **One run, not a standing permission**
+**Date:** 2026-11-16 · **Status:** **spent** — the one event was sent at 00:50:02 and the firmware
+refused it (`F087`) · **Not a standing permission**
 
 `F085` closed the RAM rung: the service personality runs no camera application, so there is no menu to
 open, and its only exit is a power cycle that reloads RAM. The one remaining door is the firmware's own
@@ -31,6 +31,13 @@ persistent write, which stays a separate decision.
 
 **Reverses if:** the event turns out to write storage, or to leave the body in a state that a power
 cycle does not clear.
+
+**Outcome (2026-11-16 00:50:02, `F087`):** the event was sent once, from a body whose patch bytes read
+back `404800EB`, and the firmware **refused it** — `{'_mem': '0x200001', 'err1': '0x1',
+'err2': '0x3'}` — leaving `04cb:ff80` on the bus. The "stops the RAM route" branch is the one that
+happened: there is no hand-back in this firmware, and the advertised `jig` command is only as good as
+what the firmware does with the event. The decision is spent, and a second event would need a new
+decision with no new mechanism behind it.
 
 ## D077 — The owner chose B: the service personality is opened as a staged ladder, RAM before flash
 

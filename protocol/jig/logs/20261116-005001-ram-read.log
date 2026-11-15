@@ -1,0 +1,12 @@
+=== ff80-guard ===
+when   : 2026-11-16T00:50:01+01:00
+command: ram read 0x01adb588 8
+key    : ram read
+mode   : reads_only
+device : Bus 003 Device 091: ID 04cb:ff80 Fuji Photo Film Co., Ltd 
+fffw   : d3591f4
+===
+usage: ff80 [-h]
+            {bootrom,syslog,diagdata,cfgdata,ram,rtc,xe2,info,ping,dummy,echo} ...
+ff80: error: unrecognized arguments: 8
+=== exit 2 ===

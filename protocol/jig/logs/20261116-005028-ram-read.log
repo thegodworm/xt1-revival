@@ -1,0 +1,10 @@
+=== ff80-guard ===
+when   : 2026-11-16T00:50:28+01:00
+command: ram read 0x01adb588 -s 8
+key    : ram read
+mode   : reads_only
+device : Bus 003 Device 091: ID 04cb:ff80 Fuji Photo Film Co., Ltd 
+fffw   : d3591f4
+===
+ram [0x1adb588..0x1adb590] 8 bytes  = 404800EB080050E3
+=== exit 0 ===

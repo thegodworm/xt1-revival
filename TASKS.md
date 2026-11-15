@@ -493,7 +493,7 @@ concrete Route-B target. Live firmware front:
   refused before the tool starts, with the authorised tuple echoed back; the gate is an exact match,
   not a permission. Negative paths and the allow path were tested **without sending anything to the
   body** by pointing `FFFW_DIR` at a nonexistent directory.
-- [ ] ⛔ **Rung 2 — blocked by physics, not by approval** (`F085`, 2026-11-16): the write is ready in
+- [x] ⛔ **Rung 2 — blocked by physics, not by approval** (`F085`, 2026-11-16): the write is ready in
   the guard, but service mode runs **no camera application** — blank screen, inert controls — so the
   menu cannot be opened to see the patch, and the only way out of service mode is a power cycle, which
   reinitializes RAM from flash. The four bytes would be written into mapped-but-idle code and erased
@@ -501,6 +501,10 @@ concrete Route-B target. Live firmware front:
   The one advertised hand-back, `xe2 jig off`, was **a parser stub** when `F085` was written; it now
   has a handler and a one-shot gate (`D078`, below). Observing the drive screen otherwise needs a
   **persistent** write: a separate decision (`D077`), and `F082` says the public tool's upload is a stub.
+  **PERFORMED 2026-11-16 00:50** (`F087`): `ram write 0x01adb588 404800EB` was accepted and read back
+  `404800EB080050E3` 26 s later, so the write path is measured; `xe2 jig off` was then **refused** by
+  the firmware (`err1 0x1, err2 0x3`) and the body stayed `04cb:ff80`. Write path proven, observation
+  route closed by the body's own reply.
 - [ ] 🖐 **Identify the flash part** (`F086`, 2026-11-16): **not identifiable from the artifacts** —
   not in the firmware image (UI "flash" strings only), not in the FCC filing (`W2Z-02000002` is the
   Wi-Fi module), no public X-T1 board teardown with markings, not in the boot ROM. Needs one photo
@@ -511,12 +515,18 @@ concrete Route-B target. Live firmware front:
   top-plate flex board and the main PCB's *top strip* (SD cage, FPC connectors, passives) — nothing
   larger than a SOT/SON package is in frame, so still no part. The board continues under the metal
   chassis; the next shots must be its **component side or underside**, lit at a grazing angle.
-- [ ] 🖐 **One-shot: the JIG key event** (`D078`, 2026-11-16): `xe2 jig off` now calls
+- [x] 🖐 **One-shot: the JIG key event — SENT, REFUSED** (`D078`, `F087`, 2026-11-16): `xe2 jig off` now calls
   `debug_send_key('JIG','off')` — the tool's own "send a key or change mode" channel, the name from its
   own key map, no invented opcode — and the guard admits exactly one `off` under
   `XT1_ALLOW_JIG_OFF=1`. Sequence: patch RAM → re-read → `JIG off` → look at the body. If it leaves
   jig mode without a reset, the patch is live and the menu can be checked. If it ignores the event or
   resets, the RAM route is closed by evidence.
+  **Result 00:50:02** (`F087`): the event was sent against the patched body and the firmware answered
+  `{'_mem': '0x200001', 'err1': '0x1', 'err2': '0x3'}`; the body stayed `04cb:ff80` for the next 40 s.
+  The event is spent — no second one without a new decision. The tool logs the refusal as `exit 0`
+  (`ff80.py:189` swallows the exception), so read the reply, not the exit code.
+- [ ] 🖐 **The body is in service mode** (since 00:50, `F087`): it ignores the power switch. Exit =
+  battery out, cable out, power on holding nothing.
 - [x] **After-snapshot for the field rung** (`version-5.59-field-fixed-after-20261115-235652`):
   bcdDevice **5.52**, DeviceInfo **5.52**, the two sources **agree**, exit 0. The earlier 23:55
   attempt recorded `no 04cb`, exit 76. The refusal wrote nothing the body reports; the shutter has

@@ -1,6 +1,7 @@
 # F085 — The RAM rung cannot be seen
 
-**Date:** 2026-11-16 00:16 CET · **Status:** closed — the write is ready, and observing it is impossible
+**Date:** 2026-11-16 00:16 CET · **Status:** closed — the write was performed and the hand-back was
+refused (`F087`, 00:50)
 **Related:** `F084` (the site), `F083` (rung 1), `F082` (no flash), `D077` (the ladder)
 
 ## Question
@@ -71,7 +72,9 @@ else:
 parser stub — the same class of empty promise as `firmware_upload()` in `F082`.
 
 *Later the same night:* `D078` adds a handler locally (`tools/patches/fffw-xe2-jig-off.patch`);
-upstream `ccee949` still has none.
+upstream `ccee949` still has none. **The handler has since been run against the body** (`F087`,
+00:50:02): the event was sent and the firmware refused it — `{'_mem': '0x200001', 'err1': '0x1',
+'err2': '0x3'}` — so "advertised but unimplemented" has become "implemented and rejected".
 
 The other commands that could resume or execute code are barred by `D029` and `D077` (`xe2 hack`,
 `xe2 cmdline`, `xe2 key`, `echo`), and none of them is a personality switch anyway.
@@ -113,8 +116,8 @@ before the plan was made.
 
 ## What was not done
 
-No write. The gate was not opened or used. The body was left untouched in normal mode, and it is still
-on the bus as `04cb:02bf`.
+No write in this session. *(Superseded at 00:50: the rung-2 write was performed and the event sent on
+the owner's instruction — `F087`. The body is now in service mode, which only a cold boot leaves.)*
 
 ## Confidence
 
