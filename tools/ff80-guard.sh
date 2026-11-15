@@ -152,7 +152,7 @@ LOG="$LOG_DIR/$stamp-$slug.log"
     echo "key    : $key"
     echo "mode   : $mode"
     echo "device : $(lsusb | grep -i "$VID:$PID")"
-    echo "fffw   : $(git -C "$FFFW" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+    echo "fffw   : $(git -c safe.directory="$FFFW" -C "$FFFW" rev-parse --short HEAD 2>/dev/null || echo unknown)"
     echo "==="
 } | tee "$LOG"
 
