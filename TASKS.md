@@ -462,8 +462,13 @@ concrete Route-B target. Live firmware front:
   RAM/boot-ROM reads, `F009`/`F013`), a failed write leaves no updater path back, and the bricked body
   in `F047` never reappeared on `ff80` — so service mode is **not** a recovery route.
   `D075` already accepts an unrecovered body, which makes this a **sequencing** decision, not a policy
-  bar: [`docs/OWNER-DECISION-service-write.md`](docs/OWNER-DECISION-service-write.md). Position until
-  the owner records A/B/C in `DECISIONS.md`: **A by default** — no tool touches `ff80`.
+  bar: [`docs/OWNER-DECISION-service-write.md`](docs/OWNER-DECISION-service-write.md).
+- [x] 🖐 **Owner recorded B** (`D077`, 2026-11-15): the service path is authorised as a **ladder** —
+  read-only → `ram write` → code execution from RAM — each rung its own approval. **`xe2 firmware`,
+  `cfgdata write`/`save`, `rtc write` and calibration remain barred**; a persistent flash is a
+  separate decision. First real step: install `fffw` on this host (the guard reports it missing) and
+  establish whether the tool has any write path for the **X-T1**, since its only firmware-upload
+  command is named for the X-E2.
 - [x] **After-snapshot for the field rung** (`version-5.59-field-fixed-after-20261115-235652`):
   bcdDevice **5.52**, DeviceInfo **5.52**, the two sources **agree**, exit 0. The earlier 23:55
   attempt recorded `no 04cb`, exit 76. The refusal wrote nothing the body reports; the shutter has

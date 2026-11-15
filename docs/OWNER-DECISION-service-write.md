@@ -4,6 +4,10 @@
 that the normal update route is closed · **Not a re-consent:** you have already accepted an
 unrecoverable body (`D075`) — this asks *when and on what evidence*, not *whether you care*.
 
+> **Decided: B**, recorded as [`D077`](../DECISIONS.md) on 2026-11-15, with the owner's reasoning
+> quoted there. The authorization is a **ladder** — read-only, then RAM, then code execution from RAM;
+> a persistent flash is a separate decision and is **not** covered.
+
 ## What changed, in one paragraph
 
 The camera's own updater refuses a firmware file whose **payload** — the actual code — differs from
@@ -92,5 +96,7 @@ Record one line in `DECISIONS.md`, dated, with the option letter:
 - **B** — attempt the service write, accepting that a failure is final.
 - **C** — defer until a second body or a documented X-T1 write path exists.
 
-Until one of those is written down, the project's position is **A by default**, and no tool touches
-the service personality.
+**Recorded 2026-11-15: B.** The first step is not a write — it is rung 1 of `D077`: install the tooling
+and run the read-only commands in jig mode, to establish whether a usable write path for this model
+exists at all. If it does not, B is not executable and A is the honest close. No irreversible command
+is run before rung 3 has shown the patch executing from RAM.

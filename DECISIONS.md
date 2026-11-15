@@ -2,6 +2,43 @@
 
 Newest first. Each entry records what was decided, why, and what would reverse it.
 
+## D077 — The owner chose B: the service personality is opened as a staged ladder, RAM before flash
+
+**Date:** 2026-11-15, late · **Status:** accepted on the owner's explicit instruction · **Amends the
+scope of D074/D075; leaves D029's calibration bar intact**
+
+Owner's words: *"lets go then B its win win situation. I can use again the camera or I stop spending my
+ time on it because it costs less buying is second hand lol"*
+
+The reasoning is recorded as the owner's, not as an engineering judgement (the distinction D074 drew):
+a working body is the win; a dead one ends the project at a cost below the time already spent. For the
+full statement of what is known, unknown and irreversible, see
+[`docs/OWNER-DECISION-service-write.md`](docs/OWNER-DECISION-service-write.md).
+
+**What is now authorised, one rung at a time, each with its own approval and its own log:**
+
+1. read-only `ff80` commands against the body in jig mode (`info`, `ping`, `cfgdata read/dump`,
+   `bootrom`) — no new risk, and they establish that the tooling works on this host at all;
+2. **`ram write`** — a write to live RAM, erased by the next power cycle. This is the first rung that
+   can change behaviour and the first that is fully reversible;
+3. **code execution from RAM** (`xe2 hack load/exec`) — lets a patched routine run on the real body
+   without touching flash, which is the only way to test the menu repoint on hardware before
+   committing it to storage.
+
+**What it does not authorise:** `xe2 firmware` (firmware upload), `cfgdata write`/`save`, `rtc
+write/reset`, or any calibration write. Those stay barred; a persistent flash is a **separate decision**
+that may only be put after rung 3 has shown the patch running, and only once it is established that a
+write path for **this model** exists at all.
+
+**Why a ladder and not a switch.** The guard (`tools/ff80-guard.sh`) exists because one binary holds
+both the read-only diagnostics and the irreversible commands, and a typo must not cross that line
+(`D030`). The owner's yes is to the goal; it does not make the first irreversible step the first step.
+
+**Reverses if:** the owner withdraws it; or rung 1 shows no usable write path for the X-T1, in which
+case B is not executable by this project and A is the honest close.
+
+---
+
 ## D076 — Predictions are written in the conditional, and a search hit is not a witness
 
 **Date:** 2026-11-12 · **Status:** accepted · **From:** `F066`
