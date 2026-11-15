@@ -501,6 +501,13 @@ concrete Route-B target. Live firmware front:
   The one advertised hand-back, `xe2 jig off`, was **a parser stub** when `F085` was written; it now
   has a handler and a one-shot gate (`D078`, below). Observing the drive screen otherwise needs a
   **persistent** write: a separate decision (`D077`), and `F082` says the public tool's upload is a stub.
+- [ ] 🖐 **Identify the flash part** (`F086`, 2026-11-16): **not identifiable from the artifacts** —
+  not in the firmware image (UI "flash" strings only), not in the FCC filing (`W2Z-02000002` is the
+  Wi-Fi module), no public X-T1 board teardown with markings, not in the boot ROM. Needs one photo
+  session: mainboard top and bottom, macro of every large IC, the SoC marking, and whether a shield
+  can covers the board. The **package** decides the dump route — TSOP-48 → adapter; BGA/eMMC/PoP →
+  chip-off or ISP. No tool purchase before that photo; the software read route does not need the part
+  number at all.
 - [ ] 🖐 **One-shot: the JIG key event** (`D078`, 2026-11-16): `xe2 jig off` now calls
   `debug_send_key('JIG','off')` — the tool's own "send a key or change mode" channel, the name from its
   own key map, no invented opcode — and the guard admits exactly one `off` under
