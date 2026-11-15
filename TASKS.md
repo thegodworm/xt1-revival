@@ -459,9 +459,11 @@ concrete Route-B target. Live firmware front:
   "verifier not in the image" is what a ROM-side signature check would look like.
 - [ ] ⚠ **The only remaining write path is the service (`ff80`) personality** — a different risk
   class: `F047` records a brick from exactly this tooling, there is **no verified jig write** (only
-  RAM/boot-ROM reads, `F009`/`F013`), and a failed write leaves no updater path back. This is a
-  recorded, explicit **owner decision**, not a next step: the non-sacrificial constraint implies the
-  honest close is that the drive dial cannot be restored without risking the body.
+  RAM/boot-ROM reads, `F009`/`F013`), a failed write leaves no updater path back, and the bricked body
+  in `F047` never reappeared on `ff80` — so service mode is **not** a recovery route.
+  `D075` already accepts an unrecovered body, which makes this a **sequencing** decision, not a policy
+  bar: [`docs/OWNER-DECISION-service-write.md`](docs/OWNER-DECISION-service-write.md). Position until
+  the owner records A/B/C in `DECISIONS.md`: **A by default** — no tool touches `ff80`.
 - [x] **After-snapshot for the field rung** (`version-5.59-field-fixed-after-20261115-235652`):
   bcdDevice **5.52**, DeviceInfo **5.52**, the two sources **agree**, exit 0. The earlier 23:55
   attempt recorded `no 04cb`, exit 76. The refusal wrote nothing the body reports; the shutter has

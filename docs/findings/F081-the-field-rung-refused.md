@@ -69,17 +69,21 @@ require them to have been attributed, because it explains them without reference
 ## 5. What remains, and its price
 
 Only one route can write changed code to this body: the **service (`jig`) personality**, `04cb:ff80`
-(`F009`), which does not go through the updater's acceptance at all. That route is **not** a variant
-of this one — it is a different risk class:
+(`F009`), which does not go through the updater's acceptance at all. It is **not** a variant of this
+route — it is a different risk class:
 
-- `F047` records a brick produced by exactly this class of tooling, and the owner's constraint from
-  the first message has been **non-sacrificial**;
-- the project has RAM and boot-ROM reads through the jig (`F009`, `F013`) but **no verified write**;
-- a failed jig write leaves no updater path back, because the updater is the thing being bypassed.
+- `F047` records a brick produced by exactly this class of tooling, on an X-T1 of this version;
+- the project has RAM and boot-ROM **reads** through the jig (`F009`, `F013`) but **no verified
+  write**, and `D074` still bars `xe2 firmware`;
+- a failed jig write leaves no updater path back, because the updater is the thing being bypassed;
+- **the bricked body in `F047` never appeared on `ff80` again** — service mode is an alternative write
+  route, not a recovery route.
 
-So the recommendation is not "try the jig next". It is: **the desk-provable route is exhausted.** The
-drive dial can now only be revived by accepting a real chance of destroying the body, and that is the
-owner's decision to make explicitly — not a step to slip into a work queue.
+The owner has already accepted the risk of an unrecovered body (`D075`), so none of this is a policy
+refusal. It is a **sequencing** statement: that acceptance was given for a proven, rung-by-rung
+container sequence, and what remains is an unproven write through an interface this project has only
+ever read. The choice is written out for the owner in
+[`OWNER-DECISION-service-write.md`](OWNER-DECISION-service-write.md) rather than assumed here.
 
 ## 6. Limitations
 
@@ -95,7 +99,9 @@ owner's decision to make explicitly — not a step to slip into a work queue.
 
 1. ~~Plug the body in and take `5.59-field-fixed-after`; confirm 5.52.~~ **Done 23:56** — 5.52 from
    both sources, agreeing, exit 0.
-2. Mark the container route **closed** in `TASKS`/`F053`, and put the jig decision to the owner as a
-   risk acceptance, in writing, before any tool touches the service personality.
+2. ~~Mark the container route closed and put the jig decision to the owner in writing.~~ **Done** —
+   `TASKS` records the closure and [`OWNER-DECISION-service-write.md`](OWNER-DECISION-service-write.md)
+   sets out the choice with its prerequisites and failure modes. No tool touches the service
+   personality until the owner records an option (`A` by default).
 3. If the owner declines the risk — which the non-sacrificial constraint implies — the honest close
    of the project is that the drive dial cannot be restored without sacrificing the body.
