@@ -68,12 +68,12 @@ camera. Read `F065` §3 first: a refusal with no power state is unattributable, 
 | ◆ | checksum field (`0x20C`) | **stock, unmoved** `0x7b9a6a21` (`21 6a 9a 7b`) — deliberate |
 | ◆ | payload | stock except **one** byte at `0xe99aa` (stored `0xce`→`0xc7`): decoded `X-T1`→`X-T8` |
 | ◆ | size | 42,599,472 bytes; diff vs stock = **2 bytes** (`0x208`, `0xe99aa`) |
-| ◆ | card device + label + bytes | `/dev/sdc`, filesystem `/dev/sdc1`, **no exFAT volume label** (`--unlabelled`), 62,537,072,640 B (58.2 GiB), reader `05e3:0764` on hub `3-2.4` |
+| ◆ | card device + label + bytes | filesystem `/dev/sdb1` after the hub moved to the blue port (was `/dev/sdc1`), **no exFAT volume label** (`--unlabelled`), 62,537,072,640 B (58.2 GiB), reader `05e3:0764` |
 | ◆ | `sha256` read back **off the medium** | `a7b3448587848d029d927fc5f37d71f15abd35914f760ed35db187aa7c54cabd` (staged 2026-11-15 23:15, verified across an unmount/remount) |
 | ◆ | other files in card root | **none** — card verified empty before the copy |
 | ◆ | cable out before the card went in? | yes — no `04cb` device on the bus at staging time |
 | ◆ | power state (battery bars, AC in/out, or "unknown") | unknown — to be measured at the camera |
-| ◆ | `5.59-before` snapshot taken? | **no — camera not on the USB bus; must be taken before the card goes in** |
+| ◆ | `5.59-before` snapshot taken? | **yes** — `version-5.59-before-20261115-232439`: bcdDevice **5.52**, DeviceInfo **5.52**, the two sources **agree**, exit 0. (First attempt recorded `no 04cb`, exit 76, in `version-5.59-before-20261115-231921`; the camera only enumerated once it was on a root port.) 5.52 is the expected baseline — `version-5.53-after` still read 5.52, `F051`. |
 | ◆ | **screen wording, verbatim, in quotes** | |
 | ◆ | **`NEW` displayed before confirming?** + its value | |
 | ◆ | **seconds from pressing `OK` to the first screen change** | |

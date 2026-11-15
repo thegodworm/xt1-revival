@@ -1,0 +1,7 @@
+### snapshot
+label       : 5.59-before
+when        : 2026-11-15T23:19:21+01:00
+git         : 673668c Stage the 5.59 control on a partitioned, unlabelled card
+wrapper     : /home/soldierboy/Documents/XT1-Revival/xt1-revival/tools/bin/xt1-gphoto2
+output      : /home/soldierboy/Documents/XT1-Revival/xt1-revival/protocol/usb-ptp/logs/version-5.59-before-20261115-231921
+verdict     : no Fujifilm device (04cb) on the bus; nothing to ask

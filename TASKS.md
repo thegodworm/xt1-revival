@@ -432,7 +432,9 @@ concrete Route-B target. Live firmware front:
   acceptance); and `udisksctl` returns no mountpoint in a headless root shell, so `--write` copied
   and then died before verification. A first run also staged the **5.57 control**, because `IMAGE=`
   before `sudo` is dropped by `env_reset`; that file was deleted before 5.59 was written.
-- [ ] **`5.59-before` snapshot** — camera is not on the bus (no `04cb`); take it before the card goes in.
+- [x] **`5.59-before` snapshot** (`version-5.59-before-20261115-232439`): bcdDevice **5.52** and DeviceInfo
+  **5.52**, the two sources agree, exit 0. The camera only enumerated on a root port; the first
+  attempt (through the hub) recorded `no 04cb`, exit 76. 5.52 is the expected baseline (`F051`).
 - [ ] **Attribute the item table by execution:** add `--watch-reads LO HI` to `xt1emu.py`, dispatch
   slot 57 with page id 4 / index 0, and log which in-image addresses the renderer touches. `F077` §7.
 - [x] **A — recover the updater's verify routine from the image: bounded negative** (`F076`). The

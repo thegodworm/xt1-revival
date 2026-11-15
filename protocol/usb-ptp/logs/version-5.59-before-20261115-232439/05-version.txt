@@ -1,0 +1,13 @@
+### sources
+bcdDevice (kernel, USB descriptor) : 5.52
+bcdDevice raw (sysfs, undecoded)    : 0552
+device version (PTP DeviceInfo)    : 5.52
+bcdDevice parseable               : yes
+device    parseable               : yes
+deviceinfo lines in debug log     : 158
+
+### invocations
+auto-detect exit : 0
+summary exit     : 0
+agreement   : yes
+exit        : 0
