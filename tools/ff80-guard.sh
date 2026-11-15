@@ -50,6 +50,11 @@ declare -A ALLOW=(
     ["ping"]="reads_only"
     ["cfgdata read"]="reads_only"
     ["cfgdata dump"]="reads_only"
+    # `ram read`/`ram dump` copy memory out and write nothing. They were missing from
+    # this list until 2026-11-16, which meant the sanctioned path could not even look at
+    # the address rung 2 would write to. `ram write` stays in BARRED.
+    ["ram read"]="reads_only"
+    ["ram dump"]="reads_only"
     ["dummy"]="reads_only"
     ["bootrom"]="ram_cfg_byte"
     ["syslog"]="ram_cfg_byte"

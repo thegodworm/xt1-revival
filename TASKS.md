@@ -483,9 +483,15 @@ concrete Route-B target. Live firmware front:
   Type CAMERA, serial matching the PTP identity, Framework 1.00; `ping` → `4905` / `nop`. Both
   `reads_only`, exit 0, logged. Guard fixed: its provenance line said `fffw: unknown` because root's
   `git -C` refuses the user-owned clone; now passes `-c safe.directory` (HEAD `ccee949`).
-- [ ] 🖐 **Rung 2 — RAM write**: needs (a) the patch site's live address from the module base (`F014`)
-  and the patch (`F074`/`F077`), and (b) the guard's write gate opened for exactly `ram write`, as its
-  own approval. One instruction, erased by a power cycle.
+- [x] **Patch site's live address confirmed** (`F084`, 2026-11-16 00:07): payload `0x89b5d0` +
+  `0x0123ffb8` = **`0x01adb588`**; a read-only `ram read` returned **`975400EB080050E3`**, exactly the
+  image's bytes, and `97 54 00 eb` occurs **once** in a 64 KB window — so the module sits at its link
+  address, not relocated. Current instruction `bl 0x01af07ec`; patch is `bl 0x01aed690`
+  (`40 48 00 eb`). Guard gained `ram read`/`ram dump` as `reads_only`; `ram write` still barred.
+- [ ] 🖐 **Rung 2 — RAM write**: write `40 48 00 eb` at `0x01adb588` through `ram write`, which is
+  still barred — opening that one command is its **own** approval (`D077`). Four bytes, one menu
+  entry's call, erased by a power cycle. Note the cost while live: that entry loses its current
+  function, and it is the ADV-filter entry, which the owner uses.
 - [x] **After-snapshot for the field rung** (`version-5.59-field-fixed-after-20261115-235652`):
   bcdDevice **5.52**, DeviceInfo **5.52**, the two sources **agree**, exit 0. The earlier 23:55
   attempt recorded `no 04cb`, exit 76. The refusal wrote nothing the body reports; the shutter has

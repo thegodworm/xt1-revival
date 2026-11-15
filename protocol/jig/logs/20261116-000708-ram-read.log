@@ -1,0 +1,10 @@
+=== ff80-guard ===
+when   : 2026-11-16T00:07:08+01:00
+command: ram read 0x01adb000 -s 65536 -o /home/soldierboy/Documents/XT1-Revival/xt1-revival/protocol/jig/logs/site-20261116-000708/site.bin
+key    : ram read
+mode   : reads_only
+device : Bus 003 Device 087: ID 04cb:ff80 Fuji Photo Film Co., Ltd 
+fffw   : ccee949
+===
+saved 65536 bytes [0x1adb000..0x1aeb000] to /home/soldierboy/Documents/XT1-Revival/xt1-revival/protocol/jig/logs/site-20261116-000708/site.bin
+=== exit 0 ===
