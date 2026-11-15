@@ -488,10 +488,14 @@ concrete Route-B target. Live firmware front:
   image's bytes, and `97 54 00 eb` occurs **once** in a 64 KB window — so the module sits at its link
   address, not relocated. Current instruction `bl 0x01af07ec`; patch is `bl 0x01aed690`
   (`40 48 00 eb`). Guard gained `ram read`/`ram dump` as `reads_only`; `ram write` still barred.
-- [ ] 🖐 **Rung 2 — RAM write**: write `40 48 00 eb` at `0x01adb588` through `ram write`, which is
-  still barred — opening that one command is its **own** approval (`D077`). Four bytes, one menu
-  entry's call, erased by a power cycle. Note the cost while live: that entry loses its current
-  function, and it is the ADV-filter entry, which the owner uses.
+- [x] **Rung 2 gate opened** (2026-11-16): `ram write` stays barred except the exact tuple
+  `ram write 0x01adb588 404800EB` under `XT1_ALLOW_RAM_PATCH_SITE=1`. Any other address or data is
+  refused before the tool starts, with the authorised tuple echoed back; the gate is an exact match,
+  not a permission. Negative paths and the allow path were tested **without sending anything to the
+  body** by pointing `FFFW_DIR` at a nonexistent directory.
+- [ ] 🖐 **Rung 2 — the write itself**: `XT1_ALLOW_RAM_PATCH_SITE=1 tools/ff80-guard.sh ram write
+  0x01adb588 404800EB`, then open the menu. Four bytes, erased by a power cycle; while live the
+  ADV-filter entry loses its function, and that is the entry the owner uses.
 - [x] **After-snapshot for the field rung** (`version-5.59-field-fixed-after-20261115-235652`):
   bcdDevice **5.52**, DeviceInfo **5.52**, the two sources **agree**, exit 0. The earlier 23:55
   attempt recorded `no 04cb`, exit 76. The refusal wrote nothing the body reports; the shutter has

@@ -43,6 +43,12 @@ same class of action as the `F047` brick. The owner's win (a usable camera after
 **not** delivered by this decision as the tooling stands; the discrepancy is recorded here rather
 than resolved by optimism.
 
+**The gate, implemented 2026-11-16:** `ram write` stays in the guard's `BARRED` map, and **one tuple is
+carved out of it** — `ram write 0x01adb588 404800EB` (`F084`), behind `XT1_ALLOW_RAM_PATCH_SITE=1`.
+Any other address or data is refused before the tool starts, with the authorised tuple printed back.
+The gate is an exact match, not a permission, so it cannot be reused for a different write or a
+second one without a new decision.
+
 **Reverses if:** the owner withdraws it; or rung 1 shows no usable write path for the X-T1, in which
 case B is not executable by this project and A is the honest close.
 

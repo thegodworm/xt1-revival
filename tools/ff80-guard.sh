@@ -91,14 +91,60 @@ for a in "$@"; do
 done
 [ ${#words[@]} -ge 1 ] || die "first argument looks like an option, not a command"
 
+# ---------------------------------------------------------------------------
+# D077 rung 2 — the one authorised RAM write, matched exactly.
+#
+# The gate is not "allow ram write": it is "allow these four bytes at this
+# address". A typo in either is refused here, before the tool starts, and the
+# audit block below logs the full command either way.
+#
+#   0x01adb588   F084: the site is live there, holding 97 54 00 eb (bl 0x01af07ec)
+#   404800EB     the patch: bl 0x01aed690 (the drive controller, F074)
+# ---------------------------------------------------------------------------
+PATCH_ADDR="0x01adb588"
+PATCH_DATA="404800EB"
+patch_site_write=0
+if [ "${1:-}" = "ram" ] && [ "${2:-}" = "write" ]; then
+    a_lc="$(printf '%s' "${3:-}" | tr '[:upper:]' '[:lower:]')"
+    d_uc="$(printf '%s' "${4:-}" | tr '[:lower:]' '[:upper:]')"
+    if [ "$a_lc" = "$PATCH_ADDR" ] && [ "$d_uc" = "$PATCH_DATA" ]; then
+        patch_site_write=1
+    fi
+fi
+if [ "$patch_site_write" = 1 ] && [ "${XT1_ALLOW_RAM_PATCH_SITE:-0}" != "1" ]; then
+    cat >&2 <<EOF
+ff80-guard: REFUSED — the patch-site write needs its own approval.
+
+  You asked for exactly the authorised rung-2 write:
+      ram write $PATCH_ADDR $PATCH_DATA
+
+  It is still a write to live RAM, so the gate must be set for this invocation:
+      XT1_ALLOW_RAM_PATCH_SITE=1 tools/ff80-guard.sh ram write $PATCH_ADDR $PATCH_DATA
+
+  Nothing was sent. (D077 rung 2)
+EOF
+    exit 4
+fi
+
 key=""
 mode=""
 # Longest match first: "cfgdata dump" must win over "cfgdata".
 for ((n=${#words[@]}; n>=1; n--)); do
     cand="$(IFS=' '; echo "${words[*]:0:n}")"
     if [ -n "${BARRED[$cand]+x}" ]; then
+        # One tuple is carved out of `ram write`, and only that one (D077 rung 2).
+        if [ "$cand" = "ram write" ] && [ "$patch_site_write" = 1 ] \
+           && [ "${XT1_ALLOW_RAM_PATCH_SITE:-0}" = "1" ]; then
+            key="$cand"; mode="patch_site"
+            continue
+        fi
         echo "ff80-guard: REFUSED — '$cand'" >&2
         echo "  ${BARRED[$cand]}" >&2
+        if [ "$cand" = "ram write" ]; then
+            echo "  Only ONE RAM write is authorised (D077 rung 2):" >&2
+            echo "      ram write $PATCH_ADDR $PATCH_DATA" >&2
+            echo "  with XT1_ALLOW_RAM_PATCH_SITE=1. Got address '${3:-}' data '${4:-}'." >&2
+        fi
         echo "  This is barred by decision D029 and is not unlocked by any current approval." >&2
         exit 3
     fi
@@ -108,6 +154,15 @@ for ((n=${#words[@]}; n>=1; n--)); do
 done
 
 [ -n "$key" ] || die "'${words[0]}' is not on the allowlist. Allowed: ${!ALLOW[*]}"
+
+if [ "$mode" = "patch_site" ]; then
+    cat >&2 <<EOF
+ff80-guard: AUTHORISED — D077 rung 2, one four-byte RAM write
+  address : $PATCH_ADDR
+  data    : $PATCH_DATA   (bl 0x01aed690 replacing bl 0x01af07ec)
+  effect  : no storage is touched; the next power cycle discards it
+EOF
+fi
 
 if [ "$mode" = "ram_cfg_byte" ] && [ "${XT1_ALLOW_CFG_RAM_BYTE:-0}" != "1" ]; then
     cat >&2 <<EOF
