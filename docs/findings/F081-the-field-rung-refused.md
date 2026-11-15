@@ -103,5 +103,5 @@ ever read. The choice is written out for the owner in
    `TASKS` records the closure and [`OWNER-DECISION-service-write.md`](OWNER-DECISION-service-write.md)
    sets out the choice with its prerequisites and failure modes. No tool touches the service
    personality until the owner records an option (`A` by default).
-3. If the owner declines the risk — which the non-sacrificial constraint implies — the honest close
-   of the project is that the drive dial cannot be restored without sacrificing the body.
+3. If the owner records **A**, the honest close is that the drive dial cannot be restored without
+   spending the body on an unproven write — and a working camera is worth more than a working dial.
