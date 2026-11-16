@@ -65,17 +65,29 @@ TYPE_NAMES = {
 OP_GET_DEVICE_INFO = 0x1001
 OP_OPEN_SESSION = 0x1002
 OP_CLOSE_SESSION = 0x1003
+OP_GET_OBJECT_INFO = 0x1008
+OP_GET_OBJECT = 0x1009
+OP_DELETE_OBJECT = 0x100B
+OP_INITIATE_CAPTURE = 0x100E
 OP_GET_DEVICE_PROP_DESC = 0x1014
 OP_GET_DEVICE_PROP_VALUE = 0x1015
 OP_SET_DEVICE_PROP_VALUE = 0x1016
+OP_TERMINATE_OPEN_CAPTURE = 0x1018
+OP_INITIATE_OPEN_CAPTURE = 0x101C
 
 OPERATION_NAMES = {
     OP_GET_DEVICE_INFO: "GetDeviceInfo",
     OP_OPEN_SESSION: "OpenSession",
     OP_CLOSE_SESSION: "CloseSession",
+    OP_GET_OBJECT_INFO: "GetObjectInfo",
+    OP_GET_OBJECT: "GetObject",
+    OP_DELETE_OBJECT: "DeleteObject",
+    OP_INITIATE_CAPTURE: "InitiateCapture",
     OP_GET_DEVICE_PROP_DESC: "GetDevicePropDesc",
     OP_GET_DEVICE_PROP_VALUE: "GetDevicePropValue",
     OP_SET_DEVICE_PROP_VALUE: "SetDevicePropValue",
+    OP_TERMINATE_OPEN_CAPTURE: "TerminateOpenCapture",
+    OP_INITIATE_OPEN_CAPTURE: "InitiateOpenCapture",
 }
 
 # -------------------------------------------------------------------------- properties
@@ -87,12 +99,16 @@ OPERATION_NAMES = {
 # re-measured 2026-11-08 at 100%). That makes it the right target for proving a
 # transport works without needing the camera to be in a shooting mode.
 DPC_BATTERY_LEVEL = 0x5001
+DPC_EXPOSURE_TIME = 0x500D           # shutter speed — hidden from DeviceInfo, write CONFIRMED (F005)
+DPC_EXPOSURE_PROGRAM = 0x500E        # exposure mode — M/A/S CONFIRMED (F005)
 DPC_EXPOSURE_INDEX = 0x500F          # ISO — standard PTP, write CONFIRMED (F005)
 DPC_FUJI_RELEASE_MODE = 0xD201       # DRIVE — never actually asked (F020)
 DPC_FUJI_PRIORITY_MODE = 0xD207      # Camera=1 / USB=2 handover
 
 PROPERTY_NAMES = {
     DPC_BATTERY_LEVEL: "BatteryLevel",
+    DPC_EXPOSURE_TIME: "ExposureTime (shutter)",
+    DPC_EXPOSURE_PROGRAM: "ExposureProgram (mode)",
     DPC_EXPOSURE_INDEX: "ExposureIndex (ISO)",
     DPC_FUJI_RELEASE_MODE: "Fuji ReleaseMode (DRIVE)",
     DPC_FUJI_PRIORITY_MODE: "Fuji PriorityMode",

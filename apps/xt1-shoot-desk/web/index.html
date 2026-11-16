@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XT-1 Shoot Desk</title>
+<style>
+  :root {
+    --bg: #0c0e11;
+    --panel: #14171c;
+    --line: #262b33;
+    --text: #e8e8e8;
+    --dim: #8b929c;
+    --red: #e23b3b;
+    --amber: #d9a441;
+    --green: #59b37c;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 14px/1.45 var(--mono); min-height: 100vh; }
+  body.flash .screen::after { opacity: .55; }
+  header { display: flex; align-items: baseline; gap: 16px; padding: 14px 20px;
+           border-bottom: 1px solid var(--line); background: #0a0c0f; }
+  h1 { font-size: 15px; letter-spacing: .18em; margin: 0; font-weight: 600; }
+  h1 span { color: var(--red); }
+  .chip { margin-left: auto; font-size: 12px; padding: 3px 9px; border: 1px solid var(--line);
+          border-radius: 2px; color: var(--dim); white-space: nowrap; }
+  .chip.live { color: var(--green); border-color: #2b5c40; }
+  .chip.demo { color: var(--amber); border-color: #5c4a24; }
+  #banner { display: none; padding: 8px 20px; font-size: 12px; color: #ffd9a0;
+            background: #2a1f10; border-bottom: 1px solid #4a371b; }
+  #banner.show { display: block; }
+  main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, .85fr);
+         gap: 18px; padding: 18px 20px 28px; max-width: 1240px; margin: 0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); }
+  .screen { position: relative; aspect-ratio: 4 / 3; background: #07080a; overflow: hidden; }
+  .screen img { width: 100%; height: 100%; object-fit: contain; display: none; }
+  .screen.has-frame img { display: block; }
+  .screen::after { content: ""; position: absolute; inset: 0; background: #fff;
+                   opacity: 0; pointer-events: none; transition: opacity .35s; }
+  #nosignal { position: absolute; inset: 0; display: flex; flex-direction: column;
+              align-items: center; justify-content: center; gap: 6px; color: var(--dim);
+              text-align: center; padding: 20px; }
+  .screen.has-frame #nosignal { display: none; }
+  #nosignal b { color: var(--text); font-weight: 500; letter-spacing: .1em; }
+  .meta { display: flex; flex-wrap: wrap; gap: 16px; padding: 9px 12px; font-size: 12px;
+          color: var(--dim); border-top: 1px solid var(--line); }
+  .meta b { color: var(--text); font-weight: 500; }
+  .meta .warn { color: var(--amber); }
+  .shootrow { display: flex; gap: 10px; padding: 12px; align-items: stretch; }
+  button { font: inherit; color: var(--text); background: #1c2027; border: 1px solid #333a44;
+           padding: 9px 14px; cursor: pointer; border-radius: 2px; }
+  button:hover { background: #242a33; }
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  #shoot { flex: 1; font-size: 17px; letter-spacing: .14em; background: var(--red);
+           border-color: #ff5a5a; color: #fff; font-weight: 600; }
+  #shoot:hover { background: #f04646; }
+  #live.on { color: var(--green); border-color: #2b5c40; background: #10241a; }
+  .side { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .card { padding: 13px 14px; }
+  .card h2 { margin: 0 0 10px; font-size: 11px; letter-spacing: .16em; color: var(--dim);
+             font-weight: 500; text-transform: uppercase; }
+  .field { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: center;
+           margin: 9px 0; }
+  .field label { color: var(--dim); font-size: 12px; }
+  select, input[type=number] { width: 100%; background: #0e1116; color: var(--text);
+        border: 1px solid #333a44; padding: 7px 8px; font: inherit; border-radius: 2px; }
+  .now { grid-column: 2; font-size: 11px; color: var(--dim); margin-top: -6px; }
+  .now b { color: var(--text); font-weight: 500; }
+  .now .err { color: var(--red); }
+  .burst { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .burst label { font-size: 11px; color: var(--dim); display: block; margin-bottom: 3px; }
+  .burst .buttons { grid-column: 1 / -1; display: flex; gap: 8px; }
+  .burst .buttons button { flex: 1; }
+  #log { margin: 0; padding: 10px; height: 168px; overflow: auto; background: #080a0d;
+         border: 1px solid var(--line); font-size: 11px; color: #9fb0a4; white-space: pre-wrap; }
+  footer { max-width: 1240px; margin: 0 auto; padding: 0 20px 24px; color: var(--dim);
+           font-size: 11px; }
+  #toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+           background: #1b2027; border: 1px solid #39414c; padding: 8px 14px; font-size: 12px;
+           opacity: 0; pointer-events: none; transition: opacity .2s; max-width: 90vw; }
+  #toast.show { opacity: 1; }
+  #overlay { position: fixed; inset: 0; background: rgba(6,7,9,.86); display: flex;
+             align-items: center; justify-content: center; padding: 20px; z-index: 10; }
+  #overlay.hidden { display: none; }
+  #overlay .card { max-width: 470px; width: 100%; padding: 22px; }
+  #overlay h2 { color: var(--text); text-transform: none; letter-spacing: .02em;
+                font-size: 15px; margin-bottom: 8px; }
+  #overlay p { color: var(--dim); font-size: 12px; margin: 0 0 16px; }
+  #overlay .row { display: flex; gap: 10px; }
+  #overlay .row button { flex: 1; }
+</style>
+</head>
+<body>
+<header>
+  <h1><span>◉</span> XT-1 SHOOT DESK</h1>
+  <span id="chip" class="chip">not connected</span>
+</header>
+<div id="banner"></div>
+
+<main>
+  <section class="panel">
+    <div id="screen" class="screen">
+      <div id="nosignal">
+        <b>NO SIGNAL</b>
+        <span>Live view is about 1 fps. Press LIVE.</span>
+      </div>
+      <img id="preview" alt="camera live view">
+    </div>
+    <div class="meta">
+      <span>battery <b id="battery">—</b></span>
+      <span>frames this session <b id="shots">0</b></span>
+      <span>profile <b id="profile">—</b></span>
+      <span id="preview-note" class="warn"></span>
+    </div>
+    <div class="shootrow">
+      <button id="shoot" disabled>◉ SHOOT</button>
+      <button id="live" disabled>LIVE</button>
+    </div>
+  </section>
+
+  <aside class="side">
+    <section class="card panel">
+      <h2>Exposure — confirmed writes</h2>
+      <div id="controls"></div>
+    </section>
+
+    <section class="card panel">
+      <h2>Burst</h2>
+      <div class="burst">
+        <div><label for="burst-count">frames</label>
+          <input id="burst-count" type="number" value="3" min="1" max="50"></div>
+        <div><label for="burst-gap">interval (s)</label>
+          <input id="burst-gap" type="number" value="2" min="0" max="60" step="0.1"></div>
+        <div class="buttons">
+          <button id="burst-start" disabled>Start</button>
+          <button id="burst-stop" disabled>Stop</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card panel">
+      <h2>Session log</h2>
+      <pre id="log"></pre>
+    </section>
+  </aside>
+</main>
+
+<footer>
+  ISO 0x500F · shutter 0x500D · mode 0x500E — all CONFIRMED in F005, read back after every write.
+  Frames are <b>not</b> downloaded; in PC SHOOT FIXED the camera sends them to the host only.
+</footer>
+
+<div id="overlay">
+  <div class="card panel">
+    <h2>Connect a camera</h2>
+    <p>Live mode needs the body in <b>PC SHOOT FIXED</b> and libusb1. Demo mode needs
+       nothing and writes nothing.</p>
+    <div class="row">
+      <button id="connect-live">Connect X-T1</button>
+      <button id="connect-demo">Demo</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+
+let state = null;
+let controlsSig = "";
+let lastSeq = -1;
+let logText = "";
+let toastTimer = null;
+
+const $ = (id) => document.getElementById(id);
+
+async function api(path, body) {
+  const options = body === undefined ? {} : {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  };
+  const response = await fetch(path, options);
+  let data;
+  try { data = await response.json(); } catch (e) { data = { ok: false, message: "bad reply" }; }
+  if (data.message) toast(data.message);
+  return data;
+}
+
+function toast(message) {
+  const el = $("toast");
+  el.textContent = message;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function flash() {
+  document.body.classList.add("flash");
+  setTimeout(() => document.body.classList.remove("flash"), 90);
+}
+
+function renderControls(props) {
+  const sig = JSON.stringify(props.map(p => [p.key, p.available, p.error, p.choices.length]));
+  if (sig === controlsSig) return;
+  controlsSig = sig;
+  const host = $("controls");
+  host.textContent = "";
+
+  for (const prop of props) {
+    const row = document.createElement("div");
+    row.className = "field";
+    const label = document.createElement("label");
+    label.textContent = prop.label;
+    label.htmlFor = "prop-" + prop.key;
+    row.appendChild(label);
+
+    let input;
+    if (!prop.available) {
+      input = document.createElement("span");
+      input.className = "err";
+      input.textContent = prop.error || "not available";
+    } else if (prop.choices.length) {
+      input = document.createElement("select");
+      input.id = "prop-" + prop.key;
+      for (const choice of prop.choices) {
+        const option = document.createElement("option");
+        option.value = String(choice.value);
+        option.textContent = choice.label + "  (" + choice.value + ")";
+        input.appendChild(option);
+      }
+      input.addEventListener("change", () => {
+        api("/api/set", { key: prop.key, value: Number(input.value) });
+      });
+    } else {
+      input = document.createElement("input");
+      input.type = "number";
+      input.id = "prop-" + prop.key;
+      if (prop.min !== null) input.min = prop.min;
+      if (prop.max !== null) input.max = prop.max;
+      if (prop.step !== null) input.step = prop.step;
+      input.title = "raw value; this camera offered no enumeration";
+      input.addEventListener("change", () => {
+        api("/api/set", { key: prop.key, value: Number(input.value) });
+      });
+    }
+    row.appendChild(input);
+
+    const now = document.createElement("div");
+    now.className = "now";
+    now.id = "now-" + prop.key;
+    row.appendChild(now);
+    host.appendChild(row);
+  }
+}
+
+function render() {
+  const s = state;
+  if (!s) return;
+
+  const chip = $("chip");
+  chip.classList.remove("live", "demo");
+  if (!s.connected) {
+    chip.textContent = s.busy || "not connected";
+  } else {
+    chip.textContent = (s.model || "camera") + " · " + (s.firmware || "?") +
+                       (s.mock ? " · DEMO" : "");
+    chip.classList.add(s.mock ? "demo" : "live");
+  }
+
+  $("overlay").classList.toggle("hidden", s.connected);
+  $("battery").textContent = s.battery === null ? "—" : s.battery + "%";
+  $("shots").textContent = s.shots;
+  $("profile").textContent = s.profile || "—";
+  $("shoot").disabled = !s.connected;
+  $("live").disabled = !s.connected;
+  $("burst-start").disabled = !s.connected;
+  $("burst-stop").disabled = !s.connected;
+
+  $("live").classList.toggle("on", !!s.live);
+  $("live").textContent = s.live ? "LIVE ●" : "LIVE";
+
+  const banner = $("banner");
+  banner.textContent = s.notice || "";
+  banner.classList.toggle("show", !!s.notice);
+
+  $("preview-note").textContent = s.preview_error ? "preview: " + s.preview_error : "";
+
+  renderControls(s.props || []);
+  for (const prop of s.props || []) {
+    const input = $("prop-" + prop.key);
+    const now = $("now-" + prop.key);
+    if (now) {
+      now.textContent = prop.available
+        ? "now: " + prop.current_label + "  ·  " + prop.code
+        : prop.error || "";
+      if (!prop.available) now.classList.add("err");
+    }
+    if (input && input.tagName === "SELECT" && prop.current !== null) {
+      const value = String(prop.current);
+      if ([...input.options].some(o => o.value === value)) input.value = value;
+    }
+  }
+
+  if (s.preview_seq !== lastSeq) {
+    lastSeq = s.preview_seq;
+    const screen = $("screen");
+    if (s.preview_seq > 0) {
+      $("preview").src = "/api/preview?seq=" + s.preview_seq;
+      screen.classList.add("has-frame");
+    } else {
+      screen.classList.remove("has-frame");
+    }
+  }
+
+  const text = (s.log || []).join("\n");
+  if (text !== logText) {
+    logText = text;
+    const log = $("log");
+    const atBottom = log.scrollTop + log.clientHeight >= log.scrollHeight - 12;
+    log.textContent = text;
+    if (atBottom) log.scrollTop = log.scrollHeight;
+  }
+}
+
+async function poll() {
+  try {
+    const response = await fetch("/api/state", { cache: "no-store" });
+    state = await response.json();
+    render();
+  } catch (e) {
+    $("chip").textContent = "desk unreachable";
+  }
+  setTimeout(poll, 700);
+}
+
+function shoot() {
+  if (!state || !state.connected) return;
+  flash();
+  api("/api/shoot", { count: 1 });
+}
+
+$("connect-live").addEventListener("click", () => {
+  $("chip").textContent = "connecting…";
+  api("/api/connect", { mode: "live" });
+});
+$("connect-demo").addEventListener("click", () => api("/api/connect", { mode: "demo" }));
+$("shoot").addEventListener("click", shoot);
+$("live").addEventListener("click", () => api("/api/live", { on: !(state && state.live) }));
+$("burst-start").addEventListener("click", () => {
+  api("/api/shoot", {
+    count: Number($("burst-count").value || 1),
+    interval: Number($("burst-gap").value || 0),
+  });
+});
+$("burst-stop").addEventListener("click", () => api("/api/stop-burst", {}));
+
+document.addEventListener("keydown", (event) => {
+  const tag = (event.target && event.target.tagName) || "";
+  if (["INPUT", "SELECT", "TEXTAREA"].includes(tag)) return;
+  if (event.code === "Space") { event.preventDefault(); shoot(); }
+  if (event.key === "l" || event.key === "L") {
+    api("/api/live", { on: !(state && state.live) });
+  }
+});
+
+poll();
+</script>
+</body>
+</html>

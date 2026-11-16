@@ -71,6 +71,9 @@ USB_PROTOCOL_PIMA = 1
 WRITE_ALLOWLIST: dict[int, str] = {
     ptp.DPC_FUJI_RELEASE_MODE: "DRIVE / release mode — the property F020 showed is unasked",
     ptp.DPC_EXPOSURE_INDEX: "ISO — CONFIRMED writable via EXIF (F005); the control case",
+    ptp.DPC_EXPOSURE_TIME: ("shutter speed — hidden from DeviceInfo but CONFIRMED at 1/500 in "
+                            "EXIF (F005); 0xD219 is the code that does not work"),
+    ptp.DPC_EXPOSURE_PROGRAM: "exposure mode — M, A and S all CONFIRMED in EXIF (F005)",
     ptp.DPC_FUJI_PRIORITY_MODE: "Camera/USB authority handover",
 }
 
@@ -119,6 +122,9 @@ class Exchange:
     response_params: list[int]
     data: bytes | None
     note: str = ""
+    #: The PTP transaction id this exchange used. Needed by callers that pair an
+    #: InitiateOpenCapture with TerminateOpenCapture (0x1018 takes this number).
+    transaction_id: int = 0
 
     @property
     def ok(self) -> bool:
@@ -449,7 +455,7 @@ class PTPDevice:
         return Exchange(
             operation=operation, params=params, sent=sent,
             response_code=container.code, response_params=container.params,
-            data=data,
+            data=data, transaction_id=txn,
         )
 
     # --------------------------------------------------------------- high-level reads

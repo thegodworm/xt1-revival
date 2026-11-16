@@ -88,6 +88,7 @@ protocol/usb-ptp/  capability matrix, PTP property notes, libgphoto2 reference s
 protocol/jig/      service-protocol logs and the calibration dump's hash
 protocol/wifi/     Fujifilm Camera Remote notes (not started)
 host/python/       the control bridge (Milestone 02, first increment built — F025)
+apps/xt1-shoot-desk/  browser shoot desk for PC SHOOT FIXED — fun; not a backup tool
 esp32/             controller firmware (Milestone 03, not started)
 reverse-engineering/  static firmware analysis — read-only workstream
 hardware/pcb/      board documentation: shot list, photo index, parts table (F086)
