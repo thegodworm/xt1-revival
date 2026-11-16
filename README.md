@@ -90,6 +90,7 @@ protocol/wifi/     Fujifilm Camera Remote notes (not started)
 host/python/       the control bridge (Milestone 02, first increment built — F025)
 esp32/             controller firmware (Milestone 03, not started)
 reverse-engineering/  static firmware analysis — read-only workstream
+hardware/pcb/      board documentation: shot list, photo index, parts table (F086)
 tools/             reproducible experiment scripts and analysis tools
 logs/              raw per-run evidence, including runs that produced retracted verdicts
 ```

@@ -1,0 +1,181 @@
+# X-T1 mainboard documentation
+
+**Status:** protocol written 2026-11-15 · **no frames yet** — the owner is shooting the set with an
+Olympus OM-D E-M10 II and a macro lens.
+
+This directory is the landing place for the board documentation that `F086` is blocked on. One photo
+session answers the flash-part question, gives the project a restore-point prerequisite, and produces
+the board reference the X-T1 community does not currently have.
+
+The originals stay **off-repo** (size, and the body serial is in frame). The committed set is the
+2 400 px derivatives plus this index, the parts table and `MANIFEST.sha256`.
+
+## Why this set exists
+
+`F086` ends on one sentence: *the only authoritative source is the marking on the chip itself*. The
+package — TSOP-48, BGA, eMMC, PoP — decides whether the dump is a €10–60 clip job, a rework job, or
+infeasible. No tool should be bought before the frame exists.
+
+The same frames serve repair: designators, connector part numbers, package types, shield layout and
+the damaged dial layer. That is the part of the set the community will use; the flash marking is the
+part this project needs.
+
+## Before the body is opened
+
+- **Battery out, cable out.** The body is currently in service mode (`04cb:ff80`, `F087`) and ignores
+  the power switch. Exit is battery out, cable out, power on holding nothing.
+- ESD strap, bare bench. No probing on a powered board; no USB while the board is open.
+- **Do not pry a shield can.** `F086` says photograph it. A soldered can lifts pads when pried, and
+  the can is not the answer — the marking underneath is, and it can wait for a second session.
+- Do not touch the sensor, the shutter blades, or the flex-tail contacts. Do not desolder the sensor
+  flex to reach the board's underside; photograph what is reachable and record what is not.
+- Keep each step's screws with that step and photograph the step number beside them.
+- The calibration part (serial EEPROM, if present) is per-body and irreplaceable (`D031`): photograph
+  it, do not touch it.
+
+## Camera settings — E-M10 II
+
+| setting | value | why |
+|---|---|---|
+| exposure mode | **M** | fixed exposure across the set |
+| ISO | **200** (base) | least noise, no auto drift |
+| aperture | **f/5.6**, f/8 only for a flat chip top | MFT diffraction sets in around f/8; the chip top is flat, the pins are lit, not focused |
+| shutter | 1/100 s under continuous light | tripod + 2 s anti-shock; electronic first curtain on |
+| file | **RAW + LF JPEG** | RAW recovers shiny solder-mask highlights; JPEG is the quick review |
+| focus | MF + 5×/14× magnify + peaking | AF hunts across a board and picks the wrong edge |
+| white balance | fixed ~5000 K, or custom off a grey card | component colours must be comparable between frames |
+| flash | **off** | on-camera flash gives specular blowout on solder mask |
+| stabilisation | off on the tripod | — |
+
+**Lighting.** Two diffused sources at roughly ±45°, plus one **raking** light for laser-etched
+markings — they are low-contrast and only read when the light skims the surface. A phone torch
+through white paper is enough for the raking light. Flag reflections with a black card; a circular
+polariser only if reflections still dominate.
+
+**Alignment.** Put a small mirror flat on the board and centre the lens in its reflection — the
+sensor is then parallel. A copy stand or an inverted tripod column beats hand-holding; the E-M10 II's
+Wi-Fi release avoids touching the camera.
+
+**Working distance.** A 60 mm macro gives ~19 cm at 1:1 and is easy to light; a 30 mm macro gives
+~9.5 cm, so light from both sides with small diffusers and watch for the lens shadow.
+
+**Focus bracketing.** If the body has it enabled, 5–10 frames at a small step covers a view that is
+not flat. For a chip top, one f/5.6 frame is enough.
+
+**Scale.** A steel rule in every full-board frame. For each IC, one frame with the rule edge and one
+tight frame without it.
+
+## Shot list
+
+IDs are stable: the index, the parts table and any future finding reference them. Do the bold rows
+first — if the session is cut short, those are the two frames the project needs.
+
+| ID | frame | must show | for |
+|---|---|---|---|
+| B00 | body, top plate on | front, top, mount, serial label (redact later) | reassembly |
+| B01 | bottom plate off | battery well, tripod socket, serial label | record |
+| B02 | back cover off | rear button flex (incl. dead `+album/delete`), LCD connector, hinge | `F022` |
+| B03 | top plate off | dial/encoder flex board, `Fn` switch, antenna coil | `F022` |
+| B03a | **the damaged dial layer** | contact membrane / conductive traces, both sides, before any cleaning | the original fault |
+| B04 | main PCB in situ | top strip, SD cage, FPC connectors, flex routes | `F086` |
+| B05 | shield cans in place | count, positions, soldered vs clipped, any label | `F086` |
+| B06 | main PCB, component side | whole board, straight down, scale in frame | map |
+| B07 | main PCB, solder side | whole board, same | map |
+| B08 | board revision | silkscreen revision and any date/part labels, macro | record |
+| B09 | every FPC connector | latch position before unplugging, cable route, label | reassembly |
+| **B10** | **flash candidate(s)** | largest non-SoC IC: marking legible, package edges visible, designator in a second frame | **`F086`** |
+| **B11** | **SoC** | marking, package, whether a die/DRAM is stacked on it (PoP), decoupling | **`F086`** |
+| B12 | DRAM, if separate | marking and package | map |
+| B13 | PMIC / regulators / inductors | markings; useful for rail mapping | optional |
+| B14 | test pads and vias | any labelled cluster (`TP…`, `UART`, `JTAG`), with scale | debug port |
+| B15 | serial EEPROM / calibration part | marking only, untouched | `D031` |
+| B16 | lens mount contacts | contacts and sensor package, no cleaning | record |
+| B17 | screws and brackets | laid out per step, numbered | reassembly |
+| B18 | reassembled, powered off | the body went back together | record |
+
+For every IC: one **tight** frame where the marking fills the frame (this is the one that answers
+`F086`) and one **context** frame with the designator, neighbours and package outline (this is the
+one the community uses).
+
+## Legibility check before reassembly
+
+Review every tight frame at **100 % on a laptop**, not on the camera LCD. If the second line — the
+date code — is not readable, reshoot while the board is open. A blurred marking is a wasted teardown:
+the body opens once, and `F086` stays blocked.
+
+## Naming and storage
+
+```
+hardware/pcb/
+  README.md          this file — protocol, index, parts table
+  MANIFEST.sha256    sha256 of the full-res originals (originals are NOT in git)
+  originals/         full-res ORF/JPEG — git-ignored, archived off-machine
+  media/             committed derivatives: long edge 2400 px, q85, sRGB
+```
+
+Name a frame `xt1-b<NN>-<subject>-<seq>.jpg`, e.g. `xt1-b10-flash-marking-01.jpg`. Do not rename once
+the index references it; a reshoot gets `-r2`.
+
+Derivatives (Pillow is in `.venv-emu`; ImageMagick is not installed on this host):
+
+```python
+from pathlib import Path
+from PIL import Image
+src, dst = Path('hardware/pcb/originals'), Path('hardware/pcb/media')
+dst.mkdir(exist_ok=True)
+for p in sorted(src.glob('*.[oO][rR][fF]')) + sorted(src.glob('*.[jJ][pP][gG]')):
+    im = Image.open(p).convert('RGB')
+    im.thumbnail((2400, 2400), Image.LANCZOS)
+    im.save(dst / (p.stem.lower() + '.jpg'), quality=85, optimize=True)
+```
+
+Hashes of the originals:
+
+```bash
+( cd hardware/pcb/originals && sha256sum * ) > hardware/pcb/MANIFEST.sha256
+```
+
+Keep EXIF `DateTimeOriginal` in the originals. A Pillow derivative drops EXIF, which is fine — the
+original is the record. Strip GPS and the photographer's camera serial before any public copy.
+
+## Index
+
+Filled as frames land. `status`: `missing` · `shot` · `read` (marking transcribed) · `reshoot`.
+
+| ID | file | shows | part / designator | status |
+|---|---|---|---|---|
+| B10 | | flash candidate | | missing |
+| B11 | | SoC | | missing |
+
+## Parts table
+
+One row per IC larger than ~4 mm. **Marking verbatim**, including the date-code line. Package and pin
+count from the package edges; pin 1 marked. Confidence uses the project's labels.
+
+| designator | marking (verbatim) | package | pins | function (inferred) | confidence |
+|---|---|---|---|---|---|
+| | | | | | |
+
+## Publication — for the community
+
+- The repo is **private** today. Publishing the set is a separate decision, not automatic.
+- There is no `LICENSE` file in the repo yet. Choose one before a public release; CC BY-SA 4.0 is the
+  usual fit for a documentation set. The owner's call, not the agent's.
+- Redact before publishing: the **body serial** (bottom plate), any MAC/UID label, and the
+  photographer's EXIF serial/GPS. Keep an unredacted private copy; the project already treats serials
+  as sensitive (`docs/OUTREACH-ask-fujihack.md` §50).
+- Publish full-res where the world can fetch it (archive.org item or a release), keep
+  `MANIFEST.sha256` in git so the set is verifiable, and carry the 2 400 px derivatives here.
+- What makes the set more useful than photos: designators, verbatim markings, package and pin count,
+  measured dimensions (calipers), connector part numbers, board revision, and which rail each
+  regulator feeds if traced.
+
+## What this set cannot answer
+
+- **Whether the boot chain verifies the image.** Needs a dump and disassembly, not a photo. It is the
+  gate that decides whether a persistent patch can ever boot.
+- **The flash-offset ↔ virtual-address map.** Needs a dump.
+- **Whether the part is readable in-circuit.** Needs the package, a datasheet and a bus-contention
+  check; the photo only starts that.
+
+This set removes exactly one gate — the part and package — and it is the one that has to fall first.

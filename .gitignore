@@ -58,4 +58,13 @@ sdkconfig.old
 *.raf
 *.JPG
 *.jpg
+*.ORF
+*.orf
 !docs/findings/media/*.jpg
+
+# Board documentation (hardware/pcb/README.md).
+# The full-res set stays off-repo: it is large, and the body serial is in frame.
+# Derivatives under media/ are committed; the originals are hashed, not stored.
+hardware/pcb/originals/
+!hardware/pcb/media/*.jpg
+!hardware/pcb/media/*.JPG

@@ -515,6 +515,9 @@ concrete Route-B target. Live firmware front:
   top-plate flex board and the main PCB's *top strip* (SD cage, FPC connectors, passives) — nothing
   larger than a SOT/SON package is in frame, so still no part. The board continues under the metal
   chassis; the next shots must be its **component side or underside**, lit at a grazing angle.
+  **Full documentation session planned:** the owner is shooting the whole board with an Olympus
+  E-M10 II + macro, for this project and the community. Protocol, shot list and landing place:
+  [`hardware/pcb/README.md`](hardware/pcb/README.md) — originals off-repo, derivatives and index in git.
 - [x] 🖐 **One-shot: the JIG key event — SENT, REFUSED** (`D078`, `F087`, 2026-11-16): `xe2 jig off` now calls
   `debug_send_key('JIG','off')` — the tool's own "send a key or change mode" channel, the name from its
   own key map, no invented opcode — and the guard admits exactly one `off` under
