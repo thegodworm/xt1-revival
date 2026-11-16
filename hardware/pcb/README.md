@@ -20,6 +20,63 @@ The same frames serve repair: designators, connector part numbers, package types
 the damaged dial layer. That is the part of the set the community will use; the flash marking is the
 part this project needs.
 
+## Package field guide — what B10 and B11 must settle
+
+The earlier four photos stop at the board's top strip (`F086`). The SoC, DRAM and storage sit further
+down, under the metal chassis/heat spreader, so B10 and B11 exist to reach them. The marking names
+the part; the package names the adapter. Read both, with the calipers in one frame of each.
+
+| what the frame shows | package | body / pitch | usually | how it is read |
+|---|---|---|---|---|
+| 8 legs, 4 each side | SOIC-8 / SOP-8 | 5×6 mm, 1.27 mm (200 mil) | SPI NOR: `W25Q…`, `MX25L…`, `S25FL…`, `N25Q…` | SOIC-8 clip + SPI programmer |
+| 16 legs, 8 each side | SOP-16 | 1.27 mm | wider SPI NOR | clip/probe, or desolder |
+| 48 legs, 24 each side | TSOP-48 type I | 12×20 mm, 0.5 mm | parallel NOR or NAND | desolder → TSOP48 ZIF → parallel programmer |
+| no legs, ball grid underneath | BGA | 153-ball eMMC 11.5×13 mm; 100/152-ball NAND | eMMC or raw NAND | BGA socket, or ISP on `CLK`/`CMD`/`DAT0` |
+| a smaller package bonded on the SoC | PoP / SiP | — | DRAM stacked on the SoC; storage may be in the same package | chip-off/rework, or JTAG |
+
+Per IC, transcribe **verbatim**:
+
+- line 1 — vendor and part number (`W25Q64FV`, `MX25L6406E`, `THGBM…`, `MT29F…`, `KLM…`);
+- line 2 — date/lot code (four digits, often `YYWW`);
+- the logo, the pin-1 dot, and the designator printed on the board beside it (`U…`, `IC…`).
+
+Then open the datasheet's **Package Outline** page: body size, pitch and pin count must match the
+frame and the caliper. A part number without a package still cannot choose an adapter.
+
+Board clues worth a frame even when the part is under a can:
+
+- a row of 8 round pads, or a 2×4 header, near the storage → SPI test points, a probe may work;
+- four pads marked `CLK`, `CMD`, `DAT0`, `GND` → eMMC ISP;
+- a labelled `J…`/`TP…` header → UART or JTAG. UART is the TTL cable; it is not a flash route.
+
+## Adapters and programmers — what "TTL" buys
+
+A **USB-TTL** adapter (FT232RL, CP2102, CH340, 3.3 V) is a two-wire console: TX, RX, GND. It reads a
+debug UART and nothing else. Flash is not a UART device; it is SPI, parallel, or eMMC, and each has
+its own adapter.
+
+| package | standard adapter | usual programmer | ballpark | risk |
+|---|---|---|---|---|
+| SOIC-8 / SOP-8 | SOIC-8 test clip (Pomona 5250 for 200 mil, or the generic black clip); a spring-loaded probe is better | CH341A (3.3 V), Raspberry Pi + `flashrom`, Bus Pirate, FlashCatUSB, Dediprog SF100 | €10–50 | low on the bench; in-circuit needs the SoC off the bus |
+| SOP-16 | SOP-16 clip/probe, or desolder | as above | €15–50 | medium |
+| TSOP-48 | TSOP48→DIP48 ZIF adapter, 0.5 mm | XGecu T48/T56, RT809H, Elnec/Dataman | €80–250, plus hot air | 48 pins to lift and re-seat |
+| BGA-153 eMMC | BGA-153 socket, or four ISP wires | RT809H, EasyJTAG Plus, XGecu T56 + eMMC BGA-153 adapter | €100–300 | reball if chip-off; ISP needs the right pads |
+| BGA NAND | BGA-152/132 socket | NAND-capable programmer with bad-block support | €150+ | high |
+| PoP / SiP | none | rework station | — | not a home job |
+
+Two traps:
+
+- **Voltage.** Many camera SPI parts are **1.8 V**, not 3.3 V. The black CH341A clones are known to
+drive 5 V on the SPI lines; check the board and use a 1.8 V adapter or a programmer with a
+selectable rail.
+- **Bus contention.** In-circuit the SoC still holds the flash pins. Read with the SoC held in reset
+(or `/CS` lifted), never with the board powered; a clip that reads all `FF` is contention, not an
+empty chip.
+
+None of this is needed before the frame exists (`F086`), and the camera's own service mode (`F087`)
+stays the cheaper route to a backup. These adapters matter only if the service route cannot produce
+a full image.
+
 ## Before the body is opened
 
 - **Battery out, cable out.** The body is currently in service mode (`04cb:ff80`, `F087`) and ignores
@@ -27,6 +84,9 @@ part this project needs.
 - ESD strap, bare bench. No probing on a powered board; no USB while the board is open.
 - **Do not pry a shield can.** `F086` says photograph it. A soldered can lifts pads when pried, and
   the can is not the answer — the marking underneath is, and it can wait for a second session.
+- **B10/B11 need the heat spreader off.** It is what kept the SoC, DRAM and storage out of the
+  earlier frames. If it is screwed, keep its screws with the step; if it is soldered or bonded, stop
+  and photograph the seam — no prying.
 - Do not touch the sensor, the shutter blades, or the flex-tail contacts. Do not desolder the sensor
   flex to reach the board's underside; photograph what is reachable and record what is not.
 - Keep each step's screws with that step and photograph the step number beside them.
@@ -83,7 +143,7 @@ first — if the session is cut short, those are the two frames the project need
 | B07 | main PCB, solder side | whole board, same | map |
 | B08 | board revision | silkscreen revision and any date/part labels, macro | record |
 | B09 | every FPC connector | latch position before unplugging, cable route, label | reassembly |
-| **B10** | **flash candidate(s)** | largest non-SoC IC: marking legible, package edges visible, designator in a second frame | **`F086`** |
+| **B10** | **flash candidate(s)** | every large IC under the heat spreader: marking legible, package edges visible, designator in a second frame | **`F086`** |
 | **B11** | **SoC** | marking, package, whether a die/DRAM is stacked on it (PoP), decoupling | **`F086`** |
 | B12 | DRAM, if separate | marking and package | map |
 | B13 | PMIC / regulators / inductors | markings; useful for rail mapping | optional |
