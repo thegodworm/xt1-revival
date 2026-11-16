@@ -1,0 +1,2 @@
+PREVIEW OK
+Authority handover was written and preview object requested; no shutter opcode sent.

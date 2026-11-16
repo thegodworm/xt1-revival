@@ -34,9 +34,10 @@ SAFETY
 
 Writes are allowlisted BEFORE the transport opens, in the ff80-guard.sh pattern and for
 the same reason: a camera that cannot be re-bought should not be one typo from a
-property nobody has reasoned about. The allowlist holds shooting parameters only. Any
-code outside it is refused by this host and reported as a HOST refusal — never as the
-camera declining, which is the distinction F020 exists to preserve.
+property nobody has reasoned about. The allowlist holds shooting parameters plus the
+two codes the Fuji capture path needs (authority and trigger), each with a stated
+reason. Any code outside it is refused by this host and reported as a HOST refusal —
+never as the camera declining, which is the distinction F020 exists to preserve.
 """
 
 from __future__ import annotations
@@ -62,7 +63,8 @@ USB_PROTOCOL_PIMA = 1
 
 # --------------------------------------------------------------------- write allowlist
 
-# Property codes this transport will send a value for. Shooting parameters only.
+# Property codes this transport will send a value for: shooting parameters, the
+# authority handover, and the Fuji capture trigger — each with its own reason.
 #
 # 0xD201 is the point of the exercise. The other two are here so the tool can
 # demonstrate its own write path against something already CONFIRMED writable by an
@@ -75,6 +77,11 @@ WRITE_ALLOWLIST: dict[int, str] = {
                             "EXIF (F005); 0xD219 is the code that does not work"),
     ptp.DPC_EXPOSURE_PROGRAM: "exposure mode — M, A and S all CONFIRMED in EXIF (F005)",
     ptp.DPC_FUJI_PRIORITY_MODE: "Camera/USB authority handover",
+    ptp.DPC_FUJI_CAPTURE_TRIGGER: (
+        "capture trigger — libgphoto2's Fuji still path writes 0x0200 (focus) then "
+        "0x0304 (shoot) around InitiateCapture; this body refuses a bare 0x100E "
+        "(F045), and the sequence is the one that delivered F079's frame"
+    ),
 }
 
 # Explicitly barred, with the reason, so a refusal explains itself. Nothing in the

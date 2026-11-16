@@ -1,0 +1,44 @@
+device 04cb:02bf at bus 3 addr 95
+interface 0, bulk in 0x82, out 0x01, max packet 512
+-> OpenSession(0x0001) txn=1
+<- 0x2001 OK
+session 1 open
+-> GetDevicePropDesc(0xd207) txn=2
+<- data phase, 16 byte(s)
+<- 0x2001 OK
+SetDevicePropValue 0xd207 <- 2 as UINT16 (0200) — sent WITHOUT a host-side enumeration check
+-> SetDevicePropValue(0xd207) txn=3 +2B data
+-> data phase, 2 byte(s): 0200
+<- 0x2001 OK
+-> GetDevicePropValue(0xd207) txn=4
+<- data phase, 2 byte(s)
+<- 0x2001 OK
+-> GetObjectInfo(0x80000001) txn=5
+<- data phase, 0 byte(s)
+<- 0x2009 InvalidObjectHandle
+-> InitiateOpenCapture(0x0000, 0x0000) txn=6
+<- 0x2001 OK
+-> GetObject(0x80000001) txn=7
+<- data phase, 34242 byte(s)
+<- 0x2001 OK
+-> DeleteObject(0x80000001, 0x0000) txn=8
+<- 0x2001 OK
+-> TerminateOpenCapture(0x0006) txn=9
+<- 0x2001 OK
+SetDevicePropValue 0xd207 <- 1 as UINT16 (0100) — sent WITHOUT a host-side enumeration check
+-> SetDevicePropValue(0xd207) txn=10 +2B data
+-> data phase, 2 byte(s): 0100
+<- 0x2001 OK
+-> GetDevicePropValue(0xd207) txn=11
+<- data phase, 2 byte(s)
+<- 0x2001 OK
+
+0xD207 before: 1 | GetDevicePropDesc: camera answered 0x2001 OK
+authority -> 2: SetDevicePropValue: camera answered 0x2001 OK
+0xD207 readback: 2
+GetObjectInfo(0x80000001): GetObjectInfo: camera answered 0x2009 InvalidObjectHandle
+InitiateOpenCapture 1: InitiateOpenCapture: camera answered 0x2001 OK
+GetObject: GetObject: camera answered 0x2001 OK | 34242 bytes, first ffd8
+TerminateOpenCapture: TerminateOpenCapture: camera answered 0x2001 OK
+restore -> 1: SetDevicePropValue: camera answered 0x2001 OK
+0xD207 after restore: 1

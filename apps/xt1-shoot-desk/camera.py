@@ -11,13 +11,19 @@ and the demo one is labelled as such everywhere it surfaces.
 WHAT CAN BE WRITTEN
 -------------------
 
-Only the three properties the bridge's allowlist carries, all CONFIRMED in this
-project's EXIF record (F005, capability matrix):
+Only the properties the bridge's allowlist carries, each with a stated reason:
 
-* ``0x500F`` ISO — session-scoped; the value reverts when the PTP session ends.
+* ``0x500F`` ISO — CONFIRMED in EXIF (F005); session-scoped.
 * ``0x500D`` shutter speed — hidden from DeviceInfo, but the working route (0xD219
-  rejects GetDevicePropDesc with 0x200A).
-* ``0x500E`` exposure mode — M, A and S all landed.
+  rejects GetDevicePropDesc with 0x200A). CONFIRMED at 1/500 (F005).
+* ``0x500E`` exposure mode — M, A and S all CONFIRMED (F005).
+* ``0xD207`` authority — Camera=1 / USB=2. libgphoto2 writes 2 at session open; this
+  desk does the same and hands 1 back on a clean close. Without it the body keeps its
+  own shutter and refuses host capture and preview (F045, and exp-39 on 2026-11-16).
+* ``0xD208`` capture trigger — not advertised, but the documented Fuji sequence:
+  ``0x0200`` (focus), ``InitiateCapture(0,0)``, poll ``0xD209``, then ``0x0304``
+  (shoot), ``InitiateCapture(0,0)``. Taken from libgphoto2's vendored source
+  (``reference/library.c``), the path that delivered F079's frame.
 
 Every write is followed by a read-back, and a mismatch is reported as a failure. The
 camera's own response code is always shown; a host-side refusal and a camera refusal
@@ -50,8 +56,12 @@ REPO = Path(__file__).resolve().parents[2]
 BRIDGE = REPO / "host" / "python"
 
 PREVIEW_HANDLE = 0x80000001
-STILL_STORAGE = 0xFFFFFFFF
-STILL_FORMAT = 0x00000000
+DPC_AUTHORITY = 0xD207          # Camera=1 / USB=2 handover
+DPC_CAPTURE_TRIGGER = 0xD208    # not advertised; 0x0200 focus, 0x0304 shoot
+DPC_AF_STATUS = 0xD209
+TRIGGER_FOCUS = 0x0200
+TRIGGER_SHOOT = 0x0304
+DT_UINT16 = 0x0004
 
 PROGRAM_LABELS = {
     0: "not defined",
@@ -158,6 +168,7 @@ class DemoCamera:
     """No USB. Seeded from this body's recorded enumerations, not tidy guesses."""
 
     mock = True
+    authority = "demo"
 
     def __init__(self) -> None:
         self.model = "X-T1 (demo)"
@@ -239,6 +250,10 @@ class PtpCamera:
         self._PTPTransportError = PTPTransportError
         self._dev = PTPDevice()
         self._preview_txn: int | None = None
+        self.notes: list[str] = []
+        self.authority = "?"
+        self._authority_before: int | None = None
+        self._authority_written = False
         self.shots = 0
         self.battery: int | None = None
         self.model = "Fujifilm X-T1"
@@ -288,6 +303,7 @@ class PtpCamera:
                     prop.current = desc.current
             self.props[key] = prop
 
+        self._take_authority()
         self.battery = self._read_battery()
 
     def _read_battery(self) -> int | None:
@@ -305,7 +321,64 @@ class PtpCamera:
             self.stop_preview()
         except Exception:
             pass
+        self._hand_back_authority()
         self._dev.close()
+
+    # ------------------------------------------------------------------- authority
+
+    def _take_authority(self) -> None:
+        """Take USB authority, exactly as libgphoto2 does at session open.
+
+        Measured on 2026-11-16 (exp-39): at ``0xD207 = 1`` the body refuses a bare
+        ``0x100E``; after writing ``2``, GetObjectInfo(0x80000001) returns
+        InvalidObjectHandle, InitiateOpenCapture succeeds, GetObject returns a
+        34 242-byte JPEG, and TerminateOpenCapture succeeds.
+        """
+        try:
+            desc, exchange = self._dev.get_prop_desc(DPC_AUTHORITY)
+        except Exception as exc:
+            self.notes.append(f"authority: descriptor failed: {exc}")
+            return
+        if desc is None:
+            self.notes.append("authority: 0xD207 not exposed; capture and preview may refuse")
+            return
+
+        self._authority_before = desc.current
+        if desc.current == 2:
+            self.authority = "USB (2)"
+            return
+
+        try:
+            exchange = self._dev.set_prop_value(DPC_AUTHORITY, 2, desc.datatype)
+        except Exception as exc:
+            self.notes.append(f"authority: write failed: {exc}")
+            return
+        if not exchange.ok:
+            self.notes.append(f"authority: camera refused 0xD207=2: {exchange.describe()}")
+            return
+
+        readback, _ = self._dev.get_prop_value(DPC_AUTHORITY, desc.datatype)
+        if readback != 2:
+            self.notes.append(f"authority: accepted but read back {readback!r}")
+            return
+        self._authority_written = True
+        self.authority = "USB (2)"
+        self.notes.append("authority: USB taken for this session (0xD207 = 2)")
+
+    def _hand_back_authority(self) -> None:
+        """Restore Camera authority on a clean close, as an ordinary session leaves it."""
+        if not self._authority_written or self._authority_before != 1:
+            return
+        try:
+            exchange = self._dev.set_prop_value(DPC_AUTHORITY, 1, DT_UINT16)
+        except Exception as exc:
+            self.notes.append(f"authority: hand-back failed: {exc}")
+            return
+        if exchange.ok:
+            self.authority = "camera (1)"
+            self.notes.append("authority: handed back to the camera (0xD207 = 1)")
+        else:
+            self.notes.append(f"authority: hand-back refused: {exchange.describe()}")
 
     # -------------------------------------------------------------------- controls
 
@@ -333,15 +406,50 @@ class PtpCamera:
         return True, f"{prop.label} → {label_for(key, readback)} (read back)"
 
     def capture(self) -> tuple[bool, str]:
-        exchange = self._dev.transact(
-            self._ptp.OP_INITIATE_CAPTURE, [STILL_STORAGE, STILL_FORMAT])
-        if not exchange.camera_answered:
-            return False, "no answer to InitiateCapture"
+        """The Fuji still sequence from libgphoto2, not a bare InitiateCapture.
+
+        A bare ``0x100E`` is refused ``0x2019`` even by a healthy body (F045), which is
+        exactly what the desk's first live run hit. ``reference/library.c`` does:
+        set 0xD208=0x0200 (focus), initiate, poll 0xD209 AFStatus until it leaves 1,
+        then set 0xD208=0x0304 (shoot) and initiate again.
+        """
+        exchange = self._dev.set_prop_value(
+            DPC_CAPTURE_TRIGGER, TRIGGER_FOCUS, DT_UINT16)
         if not exchange.ok:
-            return False, (f"capture refused: 0x{exchange.response_code:04x} "
-                           f"{self._ptp.response_name(exchange.response_code)}")
+            return False, f"focus trigger refused: {exchange.describe()}"
+
+        exchange = self._dev.transact(self._ptp.OP_INITIATE_CAPTURE, [0, 0])
+        if not exchange.ok:
+            return False, f"focus release refused: {exchange.describe()}"
+
+        status: int | None = None
+        deadline = time.monotonic() + 6.0
+        while time.monotonic() < deadline:
+            value, read = self._dev.get_prop_value(DPC_AF_STATUS, DT_UINT16)
+            if read.ok:
+                status = int(value)
+                if status != 1:
+                    break
+            time.sleep(0.1)
+        if status is None:
+            return False, "AFStatus unreadable; shutter not sent"
+        if status == 1:
+            return False, "AFStatus stayed 1 (focus not completed); shutter not sent"
+        if status == 3:
+            return False, "AF failed (AFStatus 3); shutter not sent"
+
+        exchange = self._dev.set_prop_value(
+            DPC_CAPTURE_TRIGGER, TRIGGER_SHOOT, DT_UINT16)
+        if not exchange.ok:
+            return False, f"shoot trigger refused: {exchange.describe()}"
+
+        exchange = self._dev.transact(self._ptp.OP_INITIATE_CAPTURE, [0, 0])
+        if not exchange.ok:
+            return False, f"shutter refused: {exchange.describe()}"
+
         self.shots += 1
-        return True, "capture accepted (0x100E); the frame is left on the camera"
+        return True, ("shutter triggered via 0xD208 + 0x100E; the frame is left on the "
+                      "camera, and one capture per session is this body's limit (F043)")
 
     # --------------------------------------------------------------------- preview
 
@@ -397,10 +505,9 @@ class PtpCamera:
                     f"preview data is not JPEG: {len(data)} bytes, starts {data[:4].hex()}")
             data = data[start:]
 
-        try:
-            self._dev.transact(self._ptp.OP_DELETE_OBJECT, [PREVIEW_HANDLE, 0])
-        except Exception:
-            pass  # the next GetObjectInfo tells us whether the handle survived
+        # Keep the preview object alive between frames. libgphoto2 deletes it after
+        # every frame; deleting it here made the second frame fetch a dead handle, and
+        # leaving it in place is what lets one open stream serve the live loop.
         return data, "image/jpeg"
 
     def stop_preview(self) -> None:
@@ -409,5 +516,9 @@ class PtpCamera:
         txn, self._preview_txn = self._preview_txn, None
         try:
             self._dev.transact(self._ptp.OP_TERMINATE_OPEN_CAPTURE, [txn])
+        except Exception:
+            pass
+        try:
+            self._dev.transact(self._ptp.OP_DELETE_OBJECT, [PREVIEW_HANDLE, 0])
         except Exception:
             pass

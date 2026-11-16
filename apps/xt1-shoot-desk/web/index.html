@@ -112,6 +112,7 @@
     </div>
     <div class="meta">
       <span>battery <b id="battery">—</b></span>
+      <span>authority <b id="authority">—</b></span>
       <span>frames this session <b id="shots">0</b></span>
       <span>profile <b id="profile">—</b></span>
       <span id="preview-note" class="warn"></span>
@@ -152,6 +153,7 @@
 <footer>
   ISO 0x500F · shutter 0x500D · mode 0x500E — all CONFIRMED in F005, read back after every write.
   Frames are <b>not</b> downloaded; in PC SHOOT FIXED the camera sends them to the host only.
+  One capture per session is this body's limit (F043); the shutter mirrors libgphoto2.
 </footer>
 
 <div id="overlay">
@@ -275,6 +277,7 @@ function render() {
 
   $("overlay").classList.toggle("hidden", s.connected);
   $("battery").textContent = s.battery === null ? "—" : s.battery + "%";
+  $("authority").textContent = s.authority || "—";
   $("shots").textContent = s.shots;
   $("profile").textContent = s.profile || "—";
   $("shoot").disabled = !s.connected;

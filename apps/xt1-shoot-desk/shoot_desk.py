@@ -11,10 +11,10 @@ has no tkinter anyway.
 
 WHAT IT TOUCHES
 ---------------
-Only ISO (0x500F), shutter speed (0x500D) and exposure mode (0x500E) — all CONFIRMED
-writable in this project's EXIF record (F005) and all on the bridge's allowlist. Plus
-InitiateCapture (0x100E) and the Fuji preview object sequence. No firmware, no
-calibration, no jig protocol, no 0xD207 write.
+ISO (0x500F), shutter speed (0x500D) and exposure mode (0x500E) — all CONFIRMED
+writable in this project's EXIF record (F005) — plus the USB authority handover
+(0xD207), InitiateCapture (0x100E) and the Fuji capture trigger (0xD208), the sequence
+libgphoto2 uses. No firmware, no calibration, no jig protocol, no 0xD201 write.
 
 WHAT IT DOES NOT DO
 -------------------
@@ -109,6 +109,10 @@ class Desk:
             self._preview_seq = 0
             self._preview_error = ""
             self._battery = cam.battery
+            for note in getattr(cam, "notes", []):
+                self.log(note)
+            if hasattr(cam, "notes"):
+                cam.notes.clear()
             self._set(
                 connected=True, mock=cam.mock, model=cam.model,
                 firmware=cam.firmware, profile=cam.profile,
@@ -142,8 +146,10 @@ class Desk:
                 cam.close()
             except Exception as exc:
                 self.log(f"close: {exc}")
+            for note in getattr(cam, "notes", []):
+                self.log(note)
         self._set(connected=False, mock=False, model="", firmware="", profile="",
-                  n_props=0, battery=None)
+                  n_props=0, battery=None, authority="")
 
     # --------------------------------------------------------------------- controls
 
@@ -296,6 +302,7 @@ class Desk:
                 "firmware": self._firmware,
                 "profile": self._profile,
                 "n_props": self._n_props,
+                "authority": getattr(self._cam, "authority", "") if self._cam else "",
                 "battery": self._battery,
                 "shots": self._shots,
                 "live": self._live_on,

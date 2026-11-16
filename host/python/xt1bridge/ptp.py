@@ -104,6 +104,10 @@ DPC_EXPOSURE_PROGRAM = 0x500E        # exposure mode — M/A/S CONFIRMED (F005)
 DPC_EXPOSURE_INDEX = 0x500F          # ISO — standard PTP, write CONFIRMED (F005)
 DPC_FUJI_RELEASE_MODE = 0xD201       # DRIVE — never actually asked (F020)
 DPC_FUJI_PRIORITY_MODE = 0xD207      # Camera=1 / USB=2 handover
+# 0xD208 is not advertised and has no name in the Fuji property list; libgphoto2 uses
+# it as the still-capture trigger (0x0200 focus, 0x0304 shoot) around InitiateCapture.
+DPC_FUJI_CAPTURE_TRIGGER = 0xD208
+DPC_FUJI_AF_STATUS = 0xD209
 
 PROPERTY_NAMES = {
     DPC_BATTERY_LEVEL: "BatteryLevel",
@@ -112,6 +116,8 @@ PROPERTY_NAMES = {
     DPC_EXPOSURE_INDEX: "ExposureIndex (ISO)",
     DPC_FUJI_RELEASE_MODE: "Fuji ReleaseMode (DRIVE)",
     DPC_FUJI_PRIORITY_MODE: "Fuji PriorityMode",
+    DPC_FUJI_CAPTURE_TRIGGER: "Fuji CaptureTrigger",
+    DPC_FUJI_AF_STATUS: "Fuji AFStatus",
 }
 
 # --------------------------------------------------------------------- response codes
